@@ -10,7 +10,7 @@ export const BRIEFING = [
   'At 03:00 the oxygen recycler in Life Support was sabotaged. The station went into lockdown: every module is sealed, and each crew member is locked in where they were.',
   'Whoever was in Life Support is the saboteur. Its reserve tanks will keep them alive. Nobody else will make it.',
   'I asked the crew where they were. One report is false.',
-  'The Life Support sensors were cut from inside. I can answer yes/no questions on every other sensor: hatch openings and motion. Hatches record when they open, never who opened them. No sensor records names.',
+  'The Life Support sensors were cut from inside. I can answer yes/no questions on every other sensor: hatch openings and motion. No sensor records names.',
   // (no refused question since 2026-11-28: Life Support can't be chosen on the map of a question)
   'The saboteur also damaged our link. It will carry only 2 questions and the lockout code.',
   // update 3 (24/11): why she needs the code
@@ -25,7 +25,7 @@ export const BRIEFING_PARTS = [
   { id: 'situation', label: 'SITUATION_', text: BRIEFING[1], keys: ['03:00', 'sabotaged', 'every module is sealed'] },
   { id: 'saboteur', label: 'SABOTEUR_', text: BRIEFING[2], keys: ['Whoever was in Life Support is the saboteur.'] },
   { id: 'reports', label: 'REPORTS_', text: BRIEFING[3], keys: ['One report is false.'] },
-  { id: 'sensors', label: 'SENSORS_', text: BRIEFING[4], keys: ['hatch openings', 'motion', 'never who opened them'] },
+  { id: 'sensors', label: 'SENSORS_', text: BRIEFING[4], keys: ['hatch openings', 'motion', 'No sensor records names.'] },
   { id: 'link', label: 'LINK_', text: BRIEFING[5], keys: ['2 questions'] },
   { id: 'lockout', text: BRIEFING[6], keys: [] },
   { id: 'code', label: 'CODE_', text: BRIEFING[7], keys: ['the number of the false report', 'the saboteur\'s ID', 'One attempt.'] },

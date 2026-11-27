@@ -17,7 +17,7 @@ Then open <http://localhost:8000>. It is `python3 -m http.server` with one diffe
 | URL | What |
 |---|---|
 | `/` | The game |
-| `/?dev=1` | The game with developer tools (show the solution, skip the briefing, pause or speed up the timer, load a seed, new case) |
+| `/?dev=1` | The game with developer tools (show the solution, skip the briefing, pause or speed up the timer, load a seed, new case, export the cases played on this computer as a CSV file) |
 | `/?font=1` … `/?font=4` | Display font candidates: 1 Pixelify Sans, 2 Silkscreen, 3 Jersey 10 (the chosen one, default), 4 Press Start 2P. On these URLs and with `?dev=1`, the F key cycles the fonts |
 | `/?pace=a`, `b`, `c` | Proposals for the pace of NOVA's briefing (board `pace` in `mocks.html`): slower and waiting for the console; in transmissions, with a pause before and time to read after; at the players' pace, each line answered with `[ COPY ]` |
 | `/?demo=1` | A console that leaves no trace: nothing is read from the browser or saved in it. The boards play it in a frame this way; with `&auto=1` the transmission is accepted at once |
@@ -72,6 +72,7 @@ js/generator.js     case generator (port of reference/gen.py) and NOVA's answers
 js/texts.js         every in-game text: briefing, report voices, profiles, endings, solution
 js/ui.js            screens as pure functions (state -> HTML), shared by the game and the mocks
 js/app.js           state, events, timer, saving, developer tools
+js/history.js       the cases played on this computer, and their CSV for the export
 js/console.js       the app as Mission Control's console: the screen and the physical bar
 css/console.css     its styles
 js/winfx.js         how things arrive: a window opens from a line and is typed in, NOVA's lines are typed

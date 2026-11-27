@@ -5,6 +5,7 @@ import { screen, newState, liveSide, fmtClock, MAX_QUESTIONS, OXYGEN_MS, esc } f
 import { initFontSwitch } from './fonts.js';
 import { typeIn } from './typing.js';
 import { typeNodes, typeWindow, still } from './winfx.js';
+import { HISTORY_STORE, gameRecord, withRecord, historyCsv } from './history.js';
 
 const STORE = 'k9-nova-state-v2'; // v1: the interface with tabs and a status bar; its saved games are not carried over
 const params = new URLSearchParams(location.search);
@@ -31,6 +32,25 @@ function load() {
 function save() {
   if (DEMO) return;
   try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { /* private mode: play without saving */ }
+  // every game played here is kept, for the export at the end of the day (history.js); read again each time, so a
+  // second tab of the console doesn't write over the games of the first
+  const rec = gameRecord(state, remaining());
+  if (rec) { try { localStorage.setItem(HISTORY_STORE, JSON.stringify(withRecord(loadGames(), rec))); } catch { /* ignore */ } }
+}
+function loadGames() {
+  if (DEMO) return [];
+  try { const g = JSON.parse(localStorage.getItem(HISTORY_STORE)); return Array.isArray(g) ? g : []; } catch { return []; }
+}
+// the CSV of every game kept on this console, to the browser's downloads
+function exportGames() {
+  const d = new Date();
+  const name = `kepler-9-cases-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.csv`;
+  const url = URL.createObjectURL(new Blob([historyCsv(loadGames())], { type: 'text/csv;charset=utf-8' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // ---------- timer ----------
@@ -489,6 +509,7 @@ function newGame(code) {
   state = newState();
   state.font = keepFont;
   state.code = code || randomCode();
+  state.startedAt = Date.now(); // (the date and time of the game in the export)
   theCase = generateCase(state.code);
   // (the oxygen does not run yet: it starts with the line in which NOVA says it does, see startClock)
   state.phase = 'play';
@@ -681,6 +702,7 @@ function renderDev() {
           <button type="button" data-dev="minus">−1 min</button></div>` : '<p>No case loaded.</p>'}
       <div class="dev-row"><input name="seed" placeholder="K9-XXXX" value=""><button type="button" data-dev="load">Load seed</button>
         <button type="button" data-dev="new">New case</button></div>
+      <div class="dev-row">Cases kept on this computer: ${loadGames().length}<button type="button" data-dev="export">Export CSV</button></div>
       <p class="dev-note">Font: key F or ?font=1–4</p>
     </div>`;
 }
@@ -698,6 +720,7 @@ function onDevClick(e) {
   if (k === 'pause') { if (state.timer.since) pauseTimer(); else if (state.phase === 'play' && state.clock) resumeTimer(); }
   if (k === 'speed') setSpeed(Number(b.dataset.v));
   if (k === 'minus') { state.timer.elapsed += 60000; }
+  if (k === 'export') { exportGames(); return; }
   if (k === 'new') { newGame(); return; }
   if (k === 'load') {
     const code = normalizeCode(devEl.querySelector('input[name=seed]').value);
