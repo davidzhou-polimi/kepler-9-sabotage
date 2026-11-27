@@ -144,9 +144,9 @@ function desk2Shell(view, inner) {
   if (view.wide && (tab === 'reports' || tab === 'map')) tab = 'ask'; // on a laptop reports and map have their own monitors
   const content = {
     reports: () => reportsPanel(c, view.reportStyle || 'card'),
-    map: () => mapPanel(state.mapSel, { detail: view.mapDetail || {}, console: view.callUi === 'map' }),
-    ask: () => askPanel(state, c, view.askWhere, view.mapDetail || {}, view.callUi || null),
-    briefing: () => briefingPanel({ typed: Boolean(view.briefTyped), style: view.briefStyle || 'now', calls: Boolean(view.callUi) }),
+    map: () => mapPanel(state.mapSel, { detail: view.mapDetail || {} }),
+    ask: () => askPanel(state, c, view.askWhere, view.mapDetail || {}),
+    briefing: () => briefingPanel({ typed: Boolean(view.briefTyped), style: view.briefStyle || 'now' }),
     code: () => codePanel(state),
   };
   let monitors;

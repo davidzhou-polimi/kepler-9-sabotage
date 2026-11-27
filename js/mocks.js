@@ -446,7 +446,7 @@ const timeDir = (key, title, note, ui, rec = false) => ({
   key, title, rec, note,
   frames: [
     cap('Telefono, Ask NOVA', phone(deck('retro', { state: d2state({ tab: 'ask', draft: askDraft }), timeUi: ui }), { cls: 'btns-b', scroll: '250' })),
-    cap('Laptop: la finestra Ask NOVA', column(askPanel({ ...base(), draft: { kind: 'motion', what: 'M', a: 20, b: 45 } }, c, 'tap', { holo: 3 }, null, ui))),
+    cap('Laptop: la finestra Ask NOVA', column(askPanel({ ...base(), draft: { kind: 'motion', what: 'M', a: 20, b: 45 } }, c, 'tap', { holo: 3 }, ui))),
   ],
 });
 const TIMEUI = {
@@ -1533,7 +1533,7 @@ const timeWinDir = (key, title, note, ui, draft, rec = false) => ({
   key, title, rec, note,
   frames: [
     cap('Telefono, Ask NOVA', phone(chosen({ state: d2state({ tab: 'ask', draft }), timeUi: ui }), { cls: BASE, scroll: '250' })),
-    cap('Laptop: la finestra Ask NOVA', `<div class="${BASE}">${column(askPanel({ ...base(), draft }, c, 'tap', { holo: 3 }, null, ui))}</div>`),
+    cap('Laptop: la finestra Ask NOVA', `<div class="${BASE}">${column(askPanel({ ...base(), draft }, c, 'tap', { holo: 3 }, ui))}</div>`),
   ],
 });
 const TIMEWIN = {
@@ -1556,7 +1556,7 @@ const tenDir = (key, title, note, ui, rec = false) => ({
   key, title, rec, note,
   frames: [
     cap('Telefono, Ask NOVA', phone(chosen({ state: d2state({ tab: 'ask', draft: askDraft10 }), timeUi: ui }), { cls: BASE, scroll: '250' })),
-    cap('Laptop: la finestra Ask NOVA', `<div class="${BASE}">${column(askPanel({ ...base(), draft: askDraft10 }, c, 'tap', { holo: 4 }, null, ui))}</div>`),
+    cap('Laptop: la finestra Ask NOVA', `<div class="${BASE}">${column(askPanel({ ...base(), draft: askDraft10 }, c, 'tap', { holo: 4 }, ui))}</div>`),
   ],
 });
 const TIME10 = {
@@ -1653,48 +1653,35 @@ const MAPQ = {
 
 // ---------- Bridge console call ----------
 
-// a case where the Bridge occupant (Mira) is a suspect and mentions the call: 02:50–03:00
-const CALL_SAMPLE = 'K9-X5GM';
-const callCase = generateCase(CALL_SAMPLE, { calls: true });
-const baseCall = () => ({ ...newState(), code: CALL_SAMPLE });
-const callView = (callUi, state, extra = {}) => ({ ...NOW2, c: callCase, callUi, state: { ...baseCall(), ...state }, remainingMs: 6 * MIN + 5000, ...extra });
-const askCall = (callUi, draft) => phone(callView(callUi, { phase: 'play', tab: 'ask', draft }), { cls: 'btns-b', scroll: '120' });
+// The call was rejected (2026-11-24) and its code removed on 2026-11-28 (docs/story.md: the station has no record of
+// calls). Its frames were drawn by that code, so the board keeps its words and shows the image frozen on 2026-11-25.
+const CALLS_FROZEN = 'docs/design/2026-11-25/23-calls.webp';
 const CALLS = {
   id: 'calls', title: 'Domande a NOVA: la chiamata del Bridge',
   rejected: '«la call > noi di mission control non sappiamo se una chiamata è avvenuta? non ha senso»',
   quote: '«The question builder always offers "Bridge console call" as a sensor type with a time window. [...] Never show the option only when a call exists: that would leak information.»',
-  context: `Caso di prova ${CALL_SAMPLE}: Mira è sul Bridge e nel rapporto dice di aver avuto la chiamata con Mission Control dalle 02:50 alle 03:00 (primo riquadro qui sotto). In tutte le direzioni la chiamata si può chiedere sempre, in ogni caso, e la domanda è «Was there a call on the Bridge console between … and …?», ricavata da quella del movimento. Con la chiamata cambia anche il briefing (secondo riquadro): nella frase dei sensori «hatch openings and motion» diventa «hatch openings, motion and calls on the Bridge console», e la scheda SENSORS ha una terza voce, CONSOLE CALL. Finché non scegli, nel gioco le chiamate sono spente: nessun caso ne ha, quindi nessun rapporto ne parla.`,
+  context: `Caso di prova K9-X5GM: Mira è sul Bridge e nel rapporto dice di aver avuto la chiamata con Mission Control dalle 02:50 alle 03:00 (primo riquadro qui sotto). In tutte le direzioni la chiamata si può chiedere sempre, in ogni caso, e la domanda è «Was there a call on the Bridge console between … and …?», ricavata da quella del movimento. Con la chiamata cambia anche il briefing (secondo riquadro): nella frase dei sensori «hatch openings and motion» diventa «hatch openings, motion and calls on the Bridge console», e la scheda SENSORS ha una terza voce, CONSOLE CALL. Finché non scegli, nel gioco le chiamate sono spente: nessun caso ne ha, quindi nessun rapporto ne parla.`,
   common: [
-    cap('Il rapporto con la chiamata (scheda REPORTS)', phone(callView('map', { phase: 'play', tab: 'reports' }), { cls: 'btns-b', scroll: '110' })),
-    cap('Scheda BRIEFING, riquadro SENSORS', phone(callView('map', { phase: 'play', tab: 'briefing' }), { cls: 'btns-b', scroll: '520' })),
+    cap('La tavola come era il 2026-11-25 (immagine congelata): i riquadri erano disegnati dal codice della chiamata, tolto il 2026-11-28', `<img src="${CALLS_FROZEN}" alt="" style="max-width: 100%; height: auto;">`),
   ],
   dirs: [
     {
       key: 'A', title: 'A · La console sulla mappa', rec: true,
       note: `<p>Sul Bridge c'è la console, disegnata come un terzo sensore: si tocca come un portello. La scheda MAP la mostra, con la sua voce nella legenda e la sua riga quando la tocchi.</p>
         <p>Perché: segue la scelta già fatta per le domande, «si tocca il luogo, il sensore segue». Costo: un bersaglio in più dentro il Bridge, piccolo sul telefono; la zona da toccare è più grande del disegno, come per i portelli.</p>`,
-      frames: [
-        cap('Ask NOVA, console toccata', askCall('map', { kind: 'call', what: 'B', a: 45, b: 60 })),
-        cap('Scheda MAP, console toccata', phone(callView('map', { phase: 'play', tab: 'map', mapSel: 'console' }), { cls: 'btns-b' })),
-      ],
+      frames: [],
     },
     {
       key: 'B', title: 'B · Un pulsante sotto la mappa',
       note: `<p>Sotto la mappa, un pulsante BRIDGE CONSOLE CALL. La mappa resta com'è.</p>
         <p>Perché: si vede sempre, nessuno lo manca. Costo: è l'unico sensore che non si tocca sulla mappa.</p>`,
-      frames: [
-        cap('Ask NOVA, niente scelto', askCall('button', { kind: 'hatch', what: null, a: 0, b: 60 })),
-        cap('Ask NOVA, chiamata scelta', askCall('button', { kind: 'call', what: 'B', a: 45, b: 60 })),
-      ],
+      frames: [],
     },
     {
       key: 'C', title: 'C · Il Bridge chiede quale sensore',
       note: `<p>Toccando il Bridge compare la scelta MOTION / CONSOLE CALL; la riga sotto la mappa dice che sul Bridge si può chiedere anche delle chiamate.</p>
         <p>Costo: la chiamata si scopre solo toccando il Bridge.</p>`,
-      frames: [
-        cap('Ask NOVA, Bridge toccato', askCall('bridge', { kind: 'motion', what: 'B', a: 45, b: 60 })),
-        cap('Ask NOVA, chiamata scelta', askCall('bridge', { kind: 'call', what: 'B', a: 45, b: 60 })),
-      ],
+      frames: [],
     },
   ],
 };

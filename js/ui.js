@@ -2,7 +2,7 @@
 // view = { state, c (case), wide, remainingMs, dev }
 
 import { CREW, PEOPLE, MOD_NAME, HATCH_NAME, HATCHES, MODULES, GRID, fmtTime } from './generator.js';
-import { BRIEFING, BRIEFING_PARTS, BRIEFING_DONE, briefingAt, BRIEFING_SENSORS_CALL, ENDINGS, endingBeats, ANSWERS, PROFILES, renderReport, questionText, solutionText } from './texts.js';
+import { BRIEFING, BRIEFING_PARTS, BRIEFING_DONE, briefingAt, ENDINGS, endingBeats, ANSWERS, PROFILES, renderReport, questionText, solutionText } from './texts.js';
 import { portrait } from './portraits.js';
 import { consoleScreen } from './console.js';
 
@@ -318,9 +318,12 @@ function planBox(m, sel, g, pc) {
 // opts.act: action of a tap; opts.only: 'hatch' or 'room' keeps only those tappable (the others are dimmed)
 // opts.detail: { interior, numbers, holo: 1 | 2 | 3 } (holo: hologram proposals, mocks only until one is chosen)
 //   1 tilted hologram, 2 + walls in layers, 3 + projector beam and a slow sway
-// opts.console: the Bridge console, a third sensor (calls); proposal A of the "calls" board, mocks only until chosen
-export function mapSvg(sel, { act = 'map-sel', only = null, cls = '', detail = {}, console: withConsole = false } = {}) {
-  const tap = (kind, id, label) => (only && only !== kind ? 'class-dim' : `data-act="${act}" data-id="${id}" tabindex="0" role="button" aria-label="${label}"`);
+export function mapSvg(sel, { act = 'map-sel', only = null, cls = '', detail = {} } = {}) {
+  // In the map of a question Life Support and its hatch can't be chosen: their sensors are offline, so the console
+  // doesn't put the question on the link (2026-11-28: «non rendiamo life support selezionabile, è offline per diamine»;
+  // before, NOVA refused it and the question counted). In the map window they are still tapped for their readout.
+  const offline = (id) => act !== 'map-sel' && (id === 'L' || id === 'L-K');
+  const tap = (kind, id, label) => (only && only !== kind ? 'class-dim' : offline(id) ? '' : `data-act="${act}" data-id="${id}" tabindex="0" role="button" aria-label="${label}"`);
   const room = (m) => {
     const [x, y, w, h] = ROOMS[m];
     const off = m === 'L';
@@ -344,13 +347,6 @@ export function mapSvg(sel, { act = 'map-sel', only = null, cls = '', detail = {
       <rect x="${x - 20}" y="${y - 20}" width="40" height="40" class="hit"/>
     </g>`;
   };
-  const consoleEl = () => {
-    const t = tap('console', 'console', 'Bridge console');
-    return `<g class="console ${sel === 'console' ? 'is-sel' : ''} ${t === 'class-dim' ? 'is-dim' : ''}" ${t === 'class-dim' ? '' : t}>
-      <rect x="150" y="48" width="22" height="14"/><rect x="153" y="51" width="16" height="8" class="console-screen"/><rect x="157" y="62" width="8" height="4" class="console-foot"/>
-      <rect x="147" y="38" width="34" height="34" class="hit"/>
-    </g>`;
-  };
   const conn = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="conn"/>`;
   const hull = detail.interior ? '<rect x="4" y="6" width="352" height="258" class="d-hull"/>' : '';
   const deco = detail.interior ? `<g class="deco">${Object.values(DECO).join('')}</g>` : '';
@@ -364,7 +360,6 @@ export function mapSvg(sel, { act = 'map-sel', only = null, cls = '', detail = {
     ${['C', 'B', 'N', 'K', 'M', 'L'].map(room).join('')}
     ${deco}
     ${HATCHES.map(hatch).join('')}
-    ${withConsole ? consoleEl() : ''}
     ${nums}
   </svg>`;
   if (!detail.holo) return svg;
@@ -400,7 +395,6 @@ export function mapSvg(sel, { act = 'map-sel', only = null, cls = '', detail = {
 
 function mapInfo(sel) {
   if (!sel) return '> Tap a module or a hatch.';
-  if (sel === 'console') return '> BRIDGE CONSOLE: logs calls with Mission Control, with the time.';
   if (sel === 'L') return '> LIFE SUPPORT: motion sensor offline. Disconnected by hand, from inside.';
   if (sel === 'L-K') return '> LIFE SUPPORT–CORRIDOR HATCH: log offline. Disconnected from inside Life Support.';
   if (HATCH_NAME[sel]) return `> ${HATCH_NAME[sel].toUpperCase()} HATCH: logs every opening, with the time. Never who opened it.`;
@@ -412,7 +406,7 @@ function mapInfoParts(sel) {
   const s = mapInfo(sel).slice(2);
   const i = s.indexOf(': ');
   const text = i < 0 ? s : s[i + 2].toUpperCase() + s.slice(i + 3);
-  const kind = !sel ? '' : sel === 'L' || sel === 'L-K' ? 'off' : HATCH_NAME[sel] ? 'hatch' : sel === 'console' ? 'console' : 'sensor';
+  const kind = !sel ? '' : sel === 'L' || sel === 'L-K' ? 'off' : HATCH_NAME[sel] ? 'hatch' : 'sensor';
   return { name: i < 0 ? '' : s.slice(0, i), sentences: text.match(/[^.]+\./g) || [text], kind };
 }
 
@@ -425,10 +419,10 @@ const MAP_FIELDS = (sel) => (sel === 'L' ? [['Motion sensor', 'Offline'], ['Caus
   : sel === 'L-K' ? [['Hatch log', 'Offline'], ['Cause', 'Manual disconnection, inside Life Support']]
     : HATCH_NAME[sel] ? [['Hatch log', 'Online'], ['Records', 'Each opening, with its time'], ['Identity', 'Not recorded']]
       : [['Motion sensor', 'Online'], ['Records', 'Movement, with its time'], ['Identity', 'Not recorded']]);
-export function mapPanel(sel, { title = 'STATION MAP', detail = {}, console: withConsole = false } = {}) {
+export function mapPanel(sel, { title = 'STATION MAP', detail = {} } = {}) {
   // no legend with the console readout: Mission Control's own map wouldn't carry one, and the readout names
   // what is tapped (2026-11-25: «è poco realistico avere la legenda sulla mappa di mission control»)
-  const legend = detail.info === 'fields' ? '' : `<div class="legend ${detail.info ? 'legend-row' : ''}"><span><i class="lg lg-hatch"></i>Hatch</span><span><i class="lg lg-sensor"></i>Motion sensor</span>${withConsole ? '<span><i class="lg lg-console"></i>Console</span>' : ''}<span><i class="lg lg-off"></i>Offline</span></div>`;
+  const legend = detail.info === 'fields' ? '' : `<div class="legend ${detail.info ? 'legend-row' : ''}"><span><i class="lg lg-hatch"></i>Hatch</span><span><i class="lg lg-sensor"></i>Motion sensor</span><span><i class="lg lg-off"></i>Offline</span></div>`;
   const { name, sentences, kind } = mapInfoParts(sel);
   const info = detail.info === 'card'
     ? `<div class="minfo ${kind ? `minfo-${kind}` : ''}">${kind ? `<i class="lg lg-${kind}"></i>` : ''}<div>${name ? `<b class="minfo-name">${esc(name)}</b>` : ''}<p>${esc(sentences.join(' '))}</p></div></div>`
@@ -438,7 +432,7 @@ export function mapPanel(sel, { title = 'STATION MAP', detail = {}, console: wit
       ? `<div class="log map-info mread ${kind === 'off' ? 'is-off' : ''}">${name ? `<p class="pl">&gt; <b>${esc(name)}</b></p>${sentences.map((x) => `<p class="mread-s">${esc(x.trim())}</p>`).join('')}` : `<p class="pl">&gt; ${esc(sentences.join(' '))}</p>`}</div>`
       : log([esc(mapInfo(sel))], 'map-info');
   return win(title, `
-    ${mapSvg(sel, { detail, console: withConsole })}
+    ${mapSvg(sel, { detail })}
     ${detail.numbers ? hatchLegend() : ''}
     ${legend}
     ${info}`, { cls: 'win-map' });
@@ -482,7 +476,7 @@ const linkVisual = () => `<div class="viz viz-link"><span><i class="pip"></i>Q1<
 const codeVisual = () => `<div class="viz viz-code"><span class="box">#</span><span class="box">#</span><span class="box">#</span>
   <span class="viz-cap"><b>REPORT</b> <b>ID</b></span></div>`;
 const oxygenVisual = () => `<div class="viz viz-o2"><span class="o2">10:00</span><span class="meter">${'<i class="on"></i>'.repeat(20)}</span></div>`;
-const sensorVisual = (calls) => () => `<div class="viz viz-sensors"><span><i class="lg lg-hatch"></i>HATCH OPENING</span><span><i class="lg lg-sensor"></i>MOTION</span>${calls ? '<span><i class="lg lg-console"></i>CONSOLE CALL</span>' : ''}</div>`;
+const sensorVisual = () => `<div class="viz viz-sensors"><span><i class="lg lg-hatch"></i>HATCH OPENING</span><span><i class="lg lg-sensor"></i>MOTION</span></div>`;
 
 const whoNova = `<span class="who who-nova">${novaIcon()}<b>NOVA</b><span>STATION AI</span></span>`;
 const whoMc = `<span class="who who-mc"><b>MISSION CONTROL</b>${mcIcon()}</span>`;
@@ -494,9 +488,8 @@ const whoMc = `<span class="who who-mc"><b>MISSION CONTROL</b>${mcIcon()}</span>
 //   'mix':  NOVA tells what happened; the rules become four cards; Mission Control starts
 //   'txmix' chosen 2026-11-23 (A + C): NOVA tells what happened in A's messages, the rules are C's cards,
 //           no start button: the oxygen runs from NOVA's first message
-// calls: the Bridge console call is in the game (the sensors sentence and card name it)
-export function briefingPanel({ typed = true, style = 'now', start = false, calls = false } = {}) {
-  const BP = calls ? { ...BPARTS, sensors: BRIEFING_SENSORS_CALL } : BPARTS;
+export function briefingPanel({ typed = true, style = 'now', start = false } = {}) {
+  const BP = BPARTS;
   if (style === 'txmix') {
     const msg = (ids) => `<div class="msg msg-nova"><div class="bubble">${ids.map((id) => `<p>${keyed(BP[id])}</p>`).join('')}</div></div>`;
     const card = (title, id, viz) => `<div class="rule"><h3 class="sub">${title}</h3>${viz()}<p>${keyed(BP[id])}</p></div>`;
@@ -506,7 +499,7 @@ export function briefingPanel({ typed = true, style = 'now', start = false, call
         <div class="tx-voice ${typed ? 'type-me' : ''}" data-type-key="briefing">${msg(['hello', 'situation'])}${msg(['saboteur', 'reports'])}</div>
       </div>
       <div class="rules">
-        ${card('SENSORS', 'sensors', sensorVisual(calls))}${card('QUESTIONS', 'link', linkVisual)}
+        ${card('SENSORS', 'sensors', sensorVisual)}${card('QUESTIONS', 'link', linkVisual)}
         ${card('LOCKOUT CODE', 'code', codeVisual)}${card('OXYGEN', 'oxygen', oxygenVisual)}
       </div>`, { cls: 'win-briefing win-mix' });
   }
@@ -534,7 +527,7 @@ export function briefingPanel({ typed = true, style = 'now', start = false, call
       ${whoNova}
       <div class="log nova mix-voice ${typed ? 'type-me' : ''}">${['hello', 'situation', 'saboteur', 'reports'].map((id) => `<p class="pl">&gt; ${keyed(BP[id])}</p>`).join('')}</div>
       <div class="rules">
-        ${card('SENSORS', 'sensors', sensorVisual(calls))}${card('QUESTIONS', 'link', linkVisual)}
+        ${card('SENSORS', 'sensors', sensorVisual)}${card('QUESTIONS', 'link', linkVisual)}
         ${card('LOCKOUT CODE', 'code', codeVisual)}${card('OXYGEN', 'oxygen', oxygenVisual)}
       </div>
       ${start ? `<div class="mc-strip">${whoMc}${btn('START MISSION', 'start-mission', { cls: 'btn-primary' })}</div>` : ''}`,
@@ -550,10 +543,6 @@ export function briefingPanel({ typed = true, style = 'now', start = false, call
 //   'map':  sensor toggle + map, only the places of that sensor tappable
 //   'both': sensor toggle + map + list, kept in sync
 //   'tap':  no toggle: tap a hatch to ask if it opened, a module to ask about motion
-// callUi (the Bridge console call, proposals of the "calls" board, mocks only until one is chosen; null = no calls):
-//   'map':    the console is drawn on the Bridge and tapped like a hatch
-//   'button': a CONSOLE CALL button under the map
-//   'bridge': tapping the Bridge offers MOTION or CONSOLE CALL
 // timeUi (how the time window is chosen; proposals, mocks only until one is chosen; default: two select menus):
 //   'track': a time line from 02:00 to 03:00 with a mark every 5 minutes; the window is lit between its two ends
 //   'step':  two displays, each with a minus and a plus key
@@ -563,7 +552,7 @@ export function briefingPanel({ typed = true, style = 'now', start = false, call
 //   'cells10':  the hour as twelve marks, like the oxygen bar; the two lit ones are the window
 //   'step10':   one display with the window, between a minus and a plus key
 //   'around10': the times a report can state, as keys; the window is the 5 minutes before and after
-export function askPanel(state, c, where = 'chips', detail = {}, callUi = null, timeUi = 'select', askUi = null) {
+export function askPanel(state, c, where = 'chips', detail = {}, timeUi = 'select', askUi = null) {
   if (askUi) return askTerm(state, askUi, detail);
   const used = state.log.length;
   const left = MAX_QUESTIONS - used;
@@ -572,7 +561,6 @@ export function askPanel(state, c, where = 'chips', detail = {}, callUi = null, 
   const opt = (v, sel) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${fmtTime(v)}</option>`;
   const valid = d.b > d.a && Boolean(d.what);
   const q = { kind: d.kind, what: d.what, a: d.a, b: d.b };
-  const isCall = d.kind === 'call';
 
   const kindField = `
     <div class="field"><span class="label">SENSOR_</span>
@@ -585,10 +573,9 @@ export function askPanel(state, c, where = 'chips', detail = {}, callUi = null, 
     <div class="field"><span class="label">WHERE_</span>
       <div class="chips">${choices.map(([v, label]) => `<button type="button" class="chip ${v === d.what ? 'is-on' : ''} ${v === 'L' || v === 'L-K' ? 'is-off' : ''}" data-act="draft-what" data-v="${v}">${esc(label)}</button>`).join('')}</div>
     </div>`;
-  const mapSel = isCall && callUi === 'map' ? 'console' : isCall && callUi === 'button' ? null : d.what;
   const mapField = (only, hint) => `
     <div class="field"><span class="label">WHERE_</span>
-      ${mapSvg(mapSel, { act: where === 'tap' ? 'draft-place' : 'draft-what', only, cls: 'map-pick', detail, console: callUi === 'map' })}
+      ${mapSvg(d.what, { act: where === 'tap' ? 'draft-place' : 'draft-what', only, cls: 'map-pick', detail })}
       ${detail.numbers ? hatchLegend() : ''}
       ${hint ? `<p class="hint map-hint">${hint}</p>` : ''}
     </div>`;
@@ -596,22 +583,7 @@ export function askPanel(state, c, where = 'chips', detail = {}, callUi = null, 
     chips: () => kindField + chipsField,
     map: () => kindField + mapField(d.kind === 'hatch' ? 'hatch' : 'room'),
     both: () => kindField + mapField(d.kind === 'hatch' ? 'hatch' : 'room') + chipsField.replace('<span class="label">WHERE_</span>', ''),
-    tap: () => {
-      if (callUi === 'map') return mapField(null, 'Tap a hatch to ask if it opened, a module to ask about motion, or the Bridge console to ask about calls.');
-      const base = mapField(null, callUi === 'bridge'
-        ? 'Tap a hatch to ask if it opened, or a module to ask about motion. On the Bridge, you can also ask about calls.'
-        : 'Tap a hatch to ask if it opened, or a module to ask about motion.');
-      if (callUi === 'button') {
-        return `${base}<div class="field call-pick"><button type="button" class="chip ${isCall ? 'is-on' : ''}" data-act="draft-call">BRIDGE CONSOLE CALL</button></div>`;
-      }
-      if (callUi === 'bridge' && d.what === 'B') {
-        return `${base}<div class="field"><span class="label">SENSOR_</span><div class="seg">
-          ${btn('MOTION', 'draft-sensor', { cls: !isCall ? 'is-on' : '', attrs: 'data-v="motion"' })}
-          ${btn('CONSOLE CALL', 'draft-sensor', { cls: isCall ? 'is-on' : '', attrs: 'data-v="call"' })}
-        </div></div>`;
-      }
-      return base;
-    },
+    tap: () => mapField(null, 'Tap a hatch to ask if it opened, or a module to ask about motion.'),
   }[where]();
 
   const selA = `<select data-field="a">${GRID.slice(0, -1).map((v) => opt(v, d.a)).join('')}</select>`;
@@ -870,7 +842,7 @@ export function screenBriefing(view) {
   return `<main class="screen screen-briefing">
     ${caseBar(c)}
     <div class="brief-grid">
-      ${briefingPanel({ style, start: startInside, typed: !view.static, calls: Boolean(view.callUi) })}
+      ${briefingPanel({ style, start: startInside, typed: !view.static })}
       ${mapPanel(view.state.mapSel)}
     </div>
     ${startInside ? '' : `<div class="menu">${btn('START MISSION', 'start-mission', { cls: 'btn-primary' })}</div>`}
@@ -965,10 +937,10 @@ export function screenPlay(view) {
   if (wide && tab === 'reports') tab = 'ask';
   const panel = {
     reports: () => reportsPanel(c, view.reportStyle || 'card', { bare: Boolean(view.reportsBare) }),
-    map: () => mapPanel(state.mapSel, { detail: view.mapDetail || {}, console: view.callUi === 'map' }),
-    ask: () => askPanel(state, c, view.askWhere, view.mapDetail || {}, view.callUi || null, view.timeUi || 'select', view.askUi || null),
+    map: () => mapPanel(state.mapSel, { detail: view.mapDetail || {} }),
+    ask: () => askPanel(state, c, view.askWhere, view.mapDetail || {}, view.timeUi || 'select', view.askUi || null),
     code: () => codePanel(state),
-    briefing: () => briefingPanel({ typed: Boolean(view.briefTyped), style: view.briefStyle || 'now', calls: Boolean(view.callUi) }),
+    briefing: () => briefingPanel({ typed: Boolean(view.briefTyped), style: view.briefStyle || 'now' }),
   }[tab]();
   const tabs = TABS.filter(([k]) => !(wide && k === 'reports'));
   const critical = view.remainingMs <= 60000;

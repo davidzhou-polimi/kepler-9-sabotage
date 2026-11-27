@@ -12,14 +12,12 @@ const N = Number(process.env.CASES || 3000);
 const rand = prng('test-suite');
 const codes = new Set();
 while (codes.size < N) codes.add(randomCode(rand));
-// with the Bridge console call on (section 3), so every rule is checked with it too
-const cases = [...codes].map((code) => generateCase(code, { calls: true }));
+const cases = [...codes].map((code) => generateCase(code));
 
 /** Is this report true in the real world of the case? */
 function isTrue(c, p) {
   const r = c.reports[p];
   const w = c.world;
-  if (r.call && !(c.call && c.call.a === r.call.a && c.call.b === r.call.b && c.start[p] === 'B')) return false;
   const moved = p === c.sab || (c.visit && c.visit.who === p);
   if (r.kind === 'moved') {
     return Boolean(c.visit) && c.visit.who === p && r.dst === c.visit.dst && r.u === c.visit.u;
@@ -51,7 +49,7 @@ test('codes use the unambiguous alphabet and normalise', () => {
 
 test('same code, same case', () => {
   for (const c of cases.slice(0, 50)) {
-    const again = generateCase(c.code, { calls: true });
+    const again = generateCase(c.code);
     assert.deepEqual(JSON.parse(JSON.stringify(again)), JSON.parse(JSON.stringify(c)));
   }
 });
@@ -96,8 +94,8 @@ test('rule 2: the pair is a precise accusation against a plain denial', () => {
     assert.equal(den.obs.type, 'quiet', c.code);
     // the accusation names a time; the denial names no hatch and no time of its own
     assert.ok(renderReport(c, c.accuser).includes(fmtTime(acc.obs.t ?? acc.obs.u)), c.code);
-    // (the whole shift, 02:00–03:00, and a Bridge call are not observations)
-    const plain = renderReport(c, c.denier).replace(/From \d\d:\d\d to \d\d:\d\d|Time interval: [\d:–]+|02:00|03:00/g, '');
+    // (the whole shift, 02:00–03:00, is not an observation)
+    const plain = renderReport(c, c.denier).replace(/Time interval: [\d:–]+|02:00|03:00/g, '');
     assert.doesNotMatch(plain, /hatch|\d\d:\d\d/i, `${c.code}: ${plain}`);
   }
 });
@@ -142,21 +140,6 @@ test('second clue: in every case, told by someone who is not a suspect, true whi
   }
 });
 
-test('section 3: Bridge console call', () => {
-  assert.equal(QUESTIONS.filter((q) => q.kind === 'call').length, GRID.length - QUESTION_WINDOW / 5); // every window, always on offer
-  for (const c of cases) {
-    for (const p of CREW) {
-      const r = c.reports[p];
-      if (!r.call) continue;
-      assert.notEqual(p, c.sab, `${c.code}: the liar claims a call`);
-      assert.equal(c.start[p], 'B', c.code);
-    }
-    for (const q of QUESTIONS.filter((x) => x.kind === 'call')) assert.match(answer(c, q), /^(yes|no)$/, c.code);
-  }
-  // the game has no call until the question builder is chosen
-  for (const c of cases.slice(0, 300)) assert.equal(generateCase(c.code).call, null);
-});
-
 test('every case renders four reports and a solution, without leftovers or sensor data', () => {
   for (const c of cases) {
     for (const p of CREW) {
@@ -176,8 +159,6 @@ test('rules 3 and 5: who lies within the pair, and who the saboteur is, vary (st
   const count = (f, list = cases) => list.reduce((m, c) => ((m[f(c)] = (m[f(c)] || 0) + 1), m), {});
   const withPct = (o, n = N) => Object.fromEntries(Object.entries(o).sort().map(([k, v]) => [k, `${v} (${pct(v, n)})`]));
   const accusing = cases.filter((c) => c.accuser === c.sab).length;
-  const withCall = cases.filter((c) => c.call);
-  const callBySuspect = withCall.filter((c) => c.suspects.some((p) => c.reports[p].call));
   const report = {
     cases: N,
     'saboteur': withPct(count((c) => c.sab)),
@@ -211,7 +192,6 @@ test('rules 3 and 5: who lies within the pair, and who the saboteur is, vary (st
     })(),
     'saboteur in the Cargo Bay': pct(cases.filter((c) => c.start[c.sab] === 'C').length, N),
     'innocent visit': pct(cases.filter((c) => c.visit).length, N),
-    'Bridge console call': `${withCall.length} (${pct(withCall.length, N)}); claimed by one of the 2 suspects in ${callBySuspect.length}`,
     'average attempts per case': (cases.reduce((s, c) => s + c.attempts, 0) / N).toFixed(2),
   };
   console.log(JSON.stringify(report, null, 2));

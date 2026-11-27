@@ -26,11 +26,8 @@ export const HATCH_OF = { B: 'B-K', N: 'N-K', M: 'M-K', L: 'L-K' };
 export const LEAVE_TIMES = [40, 45, 50, 55];
 export const VISIT_TIMES = [20, 25, 30, 35];
 export const GRID = Array.from({ length: 13 }, (_, i) => i * 5);
-// Bridge console call (update 1, section 3): a scheduled call with Mission Control, 10 minutes long.
-export const CALL_STARTS = [10, 15, 20, 25, 30, 35, 40, 45, 50];
-export const CALL_LENGTH = 10;
-// Off in the game until the design of the question builder is chosen (mocks.html); on in the tests.
-export const CALLS_IN_GAME = false;
+// (The Bridge console call of update 1, section 3 was rejected on 2026-11-24 and removed on 2026-11-28: the station
+// has no record of calls, docs/story.md.)
 // Every question covers a window of exactly this many minutes, moved along the hour (decided 2026-11-24).
 export const QUESTION_WINDOW = 10;
 // The story of the one pair of reports that can't both be true (chosen 2026-11-25, so that cases are not all solved
@@ -118,11 +115,9 @@ export function crossesBridge(src, dst) {
 }
 
 /**
- * One concrete world: hatch events, motion spans per module, and the Bridge console call.
- * call: { a, b } (a call happened), null (no call), or { unknownBefore: t } (hypothetical world where the
- * Bridge occupant is the liar: whatever they claim, the console can only have been in use before they left).
+ * One concrete world: hatch events and motion spans per module.
  */
-export function buildWorld(start, sab, t, visit, call = null, knock = null) {
+export function buildWorld(start, sab, t, visit, knock = null) {
   const hatches = [];
   const occ = {};
   const add = (m, a, b) => (occ[m] ||= []).push([a, b]);
@@ -149,21 +144,14 @@ export function buildWorld(start, sab, t, visit, call = null, knock = null) {
       add(m, 0, 60);
     }
   }
-  return { hatches, occ, call };
+  return { hatches, occ };
 }
 
 /**
- * q = { kind: 'hatch'|'motion'|'call', what: hatch, module or 'B', a, b } -> 'yes' | 'no' | 'refused'
- * ('unknown' only in hypothetical worlds, never in a real case).
+ * q = { kind: 'hatch'|'motion', what: hatch or module, a, b } -> 'yes' | 'no' | 'refused'
  */
 export function ask(world, q) {
   const { kind, what, a, b } = q;
-  if (kind === 'call') {
-    const c = world.call;
-    if (!c) return 'no';
-    if (c.unknownBefore !== undefined) return a >= c.unknownBefore ? 'no' : 'unknown';
-    return c.a < b && c.b > a ? 'yes' : 'no';
-  }
   if (kind === 'hatch') {
     if (what === 'L-K') return 'refused';
     return world.hatches.some(([h, tt]) => h === what && a <= tt && tt <= b) ? 'yes' : 'no';
@@ -179,7 +167,6 @@ for (let i = 0; i < GRID.length; i++) {
     if (b - a !== QUESTION_WINDOW) continue;
     for (const h of HATCHES) QUESTIONS.push({ kind: 'hatch', what: h, a, b });
     for (const m of MODULES) QUESTIONS.push({ kind: 'motion', what: m, a, b });
-    QUESTIONS.push({ kind: 'call', what: 'B', a, b });
   }
 }
 
@@ -192,11 +179,9 @@ for (let i = 0; i < GRID.length; i++) {
 //   { kind: 'stayed', mod, obs: { type: 'saw', who, t } }             (on the Bridge: who came through from the Cargo Bay)
 //   { kind: 'stayed', mod, obs: { type: 'ls' | 'steps', t } }        (the second clue: Life Support hatch, footsteps)
 //   { kind: 'moved', mod, dst, u, host }
-// An honest Bridge occupant who had the scheduled call always mentions it: report.call = { a, b }.
-// The liar never claims a call.
 
 export function buildReports(spec) {
-  const { start, sab, style, accuse, visit, witness, call, story = 'heard', herring = null } = spec;
+  const { start, sab, style, accuse, visit, witness, story = 'heard', herring = null } = spec;
   const occupantOf = (m) => CREW.find((p) => start[p] === m);
   // the accusation of the case, by story: what the accuser says about the denier
   const claim = (a) => (story === 'knock' ? { type: 'knocked', mod: a.mod, u: a.t }
@@ -217,7 +202,6 @@ export function buildReports(spec) {
     } else {
       r[p] = { kind: 'stayed', mod: m, obs: { type: 'quiet' } };
     }
-    if (call && m === 'B' && p !== sab) r[p].call = { a: call.a, b: call.b };
   }
   return r;
 }
@@ -256,10 +240,8 @@ export function exclusionReason(start, rep, liar) {
 export function candidateWorlds(start, rep, liar, visit, knock = null) {
   if (exclusionReason(start, rep, liar)) return [];
   const worlds = [];
-  const bridge = CREW.find((p) => start[p] === 'B');
   for (const t of LEAVE_TIMES) {
-    const call = bridge === liar ? { unknownBefore: t } : rep[bridge].call || null;
-    const w = buildWorld(start, liar, t, visit, call, knock && knock.who !== liar ? knock : null);
+    const w = buildWorld(start, liar, t, visit, knock && knock.who !== liar ? knock : null);
     // every honest accusation must match what really happened
     const ok = CREW.every((p) => {
       if (p === liar) return true;
@@ -287,7 +269,6 @@ function determinate(group, q) {
   let ans = null;
   for (const { world } of group) {
     const x = ask(world, q);
-    if (x === 'unknown') return null;
     if (ans === null) ans = x;
     else if (ans !== x) return null;
   }
@@ -370,10 +351,9 @@ export function analyze(spec) {
 // Update 1, section 1: the saboteur (each of the 4 equally often) and the liar's form (accusing or denying,
 // 50/50) are drawn once per case; the case is then resampled with them fixed until it is valid.
 const P_VISIT = 0.5;
-const P_CALL = 0.3; // "in some cases" the Bridge occupant had a scheduled call
 
 /** One random case spec for a given saboteur, liar form and story (not yet validated). */
-function sampleSpec(rand, sab, form, calls, story) {
+function sampleSpec(rand, sab, form, story) {
   if (story === 'knock') return sampleKnock(rand, sab, form);
   if (story === 'seen') return sampleSeen(rand, sab, form);
   let mods;
@@ -415,13 +395,7 @@ function sampleSpec(rand, sab, form, calls, story) {
     witness = { who: pick(rand, options), mod: start[sab], t };
   }
 
-  let call = null;
-  const bridge = CREW.find((p) => start[p] === 'B');
-  if (calls && rand() < P_CALL && bridge !== sab && !(visit && visit.who === bridge)) {
-    const a = pick(rand, CALL_STARTS);
-    call = { a, b: a + CALL_LENGTH };
-  }
-  return { story, start, sab, t, form, style, accuse, visit, witness, call, knock: null };
+  return { story, start, sab, t, form, style, accuse, visit, witness, knock: null };
 }
 
 /**
@@ -447,7 +421,7 @@ function sampleKnock(rand, sab, form) {
   return {
     story: 'knock', start, sab, t, form, style: form === 'denying' ? 'quiet' : 'accuser',
     accuse: form === 'accusing' ? claim : null, witness: form === 'denying' ? claim : null,
-    visit: null, call: null, knock: { who: x, u },
+    visit: null, knock: { who: x, u },
   };
 }
 
@@ -467,7 +441,7 @@ function sampleSeen(rand, sab, form) {
   return {
     story: 'seen', start, sab, t, form, style: form === 'denying' ? 'quiet' : 'accuser',
     accuse: form === 'accusing' ? claim : null, witness: form === 'denying' ? claim : null,
-    visit: null, call: null, knock: null,
+    visit: null, knock: null,
   };
 }
 
@@ -485,7 +459,7 @@ function addHerring(rand, spec) {
   const denier = spec.form === 'accusing' ? occupantOf(claim.mod) : spec.sab;
   const v = spec.visit;
   const tellers = CREW.filter((p) => p !== accuser && p !== denier && spec.start[p] !== 'C'
-    && !(v && (v.who === p || v.dst === spec.start[p])) && !(spec.call && spec.start[p] === 'B'));
+    && !(v && (v.who === p || v.dst === spec.start[p])));
   if (!tellers.length) return null;
   return { ...spec, herring: { who: pick(rand, tellers), type: pick(rand, HERRINGS), t: spec.t } };
 }
@@ -522,13 +496,13 @@ function bestTrap(rep, groups, suspects, start, about) {
  * exactly one false report; exactly 2 suspects, the 2 reports that can't both be true (a precise accusation
  * and a plain denial), the saboteur one of them; solvable in 2 questions; a confirmation trap about each suspect.
  */
-export function generateCase(code, { calls = CALLS_IN_GAME } = {}) {
+export function generateCase(code) {
   const rand = prng(code);
   const sab = pick(rand, CREW);
   const form = rand() < 0.5 ? 'accusing' : 'denying';
   const story = pick(rand, STORIES);
   for (let attempt = 0; attempt < 2000; attempt++) {
-    const bare = sampleSpec(rand, sab, form, calls, story);
+    const bare = sampleSpec(rand, sab, form, story);
     const spec = bare && addHerring(rand, bare);
     if (!spec) continue;
     const { rep, groups, suspects, solvable } = analyze(spec);
@@ -549,7 +523,7 @@ export function generateCase(code, { calls = CALLS_IN_GAME } = {}) {
     const exclusions = Object.fromEntries(CREW.filter((p) => !suspects.includes(p)).map((p) => [p, exclusionReason(spec.start, rep, p)]));
     return {
       code, ...spec, reports: rep, order, suspects, accuser, denier, decisive, traps, exclusions, tone,
-      world: buildWorld(spec.start, spec.sab, spec.t, spec.visit, spec.call, spec.knock && spec.knock.who !== spec.sab ? spec.knock : null),
+      world: buildWorld(spec.start, spec.sab, spec.t, spec.visit, spec.knock && spec.knock.who !== spec.sab ? spec.knock : null),
       variant: Math.floor(rand() * 1e9), // picks the text variants
       emergencyCode: `${order.indexOf(spec.sab) + 1}${PEOPLE[spec.sab].id}`,
       attempts: attempt + 1,

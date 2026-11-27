@@ -56,7 +56,7 @@ No report claims a console action, true or false: every console action records w
 The damaged link will carry only 2 questions and one lockout code.
 
 - NOVA answers yes or no, and only about sensor data.
-- NOVA refuses questions about names, report numbers or Life Support. A refused question has already been sent, so it still uses one of the 2.
+- The console builds each question from a place on the station map and a 10-minute window, so it can't ask about names or report numbers. Life Support can't be chosen: its sensors are offline, and the console doesn't send a question NOVA could only refuse.
 
 ## Why NOVA needs the code
 

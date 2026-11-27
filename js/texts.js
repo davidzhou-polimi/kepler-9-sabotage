@@ -11,7 +11,8 @@ export const BRIEFING = [
   'Whoever was in Life Support is the saboteur. Its reserve tanks will keep them alive. Nobody else will make it.',
   'I asked the crew where they were. One report is false.',
   'The Life Support sensors were cut from inside. I can answer yes/no questions on every other sensor: hatch openings and motion. Hatches record when they open, never who opened them. No sensor records names.',
-  'The saboteur also damaged our link. It will carry only 2 questions and the lockout code. A question I have to refuse is still sent.',
+  // (no refused question since 2026-11-28: Life Support can't be chosen on the map of a question)
+  'The saboteur also damaged our link. It will carry only 2 questions and the lockout code.',
   // update 3 (24/11): why she needs the code
   'I can restart the recycler from here, but the saboteur is sealed in Life Support and would shut it down again. I can\'t lock out the whole crew: my safety protocol lets me revoke access for one person only, and only on your order. Send me the lockout code and I will lock them out before the restart.',
   'Lockout code: the number of the false report, followed by the saboteur\'s ID. One attempt.',
@@ -25,7 +26,7 @@ export const BRIEFING_PARTS = [
   { id: 'saboteur', label: 'SABOTEUR_', text: BRIEFING[2], keys: ['Whoever was in Life Support is the saboteur.'] },
   { id: 'reports', label: 'REPORTS_', text: BRIEFING[3], keys: ['One report is false.'] },
   { id: 'sensors', label: 'SENSORS_', text: BRIEFING[4], keys: ['hatch openings', 'motion', 'never who opened them'] },
-  { id: 'link', label: 'LINK_', text: BRIEFING[5], keys: ['2 questions', 'is still sent'] },
+  { id: 'link', label: 'LINK_', text: BRIEFING[5], keys: ['2 questions'] },
   { id: 'lockout', text: BRIEFING[6], keys: [] },
   { id: 'code', label: 'CODE_', text: BRIEFING[7], keys: ['the number of the false report', 'the saboteur\'s ID', 'One attempt.'] },
   { id: 'oxygen', label: 'OXYGEN_', text: BRIEFING[8], keys: ['10 minutes'] },
@@ -33,13 +34,6 @@ export const BRIEFING_PARTS = [
 // The line NOVA brings each thing with (the console fills up as she names it), and the stage when she has finished
 export const briefingAt = (id) => BRIEFING_PARTS.findIndex((p) => p.id === id);
 export const BRIEFING_DONE = BRIEFING_PARTS.length;
-
-// The sensors sentence when the Bridge console call is in the game (update 1, section 3).
-export const BRIEFING_SENSORS_CALL = {
-  id: 'sensors', label: 'SENSORS_',
-  text: 'The Life Support sensors were cut from inside. I can answer yes/no questions on every other sensor: hatch openings, motion and calls on the Bridge console. Hatches record when they open, never who opened them. No sensor records names.',
-  keys: ['hatch openings', 'motion', 'calls on the Bridge console', 'never who opened them'],
-};
 
 // Update 1, section 4: system style; the consequence, without naming who survives.
 // The story is docs/story.md («How it ends»): a wrong code is carried out like a right one, NOVA locks out the wrong
@@ -80,7 +74,6 @@ export const codeFlagText = (f) => CODE_FLAGS[f.flag].replace('{n}', f.n).replac
 export const ANSWERS = {
   yes: 'Yes.',
   no: 'No.',
-  refused: 'Refused. The Life Support sensors are offline. The question was still sent and counts as one of your 2.',
 };
 
 
@@ -115,7 +108,7 @@ export const PROFILES = {
 // ---------- report voices ----------
 // Update 1, section 2. Role and tone live here, never in the case logic: every report carries its
 // character's cue whether it is true or false. Reference: the group's Case 01, "The Engineer's Alibi".
-// A report is built from parts: opening (where, doing what), the Bridge call if any, the observation, a closing
+// A report is built from parts: opening (where, doing what), the observation, a closing
 // line. True and false reports of a character draw from the same pools, so the false one has the same voice,
 // length and structure. Reports never quote sensor data: a crew member says what they did, saw or heard.
 
@@ -141,7 +134,7 @@ const KNOCK_WHY = {
 const HEARD = { B: 'the Bridge\'s corridor hatch', N: 'the Engine Room hatch', M: 'the Medbay hatch' };
 
 // Placeholders: {inMod} "on the Bridge" / "in the Medbay", {mod} "the Medbay", {act}, {time}, {target} the hatch heard,
-// {inTarget} where it leads, {who}, {dst}, {host}, {ca} {cb} the call. ECHO-7: {task}, {hatch} (NOVA's hatch name),
+// {inTarget} where it leads, {who}, {dst}, {host}. ECHO-7: {task}, {hatch} (NOVA's hatch name),
 // {Dst} bare module name, {WHO} {HOST} full name with ID.
 // Tone (chosen 2026-11-25): the accusation, the denial and the closing line come in two versions in each voice:
 // "over" explains too much or insists (it sounds like a liar), "plain" says just what is needed (it sounds sincere).
@@ -209,7 +202,6 @@ const VOICES = {
       'At around {time} {who} joined me, and stayed until the lockdown.',
       '{who} joined me at around {time} and was still with me at the lockdown.',
     ],
-    call: 'From {ca} to {cb} I held the scheduled call with Mission Control.',
     moved: [
       'I started the shift {inMod}, {act}. At around {time} I went to {dst} to assist {host}, and I stayed there until the lockdown. I followed the standard procedures.',
       'I was {inMod} until around {time}, {act}. Then I went to {dst} to assist {host}, and I remained there until the lockdown. Nothing else to report.',
@@ -268,7 +260,6 @@ const VOICES = {
       'Around {time} {who} showed up and stayed until the lockdown.',
       '{who} came in around {time} and didn\'t leave again.',
     ],
-    call: 'From {ca} to {cb} I was on the scheduled call with Mission Control. Routine.',
     moved: [
       'I started {inMod}, {act}. Around {time} I went over to {dst} to give {host} a hand. Stayed there until the alarm. That\'s it.',
       'I was {inMod} until around {time}, {act}. Then {dst}, to help {host} out. Didn\'t move after that. My work\'s in order.',
@@ -332,7 +323,6 @@ const VOICES = {
       'Around {time} {who} came by and kept me company until the alarm. I was glad of it.',
       '{who} came in around {time} and stayed with me until the lockdown.',
     ],
-    call: 'From {ca} to {cb} I had the scheduled call with Mission Control; it was nice to hear a friendly voice.',
     moved: [
       'I started the night {inMod}, {act}. Around {time} I went over to {dst} to see how {host} was doing, and I stayed there. I just hope everyone is safe.',
       'I was {inMod} until around {time}, {act}. Then I went to {dst} to keep {host} company, and I stayed until the alarm. I hope everyone is okay.',
@@ -380,7 +370,6 @@ const VOICES = {
       'Visitor: {WHO}, from approx. {time} until lockdown.',
       'Unscheduled event: {WHO} entered, approx. {time}. Present until lockdown.',
     ],
-    call: 'Scheduled call: Mission Control. Time interval: {ca}–{cb}. Call status: COMPLETED.',
     moved: [
       'Scheduled task: {task}. Time interval: 02:00–{time}. Task status: INTERRUPTED. Reassignment: assist {HOST}, {Dst}, from approx. {time} until lockdown. End of statement.',
       'Location: {Mod}. Scheduled task: {task}. Task status: INTERRUPTED, approx. {time}. Relocation: {Dst}, to assist {HOST}. Remained until lockdown. End of statement.',
@@ -419,14 +408,13 @@ export function renderReport(c, p) {
     dst: r.dst ? the(r.dst) : '',
     host: host ? PEOPLE[host].short : '', HOST: host ? fullName(host) : '',
     why: KNOCK_WHY[p], Dst: r.dst ? MOD_NAME[r.dst] : heard ? MOD_NAME[heard] : '',
-    ca: r.call ? fmtTime(r.call.a) : '', cb: r.call ? fmtTime(r.call.b) : '',
   };
   let parts;
   if (r.kind === 'moved') parts = [one(V.moved)];
   else {
     // whoever went out to knock doesn't say they were there all night
     const out = r.obs.type === 'knocked';
-    parts = [one(out && V.openOut ? V.openOut : V.open), r.call ? V.call : null, one(V[r.obs.type]), one(out && V.closeOut ? V.closeOut : V.close)].filter(Boolean);
+    parts = [one(out && V.openOut ? V.openOut : V.open), one(V[r.obs.type]), one(out && V.closeOut ? V.closeOut : V.close)].filter(Boolean);
   }
   return parts.map((s) => fill(s, vars)).join(' ');
 }
@@ -436,7 +424,6 @@ export function renderReport(c, p) {
 export function questionText(q) {
   const span = `between ${fmtTime(q.a)} and ${fmtTime(q.b)}`;
   if (q.kind === 'hatch') return `Did the ${HATCH_NAME[q.what]} hatch open ${span}?`;
-  if (q.kind === 'call') return `Was there a call on the Bridge console ${span}?`;
   return `Was there motion ${inMod(q.what)} ${span}?`;
 }
 

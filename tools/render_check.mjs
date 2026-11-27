@@ -46,8 +46,9 @@ for (let i = 0; i < CASES; i += 1) {
   for (let stage = 0; stage <= BRIEFING_DONE; stage += 1) {
     for (const tab of ['ask', 'reports', 'map', 'briefing', 'code']) check(`${code} stage ${stage} ${tab}`, view({ ...base(), stage, tab }, c));
   }
-  // a question, step by step, on every place; then its answer in the conversation
-  const places = [...HATCHES.map((h) => ['hatch', h]), ...MODULES.map((m) => ['motion', m])];
+  // a question, step by step, on every place that can be chosen (not Life Support and its hatch: offline, 2026-11-28);
+  // then its answer in the conversation
+  const places = [...HATCHES.map((h) => ['hatch', h]), ...MODULES.map((m) => ['motion', m])].filter(([, w]) => w !== 'L' && w !== 'L-K');
   const [kind, what] = places[i % places.length];
   const a = (i % 11) * 5;
   const q = { kind, what, a, b: a + 10 };
