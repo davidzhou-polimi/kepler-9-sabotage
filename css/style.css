@@ -1750,12 +1750,12 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .win-incident .big-code { font-size: calc(var(--ds) * 34px); }
 /* the keys of the bar when one is added or taken away */
 .cs-key-archive { order: 0; }
-/* The end of a case, played in a board: the windows go out one after the other, last come first out, each the way
-   it came, backwards (js/winfx.js, closeWindow): what is written in it is deleted from the last letter, then its
-   frame closes into the line of light it opened from.
-   (2026-11-28, first: «è un fade e basta, kinda lame, non è della stessa logica dell'apertura»; then, on what was
-   inside being wiped away in eight slices: «la chiusura non è coerente con l'apertura, che non fa tutti questi tagli
-   per entrare, ma ha potenziale, però un po' scattoso») */
+/* The end of a case: the windows go out one after the other, last come first out. Each closes into the line of light
+   it opened from, with what is in it (js/winfx.js, closeWindow): the opening of its frame, backwards.
+   (2026-11-28, in three rounds: «è un fade e basta, kinda lame, non è della stessa logica dell'apertura»; then, on
+   what was inside being wiped away in eight slices: «la chiusura non è coerente con l'apertura, che non fa tutti
+   questi tagli per entrare, ma ha potenziale, però un po' scattoso»; then, on the text deleted letter by letter
+   before the frame closed: «non ha senso che ci sia de-write in chiusura») */
 .win-leave { animation: win-in-a 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) reverse both; }
 @media (prefers-reduced-motion: reduce) { .win-leave { animation: none !important; } }
 
@@ -1938,3 +1938,10 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .win-red .rep-doc .crew-photo, .win-red .rep-doc .crew-chip { border-color: var(--red); }
 .win-red .rep-doc .crew-chip { color: var(--red); }
 .win-red .rep-doc .crew-file::before { border-left-color: var(--red); }
+/* a report of an archived case in the archive's own style (proposals): who wrote it as fields or on one line, then
+   the text, in the size of the sheet */
+.rep-file .file-who { gap: 3px 16px; }
+.rep-file .rep-body, .rep-file .rep-body.is-machine { margin: 8px 0 0; padding: 0; font-family: inherit; font-size: 14px; line-height: 1.55; letter-spacing: 0; color: var(--star); }
+.file-by { margin: 0; font: 500 11px/1.5 var(--font-mono); letter-spacing: 0.12em; color: var(--cyan); }
+.file-by b { font-weight: 600; }
+.win-red .file-by { color: var(--red); }

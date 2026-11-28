@@ -5,7 +5,7 @@
 //   CASES=1000 node tools/render_check.mjs
 import { generateCase, randomCode, answer, HATCHES, MODULES, PEOPLE } from '../js/generator.js';
 import { screen, newState } from '../js/ui.js';
-import { BRIEFING_DONE } from '../js/texts.js';
+import { BRIEFING_DONE, endingBeats, codeFlagText } from '../js/texts.js';
 
 const CASES = Number(process.env.CASES || 300);
 const BAD = [/undefined/, /\bNaN\b/, /\[object /, /\$\{/, />null</];
@@ -16,11 +16,17 @@ const BAD = [/undefined/, /\bNaN\b/, /\[object /, /\$\{/, />null</];
 const FORBIDDEN = [/\bgames?\b/i, /\bplayers?\b/i, /\bplay again\b/i, /\bquit\b/i];
 const spoken = (html) => `${html.replace(/<[^>]*>/g, ' ')} ${[...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]).join(' ')}`;
 // the view of the game (js/app.js): the console that fills up after NOVA's request is accepted
+// (since 2026-11-28 the code is sent from NOVA's conversation and asked about in a window over the screen, the bar has
+// no red key, and a case ends on the same console: her answer, then the file of the case alone, then her next call)
+const reply = (s) => { const [first, then] = endingBeats(s.ending, s.sentCode); return s.endBeat === 1 ? first : [...first, ...then]; };
 const view = (state, c, extra = {}) => ({
   state, c, remainingMs: 6 * 60000, dev: false,
-  shell: 'deck', deck: 'retro', fx: ['crt'], deckBar: 'leds', ledStyle: 'b', flow: 'live', flowHome: true,
-  stage: state.phase === 'play' ? state.stage : -1,
-  homeTitle: 'two', reportStyle: 'crewwin', askUi: 'thread', mapDetail: { holo: 4, info: 'fields' }, ...extra,
+  shell: 'deck', deck: 'retro', fx: ['crt'], deckBar: 'leds', ledStyle: 'b', flow: 'live', endLive: true,
+  stage: state.phase === 'play' || state.phase === 'ending' ? state.stage : -1,
+  codeAlt: 'nova', noCodeKey: true, codeAsk: 'modal',
+  reply: state.phase === 'ending' ? reply(state) : null,
+  cases: state.phase === 'closed' ? { style: 'key', only: !state.callNext, last: { code: state.code, ending: state.ending, sent: state.sentCode, asked: state.log.length, left: 6 * 60000, log: state.log }, fileC: c, report: Boolean(state.fileReport) } : null,
+  homeTitle: state.phase === 'closed' ? '' : 'two', reportStyle: 'crewwin', askUi: 'thread', mapDetail: { holo: 4, info: 'fields' }, ...extra,
 });
 
 let n = 0;
@@ -44,7 +50,7 @@ for (let i = 0; i < CASES; i += 1) {
   check(`${code} request`, view({ ...newState() }, null));
   check(`${code} request, case open`, view({ ...base(), phase: 'home' }, c, { saved: { code, phase: 'play', remainingMs: 432000 } }));
   for (let stage = 0; stage <= BRIEFING_DONE; stage += 1) {
-    for (const tab of ['ask', 'reports', 'map', 'briefing', 'code']) check(`${code} stage ${stage} ${tab}`, view({ ...base(), stage, tab }, c));
+    for (const tab of ['ask', 'reports', 'map', 'briefing']) check(`${code} stage ${stage} ${tab}`, view({ ...base(), stage, tab }, c));
   }
   // a question, step by step, on every place that can be chosen (not Life Support and its hatch: offline, 2026-11-28);
   // then its answer in the conversation
@@ -61,14 +67,26 @@ for (let i = 0; i < CASES; i += 1) {
   check(`${code} reports open`, view({ ...base(), tab: 'reports', openReports: [...c.order], mapSel: what }, c));
   check(`${code} profile`, view({ ...base(), profile: c.order[i % 4] }, c));
   check(`${code} quit`, view(base(), c, { quitOpen: true }));
-  check(`${code} code typed`, view({ ...base(), tab: 'code', codeInput: c.emergencyCode, confirming: true }, c));
+  // the code, from CODE beside NEW QUESTION to the window that asks before sending, and the one that says why not
+  check(`${code} code started`, view({ ...base(), codeStep: 1 }, c));
+  check(`${code} code typed`, view({ ...base(), codeStep: 1, codeInput: c.emergencyCode }, c));
+  check(`${code} code asked`, view({ ...base(), codeStep: 1, codeInput: c.emergencyCode, confirming: true }, c));
+  const stranger = c.order[(i + 1) % 4] === c.order[0] ? c.order[2] : c.order[(i + 1) % 4];
+  check(`${code} code not sent`, view({ ...base(), codeStep: 1, codeInput: `1${PEOPLE[stranger].id}`, codeFlag: codeFlagText({ flag: 'inconsistent', n: 1, id: PEOPLE[stranger].id }) }, c));
+  check(`${code} code not recognised`, view({ ...base(), codeStep: 1, codeInput: '999', codeFlag: codeFlagText({ flag: 'unknown' }) }, c));
   check(`${code} last minute`, view(base(), c, { remainingMs: 42000 }));
   // the codes the console lets through: the right one, and a wrong one (a real report and its author's ID)
   const other = c.order.find((p) => p !== c.sab);
   const sent = { right: c.emergencyCode, wrong: `${c.order.indexOf(other) + 1}${PEOPLE[other].id}`, timeout: null };
-  for (const ending of ['right', 'wrong', 'timeout']) check(`${code} ending ${ending}`, view({ ...base(), phase: 'ending', ending, sentCode: sent[ending], log }, c));
-  check(`${code} ending wrong, first beat`, view({ ...base(), phase: 'ending', ending: 'wrong', endBeat: 1, sentCode: sent.wrong, log }, c));
-  for (const ending of ['right', 'wrong']) check(`${code} solution after ${ending}`, view({ ...base(), phase: 'solution', log, sentCode: sent[ending] }, c));
+  // NOVA closes the case in her conversation; then its file alone, its incident report, and her next call
+  for (const ending of ['right', 'wrong', 'timeout']) {
+    const end = { ...base(), ending, sentCode: sent[ending], log, codeStep: ending === 'timeout' ? 0 : 3, codeInput: sent[ending] || '', endBeat: 2 };
+    check(`${code} ending ${ending}`, view({ ...end, phase: 'ending' }, c, ending === 'timeout' ? { remainingMs: 0 } : {}));
+    check(`${code} closed ${ending}`, view({ ...end, phase: 'closed' }, c));
+    check(`${code} closed ${ending}, report`, view({ ...end, phase: 'closed', fileReport: true, callNext: true }, c));
+    check(`${code} closed ${ending}, call`, view({ ...end, phase: 'closed', callNext: true }, c));
+  }
+  check(`${code} ending wrong, first beat`, view({ ...base(), phase: 'ending', ending: 'wrong', endBeat: 1, codeStep: 3, sentCode: sent.wrong, codeInput: sent.wrong, log }, c));
 }
 
 if (fails.length) {

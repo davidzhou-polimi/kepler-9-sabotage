@@ -99,6 +99,13 @@ function reportAlt(c, p, style, { open = null, closed = '' } = {}) {
   const meta = `${esc(P.role.toUpperCase()).replace(/ /g, '&nbsp;')}&nbsp;·&nbsp;ID&nbsp;${P.id}`;
   const who = `<span class="rep-who"><b class="rep-name">${esc(P.name.toUpperCase())}</b><span class="rep-meta">${meta}</span></span>`;
   const prof = `type="button" data-act="profile" data-p="${p}" aria-label="Profile of ${esc(P.name)}"`;
+  // A report read again inside an archived case, in the archive's own style: no card and no portrait (2026-11-28, on
+  // the crew card shown there: «nei casi dell'archivio, siccome è già tutto molto schematico, ha senso che la scheda
+  // dei report sia diversa, matching lo stile dell'archivio»). Proposals, mocks only until one is chosen:
+  //   rows: who wrote it as the fields of the crew card (NAME_, ROLE_, ID_), as the sheet of the case is written
+  //   line: who wrote it on one line, as under the reports written as a document
+  if (style === 'rows') return `<div class="rep rep-file"><dl class="notes file-who"><div><dt>NAME_</dt><dd>${esc(P.name)}</dd></div><div><dt>ROLE_</dt><dd>${esc(P.role)}</dd></div><div><dt>ID_</dt><dd>${P.id}</dd></div></dl>${body}</div>`;
+  if (style === 'line') return `<div class="rep rep-file"><p class="file-by"><b>${esc(P.name.toUpperCase())}</b> · ${meta}</p>${body}</div>`;
   if (style === 'crew' || style === 'crewsign' || style === 'crewtop' || style === 'crewwin' || style === 'doc') {
     const id = `<button class="crew-id" ${prof}>
         <span class="crew-photo">${portrait(p)}</span>
@@ -733,7 +740,7 @@ function askTerm(state, mode, detail, intro = null) {
   const codeNova = Boolean(intro?.codeNova);
   const codeBtn = codeNova ? btn('CODE', 'code-step', { cls: 'btn-danger', attrs: 'data-v="1"' }) : '';
   // (an ID never breaks from its number, and the last two words of a line stay together)
-  const reply = (intro?.reply || []).map((l) => row('nova', esc(l).replace(/ID (\d+)/g, 'ID&nbsp;$1').replace(/ (\S+)$/, '&nbsp;$1'))).join('');
+  const reply = (intro?.reply || []).map((l) => row('nova', esc(l).replace(/ID (\d+)/g, 'ID&nbsp;$1').replace(/ (\S+)$/, '&nbsp;$1'), '', 'tl-reply')).join('');
   const quiet = row('nova', `The link will carry ${left} ${left === 1 ? 'question' : 'questions'} and the lockout code.`)
     + row('mc', '<span class="tl-cur"></span>', `<div class="actions">${btn('NEW QUESTION', 'ask-step', { cls: 'btn-primary', attrs: 'data-v="1"' })}${codeBtn}</div>`, 'tl-draft');
   const hint = 'Tap a hatch to ask if it opened, or a module to ask about motion.';
@@ -1079,21 +1086,22 @@ const fileSum = (e) => `<dl class="notes file-sum">
 // in her conversation, and the + and − of the archive's rows (second round, 2026-11-28: «dei casi vecchi ha senso
 // permettere di rivedere i report» · «non puoi accostare finestra rossa di missione fallita ai report della crew,
 // stona, ed è sbilanciato il layout, devi trovare un altro modo»). open: the reports that are open
-const fileDocs = (c, open = []) => `<div class="term docs">${c.order.map((p) => {
+//   style: how an open report is written: 'rows' or 'line' (reportAlt), or 'doc', the crew card as it was first shown
+const fileDocs = (c, open = [], style = 'rows') => `<div class="term docs">${c.order.map((p) => {
   const on = open.includes(p);
-  return `<button type="button" class="att doc-row" data-act="file-doc" data-p="${p}" aria-expanded="${on}">${on ? '&minus;' : '+'} ${reportName(c, p)}</button>${on ? `<div class="doc-open">${reportAlt(c, p, 'doc')}</div>` : ''}`;
+  return `<button type="button" class="att doc-row" data-act="file-doc" data-p="${p}" aria-expanded="${on}">${on ? '&minus;' : '+'} ${reportName(c, p)}</button>${on ? `<div class="doc-open">${reportAlt(c, p, style || 'rows')}</div>` : ''}`;
 }).join('')}</div>`;
 // The file of a closed case: the window that comes when a case closes, and the same one opened again from the archive.
 //   report: its incident report is open under the sheet (c: the case, to write it)
 //   bar: what stands at the right of its title (the way back to the archive)
 //   docs: the four reports of the case stand under the sheet, as lines (the list of the open ones)
-export function caseFile(e, { c = null, report = false, bar = '', docs = null } = {}) {
+export function caseFile(e, { c = null, report = false, bar = '', docs = null, docStyle = '' } = {}) {
   const red = e.ending !== 'right';
   const toggle = `<button type="button" class="rep-toggle" data-act="file-report" aria-expanded="true" aria-label="Close the incident report">&minus;</button>`;
   return win(`CASE ${esc(e.code)}`, `
     <p class="file-head">${OUTCOME[e.ending]}</p>
     ${fileSum(e)}
-    ${docs && c ? fileDocs(c, docs) : ''}
+    ${docs && c ? fileDocs(c, docs, docStyle) : ''}
     ${report && c ? `<div class="file-report">${incidentBody(c, { log: e.log || [], sentCode: e.sent })}</div>` : ''}
     <div class="tl-accept file-foot"><span class="hc-tag hc-tag-still">CASE CLOSED</span>${report ? toggle : btn('INCIDENT REPORT', 'file-report', { cls: red ? 'btn-danger' : 'btn-primary' })}</div>`,
   { cls: `win-file ${red ? 'is-red' : 'is-ok'}`, tone: red ? 'red' : '', bar });
@@ -1117,7 +1125,7 @@ export function casesPanel(k) {
       const foot = k.report
         ? `<div class="file-report">${incidentBody(k.fileC, { log: e.log || [], sentCode: e.sent })}</div><div class="rep-foot"><button type="button" class="rep-toggle" data-act="file-report" aria-expanded="true" aria-label="Close the incident report">&minus;</button></div>`
         : `<div class="actions">${btn('INCIDENT REPORT', 'file-report', { cls: e.ending === 'right' ? 'btn-primary' : 'btn-danger' })}</div>`;
-      return `${line}<div class="arch-open">${fileSum(e)}${fileDocs(k.fileC, k.docs)}${foot}</div>`;
+      return `${line}<div class="arch-open">${fileSum(e)}${fileDocs(k.fileC, k.docs, k.docStyle)}${foot}</div>`;
     }
     return `${line}<div class="arch-open">${fileSum(e)}<div class="actions">${btn('INCIDENT REPORT', 'file-report', { cls: e.ending === 'right' ? 'btn-primary' : 'btn-danger' })}</div></div>`;
   }).join('')}</div>`;
@@ -1228,7 +1236,7 @@ export function screenLive(view) {
       const reading = Boolean(k.docs && (k.file || k.expand));
       const title = view.homeTitle && !reading ? `<h1 class="home-title ht-${view.homeTitle}">MISSION <span>CONTROL</span></h1>` : '';
       const back = '<button type="button" class="win-alt" data-act="home-tab" data-v="archive">ARCHIVE</button>';
-      const panel = k.file ? caseFile(k.file, { c: k.fileC, report: k.report, bar: back, docs: k.docs }) : k.only ? '' : casesPanel({ ...k, chat });
+      const panel = k.file ? caseFile(k.file, { c: k.fileC, report: k.report, bar: back, docs: k.docs, docStyle: k.docStyle }) : k.only ? '' : casesPanel({ ...k, chat });
       // k.reports (2026-11-28: «dei casi vecchi ha senso permettere di rivedere i report»): the four reports of the
       // case whose file is open, where they stand during a case: on its right on a laptop, under it on a phone
       if (k.file && k.reports) {
@@ -1279,7 +1287,8 @@ export function screenLive(view) {
   const modals = `${state.profile ? profileModal(c, state.profile) : ''}${view.quitOpen ? quitModal(c) : ''}${view.codeAsk === 'modal' ? ask : ''}`;
   // (when the oxygen has run out there is no strip: its window is red; 2026-11-28: «ossigeno finito: non mostrerei
   // barra nuova, ma il riquadro dell'ossigeno diventa tutto rosso ad esempio»)
-  const critical = remainingMs <= 60000 && remainingMs > 0 && has('oxygen') ? `<div class="alarm-strip" role="alert">${warningIcon()}<span>OXYGEN CRITICAL // LESS&nbsp;THAN&nbsp;ONE&nbsp;MINUTE</span></div>` : '';
+  // (nor while NOVA is closing the case: the clock has stopped)
+  const critical = remainingMs <= 60000 && remainingMs > 0 && has('oxygen') && state.phase !== 'ending' ? `<div class="alarm-strip" role="alert">${warningIcon()}<span>OXYGEN CRITICAL // LESS&nbsp;THAN&nbsp;ONE&nbsp;MINUTE</span></div>` : '';
   // (the strips of the top of the screen: the alarm of the last minute and, in the proposal, the question on the code)
   const strips = view.codeAsk === 'banner' && ask ? `<div class="live-strips">${critical}${ask}</div>` : critical;
   if (wide) {
@@ -1306,8 +1315,11 @@ export function screenLive(view) {
 
 export function screen(view) {
   if (view.shell) return consoleScreen(view, screen); // the whole app as Mission Control's console (proposals)
-  // the console that fills up: the empty console and the investigation; the endings keep their own screens
-  if (view.flow === 'live' && (view.state.phase === 'home' || view.state.phase === 'play')) return screenLive(view);
+  // the console that fills up: the empty console and the investigation. view.endLive (the game since 2026-11-28): a
+  // case also ends on it, NOVA answering the code in her conversation ('ending') and then the file of the case alone
+  // ('closed'); without it the endings keep their own screens (the boards that show them as they were)
+  const p = view.state.phase;
+  if (view.flow === 'live' && (p === 'home' || p === 'play' || (view.endLive && (p === 'ending' || p === 'closed')))) return screenLive(view);
   const f = {
     home: screenHome, briefing: screenBriefing, play: screenPlay,
     ending: screenEnding, solution: screenSolution,

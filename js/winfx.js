@@ -153,73 +153,23 @@ export function playWindows(frame, { skip = '' } = {}) {
   frame.querySelectorAll('.win').forEach((win) => { if (!skip || !win.matches(skip)) typeWindow(win); });
 }
 
-// ---------- how things leave: the arrival, backwards ----------
-// 2026-11-28: «la chiusura non è coerente con l'apertura, che non fa tutti questi tagli per entrare, ma ha potenziale,
-// però un po' scattoso» (before, what was inside a window was wiped away in eight slices). A window arrived as a line
-// of light that opens, empty, and was then typed; it leaves the same way, backwards: what is written is deleted from
-// the last letter to the first, a bar empties from the right, each thing goes when the deleting reaches it, and the
-// empty window closes into the line of light (CSS: class win-leave).
-
-// Deletes what is inside the given elements, from the end. ms: the time the whole takes. Nothing moves meanwhile:
-// what is deleted keeps its room, as what is not yet typed does. Resolves when everything is gone (it stays hidden).
-export function eraseNodes(roots, { ms = 240 } = {}) {
-  roots = roots.filter(Boolean);
-  return new Promise((done) => {
-    if (!roots.length) { done(); return; }
-    roots.forEach((r) => running.get(r)?.());
-    const steps = roots.flatMap((r) => stepsOf(r));
-    for (const s of steps) s.w = s.text ? s.text.nodeValue.length : s.atom ? (s.atom.matches(BAR) ? 14 : s.atom.matches('.holo') ? 40 : 5) : 0;
-    const total = steps.reduce((a, s) => a + s.w, 0) || 1;
-    let end = 0;
-    for (const s of steps) { s.at = end; s.ms = (s.w / total) * ms; end += s.ms; }
-    roots.forEach((r) => r.classList.add('fx-root'));
-    if (still()) { done(); return; }
-    for (const s of steps) {
-      if (s.open) s.open.classList.add('fx-on');
-      if (s.atom) { s.atom.classList.add('fx-on-all'); if (s.atom.matches(BAR)) s.cells = [...s.atom.children].filter((c) => c.classList.contains('on')); }
-      if (s.text) {
-        s.full = s.text.nodeValue;
-        s.done = document.createElement('span'); s.done.className = 'fx-on'; s.done.textContent = s.full;
-        s.rest = document.createElement('span');
-        const wrap = document.createElement('span'); wrap.append(s.done, s.rest);
-        s.text.replaceWith(wrap);
-      }
-    }
-    let start = null;
-    const frame = (now) => {
-      start ??= now;
-      const t = end - (now - start); // from the end back to 0
-      for (let i = steps.length - 1; i >= 0; i--) {
-        const s = steps[i];
-        if (t >= s.at + s.ms) break; // everything before it is still whole
-        const f = s.ms ? Math.max(0, (t - s.at) / s.ms) : 0;
-        if (s.text) { const n = Math.round(s.full.length * f); if (n !== s.n) { s.n = n; s.done.textContent = s.full.slice(0, n); s.rest.textContent = s.full.slice(n); } }
-        if (s.cells) s.cells.forEach((c, j) => c.classList.toggle('on', j < Math.round(s.cells.length * f)));
-        if (t <= s.at) { s.open?.classList.remove('fx-on'); s.atom?.classList.remove('fx-on-all'); }
-      }
-      if (t <= 0) done(); else requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-  });
-}
-
-// A window leaves: what is inside is deleted (in a window that scrolls, only the rows in sight: the others are not
-// seen going), then the frame closes into a line. Resolves when it is gone; the window keeps its room, hidden.
-export function closeWindow(win, { ms = 240 } = {}) {
-  const body = win.querySelector(':scope > .win-body');
-  let rows = body ? [body] : [];
-  if (body && body.scrollHeight > body.clientHeight + 2) {
-    let box = body;
-    while (box.children.length === 1) box = box.firstElementChild;
-    const view = body.getBoundingClientRect();
-    rows = [...box.children].filter((r) => { const b = r.getBoundingClientRect(); return b.bottom > view.top && b.top < view.bottom; });
-  }
-  return eraseNodes([win.querySelector(':scope > .win-bar .win-title'), ...rows], { ms }).then(() => new Promise((gone) => {
-    if (still()) { win.style.visibility = 'hidden'; gone(); return; }
+// ---------- how a window leaves ----------
+// It closes into the line of light it opened from, with what is in it: the opening of its frame, backwards (CSS: class
+// win-leave). What is written in it is not deleted first (2026-11-28: «non ha senso che ci sia de-write in chiusura»;
+// for a round it was, letter by letter, after «la chiusura non è coerente con l'apertura, che non fa tutti questi
+// tagli per entrare, ma ha potenziale, però un po' scattoso», said of the content wiped away in eight slices).
+// Any element can leave this way (the title of the reports column does). Resolves when it is gone; the element keeps
+// its room, hidden.
+export function closeWindow(win) {
+  return new Promise((gone) => {
+    win.querySelectorAll('.fx-root').forEach((r) => running.get(r)?.()); // what was still being typed is complete
+    let over = false;
+    const end = () => { if (over) return; over = true; win.style.visibility = 'hidden'; gone(); };
+    if (still()) { end(); return; }
     win.classList.remove('win-arrive');
+    win.style.animationDelay = '';
     win.classList.add('win-leave');
-    const end = () => { win.style.visibility = 'hidden'; gone(); };
-    win.addEventListener('animationend', end, { once: true });
-    setTimeout(end, 600); // (a window that is not drawn never ends its animation)
-  }));
+    win.addEventListener('animationend', (e) => { if (e.target === win) end(); });
+    setTimeout(end, 600); // (an element that is not drawn never ends its animation)
+  });
 }

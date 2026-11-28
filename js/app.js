@@ -4,7 +4,7 @@ import { BRIEFING_PARTS, BRIEFING_DONE, codeFlagText, endingBeats } from './text
 import { screen, newState, liveSide, fmtClock, MAX_QUESTIONS, OXYGEN_MS, esc } from './ui.js';
 import { initFontSwitch } from './fonts.js';
 import { typeIn } from './typing.js';
-import { typeNodes, typeWindow, still } from './winfx.js';
+import { typeNodes, typeWindow, closeWindow, still } from './winfx.js';
 import { HISTORY_STORE, gameRecord, withRecord, historyCsv } from './history.js';
 
 const STORE = 'k9-nova-state-v2'; // v1: the interface with tabs and a status bar; its saved games are not carried over
@@ -94,19 +94,33 @@ function startClock() {
 // grille and the nameplate). The console is empty until NOVA's request is accepted, then fills up while she writes
 // (view.flow 'live', view.stage; 2026-11-25). Reports as windows after the crew cards, closed as a strip; NOVA's
 // channel holds the whole conversation; the station model as a hologram with walls of light and a console readout.
+// The code is sent to NOVA from her conversation, where CODE stands beside NEW QUESTION, and the console asks before
+// it sends in a window over the screen; the bar has no red key. She answers there, the windows go out, and the file of
+// the case comes alone; the next call comes once its incident report has been opened (decided 2026-11-28, boards
+// "codeflow" and "codeask": «per il codice, propongo che sia un'opzione vicino a new question, code, così si invia a
+// nova il codice che procede a bloccare [...] infine si chiude tutto e arriva case closed, poi arriva nuovo caso»).
 function view() {
+  const closed = state.phase === 'closed';
   return {
     state, c: theCase, wide: wideQuery.matches, remainingMs: remaining(), dev: DEV,
     shell: 'deck', deck: 'retro', fx: ['crt'], deckBar: 'leds', ledStyle: 'b',
-    flow: 'live', flowHome: true, // (the endings keep their own screens; the bar keeps the same keys, dark)
-    stage: state.phase === 'play' ? state.stage : -1,
+    flow: 'live', endLive: true,
+    stage: state.phase === 'play' || state.phase === 'ending' ? state.stage : -1,
     reportStyle: 'crewwin', askUi: 'thread', mapDetail: { holo: 4, info: 'fields', plan: PLAN },
+    codeAlt: 'nova', noCodeKey: true, codeAsk: 'modal',
+    reply: state.phase === 'ending' ? replyLines() : null,
+    // the file of the case that has just closed, alone; then NOVA's next call under it
+    cases: closed ? { style: 'key', only: !state.callNext, last: closedCase(), fileC: theCase, report: Boolean(state.fileReport) } : null,
     quitOpen: state.quitOpen,
     saved: state.resume ? { code: state.code, phase: state.resume, remainingMs: remaining() } : null,
     ack: PACE.ack ? { hold: Boolean(state.hold) } : null,
-    homeTitle: HOME_TITLE,
+    homeTitle: closed ? '' : HOME_TITLE,
   };
 }
+// NOVA's lines after the code, or when the oxygen is over (texts.js): a wrong code comes in two beats
+const replyLines = () => { const [first, then] = endingBeats(state.ending, state.sentCode); return state.endBeat === 1 ? first : [...first, ...then]; };
+// the case that has just closed, as its file writes it
+const closedCase = () => ({ code: state.code, ending: state.ending, sent: state.sentCode, asked: state.log.length, left: remaining(), log: state.log });
 // Proposals played in the frames of the boards "hometitle" and "titleout2" (mocks.html), not in the game:
 //   ?title=one|two  the title MISSION CONTROL on the empty console (2026-11-25: «come questo titolo serve all'inizio
 //                   nella home, MISSION CONTROL, magari su due righe, responsive, quando si preme accept, il titolo
@@ -159,6 +173,7 @@ function render() {
   const chat0 = root.querySelector('.win-term .win-body');
   const was = chat0 ? { top: chat0.scrollTop, end: chat0.scrollHeight - chat0.clientHeight - chat0.scrollTop < 4, h: chat0.scrollHeight } : null;
   const before = places();
+  const typing = document.activeElement?.dataset?.field === 'code'; // the code was being typed: the new line keeps the focus
   const title0 = root.querySelector('.home-title');
   const titleBox = title0?.getBoundingClientRect();
   startClock();
@@ -179,8 +194,9 @@ function render() {
   leaveTitle(title0, titleBox, before);
   glide(before);
   speak(quiet);
+  speakEnd();
   typeIn(root);
-  nextBeat();
+  if (typing) focusCode();
   if (DEV) renderDev();
   save();
 }
@@ -188,7 +204,15 @@ function render() {
 function isRed() {
   if (state.phase === 'play') return remaining() <= 60000;
   if (state.phase === 'ending') return state.ending !== 'right' && state.endBeat !== 1;
+  if (state.phase === 'closed') return state.ending !== 'right'; // the file of a failed case is red
   return false;
+}
+// the line on which the code is typed takes the focus, with the cursor after the last digit
+function focusCode() {
+  const i = root.querySelector('[data-field="code"]');
+  if (!i) return;
+  i.focus();
+  try { i.setSelectionRange(i.value.length, i.value.length); } catch { /* not a text field for this browser */ }
 }
 
 // ---------- what arrives on the console ----------
@@ -201,7 +225,7 @@ const OPEN_MS = 380;
 const NOTE_LAG = 350; // Mission Control writes a fact this long after NOVA has written it
 const seen = new Set();       // what has already come in this game
 const arrivals = new Map();   // key → { t0, ms }: what is still arriving, so that drawing the page again takes it up
-const winKey = (w) => (w.matches('.win-term') ? 'nova' : w.matches('.win-held') ? 'held' : w.matches('.win-notes') ? 'notes' : w.matches('.win-map') ? 'map'
+const winKey = (w) => (w.matches('.win-term') ? 'nova' : w.matches('.win-held') ? 'held' : w.matches('.win-file') ? 'file' : w.matches('.win-notes') ? 'notes' : w.matches('.win-map') ? 'map'
   : w.matches('.win-code') ? 'code' : w.matches('.win-questions') ? 'questions' : w.matches('.win-oxygen') ? 'oxygen'
     : w.matches('.win-report') ? `report-${w.querySelector('[data-p]')?.dataset.p}` : null);
 
@@ -501,11 +525,65 @@ function speak(quiet) {
     return;
   }
   // she has finished: her last line and Mission Control's prompt are written once; after a question, her answer is
-  const key = `${state.code}:q${state.log.length}`;
-  if (!speech || speech.key !== key) speech = { key, t0: quiet ? -Infinity : now };
+  // (when CODE is tapped she says how the code is made; back from it with CANCEL, what was there is not written again)
+  const base = `${state.code}:q${state.log.length}`;
+  const key = `${base}:c${state.codeStep ? 1 : 0}`;
+  if (!speech || speech.key !== key) speech = { key, t0: quiet || (!state.codeStep && speech?.key === `${base}:c1`) ? -Infinity : now };
   if (!rows.length || (state.askStep || 0) !== 0) { speech.t0 = -Infinity; return; }
   const lastQ = rows.findLastIndex((r) => r.matches('.tl-mc:not(.tl-draft)'));
-  typeNodes(lastQ >= 0 ? rows.slice(lastQ + 1) : rows.slice(-2), { cps: NOVA_CPS, max: 0, cursor: true, offset: now - speech.t0 });
+  const mine = lastQ >= 0 ? rows.slice(lastQ + 1) : rows.slice(-2);
+  // (the line the code is typed on is Mission Control's: it is there at once, with the focus, and is not typed in)
+  typeNodes(state.codeStep ? mine.filter((r) => r.matches('.tl-nova')) : mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: now - speech.t0 });
+}
+
+// ---------- NOVA closes the case ----------
+
+// She answers the code in her conversation, or says that the oxygen is over, at her pace. A wrong code comes in two
+// beats (update 3): the code carried out, a pause, then the warning, in the red emergency state. When her last line
+// has been read the windows go out one after the other, last come first out, each closing into its line of light
+// (winfx.js), and the file of the case comes alone.
+const END_PAUSE = 1500;  // between the two beats of a wrong code
+const READ_END = 2200;   // to read her last line before the console closes
+const OUT_GAP = 110;     // between one window going out and the next
+const CALL_AFTER = 60000; // NOVA's next call comes by itself if the incident report is never opened
+let endSpeech = null;    // { key, t0 }: the beat she is writing and when she started
+let endTimer = 0;
+let closing = false;
+function speakEnd() {
+  clearTimeout(endTimer);
+  if (state.phase !== 'ending') { endSpeech = null; return; }
+  if (closing) return;
+  const rows = [...root.querySelectorAll('.win-term .term > .tl-reply')];
+  const key = `${state.code}:e${state.endBeat}`;
+  if (!endSpeech || endSpeech.key !== key) endSpeech = { key, t0: performance.now() };
+  const into = performance.now() - endSpeech.t0;
+  const second = state.ending === 'wrong' && state.endBeat === 2;
+  const mine = second ? rows.slice(endingBeats('wrong', state.sentCode)[0].length) : rows;
+  const { ms } = typeNodes(mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: into });
+  const first = state.ending === 'wrong' && state.endBeat === 1;
+  endTimer = setTimeout(() => {
+    if (state.phase !== 'ending') return;
+    if (first) { state.endBeat = 2; again(); } else closeConsole();
+  }, Math.max(0, ms + (first ? END_PAUSE : READ_END) - into));
+}
+function closeConsole() {
+  if (state.phase !== 'ending' || closing) return;
+  closing = true;
+  const q = (s) => [...root.querySelectorAll(`.screen-live ${s}`)];
+  const term = q('.win-term')[0];
+  // the order they came in, backwards: the oxygen, the questions, the map, the reports from the last, their title
+  const out = [...q('.win-oxygen'), ...q('.win-questions'), ...q('.live-left > .win'), ...q('.live-right .win').reverse(), ...q('.live-right .hint'), ...q('.live-right .rw-title')]
+    .filter((w) => w !== term && !w.closest('.modal'));
+  out.forEach((w, i) => setTimeout(() => closeWindow(w), i * OUT_GAP));
+  setTimeout(() => (term ? closeWindow(term) : Promise.resolve()).then(() => {
+    closing = false;
+    if (state.phase !== 'ending') return;
+    state.phase = 'closed';
+    state.closedAt = Date.now();
+    state.profile = null;
+    seen.clear(); arrivals.clear(); // the file comes as a window does, and after it NOVA's next call
+    render();
+  }), out.length * OUT_GAP + 200);
 }
 
 function tick() {
@@ -527,6 +605,8 @@ function tick() {
     }
     if ((ms <= 60000) !== lastCritical) { render.keepScroll = true; render(); }
   }
+  // the next call does not wait for ever for the incident report to be opened
+  if (state.phase === 'closed' && !state.callNext && Date.now() - (state.closedAt || 0) > CALL_AFTER) { state.callNext = true; again(); }
   if (state.phase === 'home' && state.resume === 'play') {
     // the request shows the oxygen of the case left open: it keeps running
     const el = root.querySelector('[data-timer]');
@@ -574,20 +654,17 @@ function endGame(kind) {
   pauseTimer();
   state.ending = kind;
   state.phase = 'ending';
+  state.stage = BRIEFING_DONE;
   state.confirming = false;
-  // a wrong code comes in two beats (update 3): the code carried out, a short pause, then the warning in red.
-  // The second beat waits for the first to be typed (typing.js: 2 letters every 16 ms, 140 ms between lines)
-  const typed = still() ? 0 : endingBeats(kind, state.sentCode)[0].reduce((ms, l) => ms + Math.ceil((l.length + 2) / 2) * 16 + 140, 0);
+  state.codeFlag = null;
+  state.quitOpen = false;
+  state.askStep = 0;
+  state.codeStep = kind === 'timeout' ? 0 : 3; // (3: the code is in the conversation, sent; when the time is up none was)
+  if (!wideQuery.matches) state.tab = 'ask';   // on a phone her channel is the one on the screen
   state.endBeat = kind === 'wrong' ? 1 : 2;
-  state.beatAt = Date.now() + typed + END_PAUSE;
+  endSpeech = null;
+  render.keepScroll = true;
   render();
-}
-const END_PAUSE = 1500;
-let beatTimer = 0;
-// (also after a reload during the pause: the second beat comes when it was due)
-function nextBeat() {
-  if (state.phase !== 'ending' || state.endBeat !== 1 || beatTimer) return;
-  beatTimer = setTimeout(() => { beatTimer = 0; if (state.phase === 'ending' && state.endBeat === 1) { state.endBeat = 2; again(); } }, Math.max(0, state.beatAt - Date.now()));
 }
 
 const again = () => { render.keepScroll = true; render(); };
@@ -626,7 +703,17 @@ const ACTIONS = {
   'close-modal': () => { state.profile = null; again(); },
   'map-sel': (el) => { state.mapSel = el.dataset.id; again(); },
   // a question to NOVA: the place, the 10 minutes, then it is sent (state.askStep: 0 none started, 1, 2, 3)
-  'ask-step': (el) => { state.askStep = Number(el.dataset.v); again(); },
+  'ask-step': (el) => { state.askStep = Number(el.dataset.v); state.codeStep = 0; again(); },
+  // CODE, beside NEW QUESTION: the code is typed on Mission Control's line (1); CANCEL goes back to the questions (0)
+  'code-step': (el) => {
+    state.codeStep = Number(el.dataset.v);
+    state.askStep = 0;
+    state.confirming = false;
+    state.codeFlag = null;
+    if (!state.codeStep) state.codeInput = '';
+    again();
+    focusCode();
+  },
   // the place tapped on the map decides the sensor: a hatch asks about openings, a module about motion
   'draft-place': (el) => {
     const id = el.dataset.id;
@@ -660,14 +747,22 @@ const ACTIONS = {
     state.confirming = !r.flag;
     save(); again();
   },
-  'cancel-code': () => { state.confirming = false; again(); },
+  // CANCEL in the window that asks before sending, CLOSE in the one that says why a code is not sent
+  'cancel-code': () => { state.confirming = false; state.codeFlag = null; again(); focusCode(); },
   'confirm-code': () => {
     const r = checkCode(theCase, state.codeInput);
     if (r.flag) return; // the console sends only a code it has checked (send-code)
     state.sentCode = state.codeInput;
     endGame(r.right ? 'right' : 'wrong');
   },
-  solution: () => { state.phase = 'solution'; render(); },
+  // INCIDENT REPORT in the file of the closed case, and the − that closes it again; NOVA's next call comes once it
+  // has been opened (2026-11-28: «e se il nuovo caso apparisse dopo aver aperto l'incident report?»)
+  'file-report': () => {
+    if (state.phase !== 'closed') return;
+    state.fileReport = !state.fileReport;
+    if (state.fileReport) state.callNext = true;
+    again();
+  },
 };
 
 // NOVA stops writing and everything she had still to bring is there
@@ -695,6 +790,7 @@ root.addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('g[data-act]')) { e.preventDefault(); ACTIONS[e.target.dataset.act]?.(e.target); }
   if (e.key === 'Escape' && state.profile) ACTIONS['close-modal']();
   if (e.key === 'Escape' && state.quitOpen) ACTIONS['cancel-quit']();
+  if (e.key === 'Escape' && (state.confirming || state.codeFlag)) ACTIONS['cancel-code']();
   if (e.key === 'Enter' && e.target.matches('[data-field="code"]')) ACTIONS['send-code']();
 });
 root.addEventListener('input', (e) => {
