@@ -213,7 +213,12 @@ function deckShell(view, screenFn) {
   // view.noCodeKey (proposal): the code is sent from NOVA's conversation, so the bar has no red key
   // view.archiveKey (proposal): the archive of the closed cases is on a key, lit while it is on the screen
   const code = view.noCodeKey ? '' : `<div class="cs-guard">${key2('CODE', 'code', { on: playing && tab === 'code', live: avail ? playing && avail.code : playing, cls: 'cs-key-red' })}</div>`;
-  const archiveKey = view.archiveKey ? key2('ARCHIVE', 'archive', { on: view.cases?.tab === 'archive', live: !playing, cls: 'cs-key-archive' }) : '';
+  // (view.archiveKey 2: two keys, CASES and ARCHIVE, so that each view of the empty console has its own key)
+  const onArchive = view.cases?.tab === 'archive';
+  const archiveKey = !view.archiveKey ? '' : (view.archiveKey === 2 ? key2('CASES', 'cases', { on: !playing && !onArchive, live: !playing, cls: 'cs-key-cases' }) : '')
+    + key2('ARCHIVE', 'archive', { on: onArchive, live: !playing, cls: 'cs-key-archive' });
+  // on a phone the keys share one row, however many they are; from six on, two rows
+  const nKeys = (`${keys}${archiveKey}${code}`.match(/cs-key2/g) || []).length;
   const link = style === 'scifi'
     ? '<span class="cs-link"><span class="cs-o2-label">LINK</span><span class="cs-link-bars"><i class="on"></i><i class="on is-flick"></i><i></i><i></i><i></i></span></span>'
     : '<span class="cs-link"><span class="cs-gauge"><i></i></span><span class="cs-o2-label">LINK</span></span>';
@@ -236,7 +241,7 @@ function deckShell(view, screenFn) {
     ${style === 'pixel' ? '<div class="cs-bezel">' : ''}<div class="cs-screen"><div class="cs-scroll">${inner}</div><div class="cs-fx" aria-hidden="true"></div></div>${style === 'pixel' ? '</div>' : ''}
     <div class="cs-bar">
       ${bar === 'min' ? '' : `<div class="cs-instr">${instr}${powerKey(playing)}</div>`}
-      <div class="cs-keyrow">${keys}${archiveKey}${code}${bar === 'min' ? powerKey(playing) : ''}</div>
+      <div class="cs-keyrow" style="--keys:${nKeys > 5 ? Math.ceil(nKeys / 2) : nKeys}">${keys}${archiveKey}${code}${bar === 'min' ? powerKey(playing) : ''}</div>
     </div>
   </div>`;
 }

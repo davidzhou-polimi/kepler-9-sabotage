@@ -425,7 +425,9 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 /* phone (the same switch as the screens inside: view.wide): the instruments in one strip, the keys in one row under it */
 .cs-deck:not(.is-wide) .cs-bar { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); }
 .cs-deck:not(.is-wide) .cs-instr { display: flex; align-items: center; gap: 12px; min-height: 44px; }
-.cs-deck:not(.is-wide) .cs-keyrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+/* (as many columns as there are keys: without the CODE key the others take its room; 2026-11-28: «se togliamo code,
+   devi riadattare lo spazio degli altri pulsanti») */
+.cs-deck:not(.is-wide) .cs-keyrow { display: grid; grid-template-columns: repeat(var(--keys, 5), minmax(0, 1fr)); gap: 6px; }
 .cs-deck:not(.is-wide) .cs-brand { display: none; }
 .cs-deck:not(.is-wide) .cs-lampset { gap: 12px; }
 .cs-deck:not(.is-wide) .cs-grille { max-width: none; height: 26px; align-self: center; margin: 0; }

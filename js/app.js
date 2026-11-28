@@ -116,19 +116,33 @@ function view() {
 // The station plan of the group's map with the hull and the solar arrays (board "mapplan", chosen 2026-11-27);
 // ?plan=a plays the plan alone, as it was shown on the board.
 const PLAN = params.get('plan') === 'a' ? 'a' : 'b';
-const HOME_TITLE = ['one', 'two'].includes(params.get('title')) ? params.get('title') : null;
+// Decided 2026-11-28: the title is on the empty console, always on two lines («B · Sempre su due righe, riduci un po'
+// su desktop»), and leaves by fading («A · Dissolvenza»); ?title=one and ?out=glow|scan keep the other proposals.
+const HOME_TITLE = params.get('title') === 'one' ? 'one' : 'two';
 const TITLE_OUT = params.get('out') || 'fade';
 if (['a', 'b', 'c'].includes(params.get('btnin'))) document.body.classList.add(`btnin-${params.get('btnin')}`);
 // The title is not on the next screen: a copy of it stays where it was for as long as it takes to leave
-function leaveTitle(old, box) {
+// It leaves with NOVA's window: the window rises to its place and the title goes up with it, by as much, in the same
+// time and with the same easing, fading on the way (2026-11-28: «la finestra che va su fa movimenti strani, e non è in
+// sinergia col titolo che se ne va»). before: where the windows were (called before they start to slide).
+function leaveTitle(old, box, before) {
   const host = root.querySelector('.cs-screen');
   if (!old || !host || root.querySelector('.home-title') || still()) return;
   const hb = host.getBoundingClientRect();
   const g = old.cloneNode(true);
-  g.classList.add('is-leaving', `to-${TITLE_OUT}`);
   Object.assign(g.style, { position: 'absolute', left: `${box.left - hb.left}px`, top: `${box.top - hb.top}px`, width: `${box.width}px`, margin: '0', pointerEvents: 'none' });
   host.insertBefore(g, host.querySelector('.cs-fx'));
-  g.addEventListener('animationend', (e) => { if (e.target === g) g.remove(); });
+  if (TITLE_OUT !== 'fade') {
+    g.classList.add('is-leaving', `to-${TITLE_OUT}`);
+    g.addEventListener('animationend', (e) => { if (e.target === g) g.remove(); });
+    return;
+  }
+  const nova = liveWins().find(([k]) => k === 'nova')?.[1];
+  const dy = nova && before.get('nova') ? nova.getBoundingClientRect().top - before.get('nova').top : 0;
+  // (the light goes out evenly over most of the movement; the movement itself is the window's, quick at first)
+  g.animate([{ opacity: 1 }, { opacity: 0, offset: 0.75 }, { opacity: 0 }], { duration: MOVE_MS, easing: 'linear', fill: 'forwards' });
+  g.animate([{ transform: 'none' }, { transform: `translateY(${dy}px)` }], { duration: MOVE_MS, easing: MOVE_EASE, fill: 'forwards' })
+    .finished.then(() => g.remove(), () => g.remove());
 }
 
 // what scrolls inside the screen, besides NOVA's conversation
@@ -162,8 +176,8 @@ function render() {
   if (chat) chat.scrollTop = keep && was && !was.end && chat.scrollHeight === was.h ? was.top : chat.scrollHeight;
   root.querySelectorAll('.win-body').forEach(markScrolled);
   arrive(quiet);
+  leaveTitle(title0, titleBox, before);
   glide(before);
-  leaveTitle(title0, titleBox);
   speak(quiet);
   typeIn(root);
   nextBeat();
@@ -184,6 +198,7 @@ function isRed() {
 // on a phone when their key first shows them. The windows opened over the screen (a profile, the confirmation of
 // the power button) are not part of it: they are asked for, and are there at once.
 const OPEN_MS = 380;
+const NOTE_LAG = 350; // Mission Control writes a fact this long after NOVA has written it
 const seen = new Set();       // what has already come in this game
 const arrivals = new Map();   // key → { t0, ms }: what is still arriving, so that drawing the page again takes it up
 const winKey = (w) => (w.matches('.win-term') ? 'nova' : w.matches('.win-held') ? 'held' : w.matches('.win-notes') ? 'notes' : w.matches('.win-map') ? 'map'
@@ -232,14 +247,32 @@ function arrive(quiet) {
       return OPEN_MS + typeWindow(w, { ...speech, titleOnly: key === 'notes', offset: Math.max(0, into - OPEN_MS) }).ms;
     }, wait);
     if (key !== 'notes') return;
-    // The case notes: each one is written when NOVA has finished the line it is taken from (2026-11-25: «briefing
-    // deve scrivere dopo un po' rispetto a nova, altrimenti non sembra che stia prendendo appunti»); the notes of
-    // lines already said (a phone, the first time BRIEFING shows them) come with the window
-    let row0 = fresh ? OPEN_MS + 120 : 0; // the notes that come together are written one after the other
+    // The case notes are taken while NOVA speaks: each fact is written a moment after she has written the words it
+    // comes from, and the window grows only then, one line at a time (2026-11-28: «la finestra si allunga prima, e
+    // dopo delay appare il testo, secondo me si deve allungare solo quando scrive [...] e deve scrivere con leggero
+    // delay rispetto a nova»; from 2026-11-25 the whole note was written when she had finished its line, in a place
+    // kept empty for it). The notes of lines already said (a phone, the first time BRIEFING shows them) come with
+    // the window, one after the other.
+    const lineKey = `${state.code}:b${state.stage}`;
+    const gone = speech && speech.key === lineKey ? now - speech.t0 : 0; // how long she has been on this line
+    let row0 = fresh ? OPEN_MS + 120 : 0;
     w.querySelectorAll('[data-note]').forEach((row) => {
-      const late = said?.id === row.dataset.note ? writing : 0;
-      const ms = come(`note-${row.dataset.note}`, (into) => typeNodes([...row.children], { offset: into }).ms, late || row0);
-      if (!late) row0 += ms;
+      const id = row.dataset.note;
+      if (said?.id !== id) {
+        row.querySelectorAll('dd > span').forEach((f, j) => seen.add(`note-${id}-${j}`));
+        row0 += come(`note-${id}`, (into) => typeNodes([...row.children], { offset: into }).ms, row0);
+        return;
+      }
+      seen.add(`note-${id}`);
+      row.querySelectorAll('dd > span').forEach((f, j) => {
+        const at = PACE.lead + ((4 + Number(f.dataset.at)) / NOVA_CPS) * 1000 + NOTE_LAG;
+        come(`note-${id}-${j}`, (into) => {
+          // until its turn a fact takes no room: the first one hides its whole note, name included
+          const held = j === 0 ? row : f;
+          if (into < 0) { held.classList.add('note-wait'); setTimeout(() => held.classList.remove('note-wait'), -into); }
+          return typeNodes(j === 0 ? [row.querySelector('dt'), f] : [f], { offset: into }).ms;
+        }, Math.max(0, at - gone));
+      });
     });
   });
 }
@@ -250,6 +283,7 @@ function arrive(quiet) {
 // in cima, serve una transizione per le finestre se si spostano»): its place is read before the page is drawn again
 // and after, and it is carried from one to the other. Its height changes at once.
 const MOVE_MS = 360;
+const MOVE_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 const liveWins = () => [...root.querySelectorAll('.screen-live .win')].map((w) => [w.closest('.modal') ? null : winKey(w), w]).filter(([k]) => k);
 const places = () => new Map(liveWins().map(([k, w]) => [k, w.getBoundingClientRect()]));
 function glide(before) {
@@ -268,7 +302,7 @@ function glide(before) {
     const rest = Math.abs(dw) < 1 ? {} : { marginLeft: '0px', marginRight: '0px' };
     const body = w.querySelector(':scope > .win-body');
     const atEnd = body && body.scrollHeight - body.clientHeight - body.scrollTop < 4;
-    const move = w.animate([{ transform: `translate(${dx}px, ${dy}px)`, ...side }, { transform: 'none', ...rest }], { duration: MOVE_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    const move = w.animate([{ transform: `translate(${dx}px, ${dy}px)`, ...side }, { transform: 'none', ...rest }], { duration: MOVE_MS, easing: MOVE_EASE });
     // (wider, her lines break in fewer rows and the conversation loses its place: it is put back at its last line)
     if (side.marginLeft && atEnd) move.finished.then(() => { body.scrollTop = body.scrollHeight; }, () => {});
   }
@@ -422,7 +456,9 @@ const PACES = {
   b: { cps: 60, lead: 900, beat: 300, wait: true, read: 14 },
   c: { cps: 45, lead: 0, beat: 300, wait: true, ack: true },
 };
-const PACE = PACES[params.get('pace')] || PACES.now;
+// Decided 2026-11-28: b («B · A trasmissioni: l'attesa prima, il tempo di leggere dopo, io più o meno riesco a leggere
+// mentre scrive»). 'now' is how it was until then.
+const PACE = PACES[params.get('pace')] || PACES.b;
 const NOVA_CPS = PACE.cps;
 const BEAT = PACE.beat;
 let speech = null;     // { key, t0 }: what she is writing now and when she started
@@ -456,7 +492,7 @@ function speak(quiet) {
     };
     const read = stage > 0 && PACE.read ? BRIEFING_PARTS[stage].text.length * PACE.read : 0;
     nextTimer = setTimeout(go, Math.max(0, lineMs(stage) + read + BEAT - into));
-    const row = stage > 0 && rows[rows.length - 1];
+    const row = stage > 0 && rows.findLast((r) => r.matches('.tl-nova')); // (under it stands Mission Control's line, with SKIP BRIEFING)
     if (row && PACE.lead) {
       row.classList.toggle('tl-lead', into < PACE.lead);
       if (into < PACE.lead) setTimeout(() => row.classList.remove('tl-lead'), PACE.lead - into);
@@ -559,6 +595,7 @@ const again = () => { render.keepScroll = true; render(); };
 const ACTIONS = {
   accept: () => newGame(), // ACCEPT on NOVA's request
   ack: () => { state.hold = false; state.stage += 1; again(); }, // COPY after one of her lines (?pace=c)
+  skip: () => cutBriefing(), // SKIP BRIEFING, on Mission Control's line while she writes
   home: goHome,
   continue: () => { state.phase = state.resume; state.resume = null; render.quiet = true; render(); },
   quit: () => { state.quitOpen = true; again(); },

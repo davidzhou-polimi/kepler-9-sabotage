@@ -718,7 +718,10 @@ function askTerm(state, mode, detail, intro = null) {
       return win('NOVA ON KEPLER-9', `<div class="term">${briefing}${open}
         <div class="tl-accept"><span class="hc-tag">INCOMING TRANSMISSION</span>${btn('ACCEPT', 'accept', { cls: s ? '' : 'btn-primary' })}</div></div>`, { cls: 'win-ask win-term' });
     }
-    if (intro.stage < BRIEFING_DONE) return win('NOVA ON KEPLER-9', `<div class="term">${briefing}</div>`, { cls: 'win-ask win-term' });
+    // While she writes, Mission Control's line offers to cut the briefing short (2026-11-28: «permettere di skippare
+    // nova che scrive»; a tap on her conversation already did it, but nothing said so). The row of NEW QUESTION.
+    const skip = ack ? '' : row('mc', '', `<div class="actions">${btn('SKIP BRIEFING', 'skip')}</div>`, 'tl-draft tl-skip');
+    if (intro.stage < BRIEFING_DONE) return win('NOVA ON KEPLER-9', `<div class="term">${briefing}${skip}</div>`, { cls: 'win-ask win-term' });
   }
   // intro.codeNova (proposal, mocks only until chosen; 2026-11-26: «per il codice, propongo che sia un'opzione vicino a
   // new question, code, così si invia a nova il codice che procede a bloccare [...] sarebbe utile che nova riceve il
@@ -770,7 +773,7 @@ export const codeLine = (state, { cancel = false } = {}) => {
   return state.confirming && ok
     ? mc(`<b class="code-sent">${esc(v)}</b>`, `<p class="code-ask">Send code <b>${esc(v)}</b>? There is only one attempt.</p><div class="actions">${btn('CONFIRM', 'confirm-code', { cls: 'btn-danger' })}${btn('CANCEL', 'cancel-code')}</div>`)
     : mc(`<input class="code-line" data-field="code" inputmode="numeric" autocomplete="off" maxlength="3" pattern="[0-9]*" placeholder="___" value="${esc(v)}" style="--n:${v.length || 3}" aria-label="Lockout code"><span class="tl-cur"></span>`,
-      `${flag}<div class="actions">${cancel ? btn('CANCEL', 'code-step', { attrs: 'data-v="0"' }) : ''}${btn('SEND CODE', 'send-code', { cls: 'btn-primary', disabled: !ok })}<span class="note">One attempt.</span></div>`);
+      `${flag}<div class="actions">${cancel ? btn('CANCEL', 'code-step', { attrs: 'data-v="0"' }) : ''}${btn('SEND CODE', 'send-code', { cls: 'btn-primary', disabled: !ok })}<span class="note">${v && !ok ? 'The code has 3 digits.' : 'One attempt.'}</span></div>`);
 };
 export function codePanel(state, { ui = '' } = {}) {
   if (ui === 'term') {
@@ -1035,10 +1038,14 @@ const OUTCOME = { right: 'MISSION SUCCESSFUL', wrong: 'MISSION FAILED', timeout:
 const outcome = (e) => `<span class="arch-${e.ending}">${OUTCOME[e.ending]}</span>`;
 // the labels are the ones of the case notes and of the QUESTIONS window; the words after the figures come from the
 // endings of docs/story.md («Right code», «Wrong code»: a wrong code is carried out too, so it is not «Rejected»)
+// (2026-11-28, on «CODE_ 427 · Right»: «non è che si capisca tanto eh»: one thing per line, each with its name. The
+// outcome in the words of the cases kept on this computer, js/history.js; «CODE SENT_» is the label of the ending)
+const SHEET_OUTCOME = { right: 'Right code', wrong: 'Wrong code', timeout: 'Time up' };
 const fileSum = (e) => `<dl class="notes file-sum">
-    <div><dt>CODE_</dt><dd>${e.sent ? `${esc(e.sent)} · ${e.ending === 'right' ? 'Right' : 'Wrong'}` : 'Not sent'}</dd></div>
-    <div><dt>QUESTIONS_</dt><dd>${e.asked} of ${MAX_QUESTIONS} sent</dd></div>
-    <div><dt>OXYGEN_</dt><dd>${e.ending === 'timeout' ? '00:00 · Depleted' : fmtClock(e.left)}</dd></div></dl>`;
+    <div><dt>OUTCOME_</dt><dd>${SHEET_OUTCOME[e.ending]}</dd></div>
+    <div><dt>CODE SENT_</dt><dd>${e.sent ? esc(e.sent) : 'None'}</dd></div>
+    <div><dt>QUESTIONS SENT_</dt><dd>${e.asked} of ${MAX_QUESTIONS}</dd></div>
+    <div><dt>OXYGEN LEFT_</dt><dd>${fmtClock(e.ending === 'timeout' ? 0 : e.left)}</dd></div></dl>`;
 // The file of a closed case: the window that comes when a case closes, and the same one opened again from the archive.
 //   report: its incident report is open under the sheet (c: the case, to write it)
 //   bar: what stands at the right of its title (the way back to the archive)
@@ -1066,8 +1073,19 @@ export function casesPanel(k) {
     const line = `<button type="button" class="att arch-row" data-act="archive-case" data-code="${esc(e.code)}" aria-expanded="${isOpen}"><span>${isOpen ? '&minus;' : '+'} CASE ${esc(e.code)}</span>${outcome(e)}</button>`;
     return isOpen ? `${line}<div class="arch-open">${fileSum(e)}<div class="actions">${btn('INCIDENT REPORT', 'file-report', { cls: e.ending === 'right' ? 'btn-primary' : 'btn-danger' })}</div></div>` : line;
   }).join('')}</div>`;
+  // 'tabs2' (2026-11-28: «proverei anche una finestra con due linguette, e selezionando la linguetta cambia il
+  // contenuto»): one window with two tabs, CASES and ARCHIVE; the one chosen is open onto what is inside
+  if (style === 'tabs2') {
+    const on = tab === 'archive' ? 2 : 1;
+    const tabBtn = (n, v, label) => `<button type="button" class="win-title tab2 tab2-${n} ${on === n ? 'is-on' : ''}" data-act="home-tab" data-v="${v}" aria-pressed="${on === n}">${label}</button>`;
+    const rows = `<div class="case-rows">${open ? `<div class="case-row"><span class="case-what">${caseId(open.code)}<span class="hc-tag hc-tag-still">OXYGEN&nbsp;<span data-timer>${fmtClock(open.remainingMs)}</span></span></span>${btn('CONTINUE', 'continue', { cls: 'btn-primary' })}</div>` : ''}${incoming ? `<div class="case-row"><span class="case-what">${caseId(incoming.code)}<span class="hc-tag">INCOMING TRANSMISSION</span></span>${btn('ACCEPT', 'accept', { cls: open ? '' : 'btn-primary' })}</div>
+      <div class="term case-said"><div class="tl tl-nova"><span class="tl-who">NOVA</span><div class="tl-txt">${keyed(BRIEFING_PARTS[0])}</div></div></div>` : ''}</div>`;
+    return `<section class="win win-cases win-tabs2 tabs2-on-${on}"><header class="win-bar">${tabBtn(1, 'cases', 'CASES')}${tabBtn(2, 'archive', 'ARCHIVE')}<i class="tab2-line" aria-hidden="true"></i></header><div class="win-body">${on === 2 ? list() : rows}</div></section>`;
+  }
   if (style === 'stack' || style === 'key') {
-    if (style === 'key') return tab === 'archive' ? win('ARCHIVE', list(), { cls: 'win-archive' }) : k.chat;
+    // (k.back: the archive window carries the way back to the cases at the right of its title)
+    const backBar = k.back ? '<button type="button" class="win-alt" data-act="home-tab" data-v="cases">CASES</button>' : '';
+    if (style === 'key') return tab === 'archive' ? win('ARCHIVE', list(), { cls: 'win-archive', bar: backBar }) : k.chat;
     const strip = !archive.length ? '' : k.fold
       ? win('ARCHIVE', `${list()}<div class="rep-foot"><button type="button" class="rep-toggle" data-act="archive-fold" aria-expanded="true" aria-label="Close the archive">&minus;</button></div>`, { cls: 'win-archive' })
       : win('ARCHIVE', `<span class="arch-count">${archive.length} CASES</span><button class="rep-cover" type="button" data-act="archive-fold" aria-expanded="false" aria-label="Open the archive"><i>+</i></button>`, { cls: 'win-report rep is-closed is-bar win-archstrip' });
@@ -1089,16 +1107,25 @@ export function casesPanel(k) {
 // station model, the questions the link will carry, the oxygen clock.
 // Laptop: three columns, NOVA | the case (clock, questions, then notes, model or code) | the reports.
 // Phone: the clock and the questions on top, one channel under them.
+// The fourth entry: for each fact of a note, the words of NOVA's line after which Mission Control can write it down
+// (2026-11-28: «deve scrivere con leggero delay rispetto a nova»; js/app.js writes each fact a moment after she has
+// written those words)
 const NOTES = [
-  ['situation', 'SITUATION_', '03:00 · Recycler sabotaged · Every module sealed'],
-  ['saboteur', 'SABOTEUR_', 'Whoever was in Life Support'],
-  ['reports', 'REPORTS_', '4 reports · One is false'],
-  ['sensors', 'SENSORS_', 'Hatch openings · Motion · No names recorded'],
-  // not the rule about refused questions: the player finds that out (2026-11-25)
-  ['link', 'LINK_', 'Damaged · 2 questions · Lockout code'],
-  ['code', 'CODE_', 'False report number + saboteur\'s ID · One attempt'],
-  ['oxygen', 'OXYGEN_', '10 minutes'],
+  ['situation', 'SITUATION_', '03:00 · Recycler sabotaged · Every module sealed', ['03:00', 'sabotaged', 'sealed']],
+  ['saboteur', 'SABOTEUR_', 'Whoever was in Life Support', ['saboteur.']],
+  ['reports', 'REPORTS_', '4 reports · One is false', ['where they were.', 'false.']],
+  ['sensors', 'SENSORS_', 'Hatch openings · Motion · No names recorded', ['hatch openings', 'motion', 'names.']],
+  ['link', 'LINK_', 'Damaged · 2 questions · Lockout code', ['our link.', '2 questions', 'lockout code.']],
+  ['code', 'CODE_', 'False report number + saboteur\'s ID · One attempt', ['saboteur\'s ID', 'One attempt.']],
+  ['oxygen', 'OXYGEN_', '10 minutes', ['10 minutes']],
 ];
+// where in her line those words end (the whole line when they are not found)
+const noteAt = (id, i) => {
+  const text = BPARTS[id].text;
+  const words = NOTES.find((n) => n[0] === id)[3][i];
+  const k = words ? text.indexOf(words) : -1;
+  return k < 0 ? text.length : k + words.length;
+};
 // On a laptop, what stands under the meters in the left column: the case while NOVA writes it; once she has finished
 // the map takes its place and stays, and BRIEFING, MAP and CODE put the case, the map or the code there
 // (2026-11-25: «cambia alla mappa dai, così l'utente vede che si può cambiare, e la mappa è più scenografica»)
@@ -1148,6 +1175,14 @@ export function screenLive(view) {
       const title = view.homeTitle ? `<h1 class="home-title ht-${view.homeTitle}">MISSION <span>CONTROL</span></h1>` : '';
       const back = '<button type="button" class="win-alt" data-act="home-tab" data-v="archive">ARCHIVE</button>';
       const panel = k.file ? caseFile(k.file, { c: k.fileC, report: k.report, bar: back }) : k.only ? '' : casesPanel({ ...k, chat });
+      // k.reports (2026-11-28: «dei casi vecchi ha senso permettere di rivedere i report»): the four reports of the
+      // case whose file is open, where they stand during a case: on its right on a laptop, under it on a phone
+      if (k.file && k.reports) {
+        const reps = reportsPanel(k.fileC, 'crewwin', { bare: true, open: k.reports === true ? [] : k.reports });
+        return wide
+          ? `<main class="screen screen-live live-wide live-filed"><div class="live-col live-mid">${panel}</div><div class="live-col live-right">${reps}</div></main>`
+          : `<main class="screen screen-live live-filed">${panel}${reps}</main>`;
+      }
       // k.modal: the incident report of an archived case in a window over the screen, as a member's profile is
       const over = k.modal ? `<div class="modal" data-act="close-modal"><div class="modal-inner" data-stop>${win(`CASE ${esc(k.modal.code)} // INCIDENT REPORT`, `${incidentBody(k.fileC, { log: k.modal.log || [], sentCode: k.modal.sent })}<div class="actions">${btn('CLOSE', 'close-modal')}</div>`, { cls: 'win-incident' })}</div></div>` : '';
       return `<main class="screen screen-live live-request live-cases ${title ? 'has-title' : ''}"><div class="live-col">${title}${k.last ? caseFile(k.last, { c: k.fileC, report: k.report }) : ''}${panel}</div>${over}</main>`;
@@ -1155,7 +1190,9 @@ export function screenLive(view) {
     // view.homeTitle (proposal, mocks only until chosen; 2026-11-25: «come questo titolo serve all'inizio nella home,
     // MISSION CONTROL, magari su due righe, responsive, quando si preme accept, il titolo fades away»): the title of
     // the endings, above NOVA's request. 'one': one line where it fits, two on a phone; 'two': always two lines
-    if (view.homeTitle) {
+    // (in the game since 2026-11-28, on two lines; the boards of the archive beside the request and of the two links
+    // side by side, earlier proposals, are drawn without it)
+    if (view.homeTitle && !view.archive && view.homeAlt !== 'two') {
       return `<main class="screen screen-live live-request has-title"><div class="live-col"><h1 class="home-title ht-${view.homeTitle}">MISSION <span>CONTROL</span></h1>${chat}</div></main>`;
     }
     if (arch && wide) {
@@ -1167,14 +1204,14 @@ export function screenLive(view) {
   const leftQ = MAX_QUESTIONS - state.log.length;
   const on = Math.ceil(Math.max(0, remainingMs / OXYGEN_MS) * 20);
   const oxygen = has('oxygen') ? win('OXYGEN', `<div class="status-o2"><span class="timer" data-timer>${fmtClock(remainingMs)}</span>
-      <span class="meter" data-meter>${Array.from({ length: 20 }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</span></div>`, { cls: 'win-meter win-oxygen' }) : '';
+      <span class="meter" data-meter>${Array.from({ length: 20 }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</span></div>`, { cls: 'win-meter win-oxygen', tone: remainingMs <= 0 ? 'red' : '' }) : '';
   const questions = has('link') ? win('QUESTIONS', `<div class="status-link"><span class="pips">${Array.from({ length: MAX_QUESTIONS }, (_, i) => `<i class="${i < leftQ ? 'on' : ''}"></i>`).join('')}</span>
       <span class="status-num">${leftQ}/${MAX_QUESTIONS}</span></div>`, { cls: 'win-meter win-questions' }) : '';
   // the questions come first, so they stand on the left
   const meters = oxygen || questions ? `<div class="live-meters">${questions}${oxygen}</div>` : '';
   // the case notes: the name of each note on the left, and on its right one fact per line (2026-11-25: «se riscrivi
   // il testo riformattato, riesci ad allungare la finestra per combaciare più o meno la chat di nova?»)
-  const noteLines = (id, text) => text.split(' · ').map((l, i, all) => `<span>${l.replace(/ (\S+)$/, '&nbsp;$1')}${i === all.length - 1 && at(id) === stage ? '<span class="tl-cur"></span>' : ''}</span>`).join('');
+  const noteLines = (id, text) => text.split(' · ').map((l, i, all) => `<span data-at="${noteAt(id, i)}">${l.replace(/ (\S+)$/, '&nbsp;$1')}${i === all.length - 1 && at(id) === stage ? '<span class="tl-cur"></span>' : ''}</span>`).join('');
   const notes = stage >= 1 ? win(`CASE ${esc(c.code)}`, `<dl class="notes">${NOTES.filter(([id]) => has(id)).map(([id, label, text]) => `<div data-note="${id}"><dt>${label}</dt><dd>${noteLines(id, text)}</dd></div>`).join('')}</dl>`, { cls: 'win-notes' }) : '';
   const reports = has('reports') ? reportsPanel(c, view.reportStyle || 'crewtop', { bare: true, open: state.openReports || [], closed: view.repClosed || '' }) : '';
   const model = has('sensors') ? mapPanel(state.mapSel, { detail }) : '';
@@ -1184,7 +1221,9 @@ export function screenLive(view) {
   const incident = view.archived ? win('INCIDENT REPORT', incidentBody(c, { log: state.log, sentCode: state.sentCode }), { cls: 'win-incident' }) : '';
   const tab = state.tab || 'ask';
   const modals = `${state.profile ? profileModal(c, state.profile) : ''}${view.quitOpen ? quitModal(c) : ''}`;
-  const critical = remainingMs <= 60000 && has('oxygen') ? `<div class="alarm-strip" role="alert">${warningIcon()}<span>OXYGEN CRITICAL // LESS&nbsp;THAN&nbsp;ONE&nbsp;MINUTE</span></div>` : '';
+  // (when the oxygen has run out there is no strip: its window is red; 2026-11-28: «ossigeno finito: non mostrerei
+  // barra nuova, ma il riquadro dell'ossigeno diventa tutto rosso ad esempio»)
+  const critical = remainingMs <= 60000 && remainingMs > 0 && has('oxygen') ? `<div class="alarm-strip" role="alert">${warningIcon()}<span>OXYGEN CRITICAL // LESS&nbsp;THAN&nbsp;ONE&nbsp;MINUTE</span></div>` : '';
   if (wide) {
     // (with the code at the right or in her conversation, the map stays under the meters while the code is typed)
     const side = incident && tab !== 'map' && tab !== 'briefing' ? incident : { map: model, code, briefing: notes }[liveSide(codeAlt && tab === 'code' ? 'map' : tab, stage)] || notes;

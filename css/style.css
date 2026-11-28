@@ -1212,7 +1212,8 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 /* ---------- corrections to the storyboard, 2026-11-25 ---------- */
 /* the tab is only for the windows that are files on the console (a report, the case, a personnel file, the
    station model): the conversation, the code, the meters and the dialogs are plain frames with cut corners */
-:is(.wins-b1, .wins-b2, .wins-b3) .win:is(.win-term, .win-code, .win-meter, .win-amber, .win-red) { --ws: 0px; }
+/* (a red window keeps its tab since 2026-11-28: «perché mission failed usa riquadro senza linguetta?») */
+:is(.wins-b1, .wins-b2, .wins-b3) .win:is(.win-term, .win-code, .win-meter, .win-amber) { --ws: 0px; }
 /* the reports are small windows one under the other, with air between them */
 .reports-wins { display: grid; gap: 12px; align-content: start; }
 .reports-wins > .rw-title { margin-bottom: -8px; }
@@ -1262,7 +1263,8 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 /* NOVA's window keeps its frame in view: the conversation scrolls inside it */
 /* (nothing is cut at the edge of her column: her window crosses it when it slides from the middle of the screen) */
 .live-pair > .live-chat { align-self: stretch; display: flex; flex-direction: column; overflow: visible; min-height: 0; max-height: none; padding-bottom: 0; }
-.live-cols-1 > .live-pair { align-content: center; }
+/* (accepted, her window goes straight to the top of her column, in one movement: it used to stop in the middle of
+   the screen for the half second of her first line, and rise again) */
 .screen-live .win-term { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
 .screen-live .win-term .win-bar { flex: none; }
 .screen-live .win-term .win-body { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--cyan) rgba(67, 217, 210, 0.12); }
@@ -1632,7 +1634,9 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 }
 .home-title span { white-space: nowrap; }
 .ht-two span { display: block; }
-.ht-two { font-size: calc(var(--ds) * clamp(44px, 14cqi, 128px)); }
+/* (2026-11-28: «B · Sempre su due righe, riduci un po' su desktop però nel mock appare molto grande»: on a laptop the
+   letters go from 166 to 125 px; on a phone they stay as they were) */
+.ht-two { font-size: calc(var(--ds) * clamp(44px, 10.5cqi, 96px)); }
 @container (max-width: 700px) { .ht-one span { display: block; } .ht-one { font-size: calc(var(--ds) * clamp(44px, 16cqi, 96px)); } .ht-two { font-size: calc(var(--ds) * clamp(44px, 16cqi, 96px)); } }
 /* how it leaves when the transmission is accepted:
      to-line: it closes into a line of light that shrinks to a point, as a screen switched off (the reverse of how a
@@ -1663,6 +1667,10 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 }
 .code-line::placeholder { color: rgba(242, 184, 75, 0.45); }
 .code-sent { color: var(--amber); font: 600 22px/1.2 var(--font-mono); letter-spacing: 0.3em; }
+/* in NOVA's conversation the code is written as everything else there: the font and the size of the terminal
+   (2026-11-28: «terrei font da terminale, non font size grande e font family diverso») */
+.win-term .code-line, .win-term .code-sent { font: inherit; font-weight: 600; letter-spacing: 0; }
+.win-term .code-line { width: calc(var(--n, 3) * 1ch); }
 .code-ask { margin: 2px 0 8px; }
 /* the console doesn't send a code whose report or ID doesn't exist or don't match: the attempt is not used */
 .code-flag { color: var(--amber); margin: 2px 0 8px; }
@@ -1743,13 +1751,17 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 /* the keys of the bar when one is added or taken away */
 .cs-key-archive { order: 0; }
 /* the end of a case, played in a board: the windows go out one after the other, last come first out */
-.fx-closing .win { animation: win-out 0.3s ease-in both; animation-delay: var(--od, 0s); }
+/* (2026-11-28: «è un fade e basta, kinda lame, non è della stessa logica dell'apertura». A window goes as it came,
+   backwards: what is written in it is wiped away, then its frame closes into a line of light and is gone) */
+.fx-closing .win > * { animation: win-wipe 0.18s steps(8) both; animation-delay: var(--od, 0s); }
+@keyframes win-wipe { to { clip-path: inset(0 100% 0 0); } }
+.fx-closing .win { animation: win-in-a 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) reverse both; animation-delay: calc(var(--od, 0s) + 0.18s); }
 @keyframes win-out { to { opacity: 0; } }
 .fx-closing .live-right .win:nth-of-type(4) { --od: 0s; }
 .fx-closing .live-right .win:nth-of-type(3) { --od: 0.12s; }
 .fx-closing .live-right .win:nth-of-type(2) { --od: 0.24s; }
 .fx-closing .live-right .win:nth-of-type(1) { --od: 0.36s; }
-.fx-closing .live-right .rw-title { animation: win-out 0.3s ease-in 0.36s both; }
+.fx-closing .live-right .rw-title, .fx-closing .live-right .hint { animation: win-out 0.2s ease-in 0.7s both; }
 .fx-closing .win-map, .fx-closing .win-notes { --od: 0.6s; }
 .fx-closing .win-oxygen { --od: 0.8s; }
 .fx-closing .win-questions { --od: 0.95s; }
@@ -1788,3 +1800,43 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .holo-4.is-held .holo-stage { animation: none; --tilt: var(--held-tilt); --sway: var(--held-sway); --swayk: 1; --hs: var(--held-hs); transition: none; }
 .holo-4.is-held .h-box { --hh: var(--held-hh); transition: none; }
 .holo-4.is-held::after, .holo-4.is-held .holo-beam { opacity: var(--held-beam); transition: none; } /* the projector goes off as it lies flat */
+
+/* ---------- after the feedback of 2026-11-28 ---------- */
+/* a fact of the case notes takes no room until Mission Control writes it (js/app.js) */
+.note-wait { display: none !important; }
+/* in a red window the names of the fields and of the sections are red too («i testi all'interno sono rimasti alcuni
+   in azzurro») */
+.win-red :is(.notes dt, .sub, .case-id, .prompt) { color: var(--red); }
+.win-red .sub, .win-red .file-report, .win-red .tl-accept { border-top-color: rgba(228, 91, 97, 0.35); }
+/* Mission Control's line while NOVA writes her briefing: only the way to cut it short */
+.tl-skip .tl-wide { margin-top: 0; }
+/* On a laptop NOVA's request stands in what will be her column and is as wide as it: accepted, her window only rises
+   (it used to get narrower on the way, from 560 px to the width of the column, and her lines broke again) */
+.cs.is-wide .screen.live-request.has-title:not(.live-cases) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(0, 1fr); place-items: stretch; align-content: center; max-width: none; }
+.cs.is-wide .live-request.has-title:not(.live-cases) .live-col { grid-column: 2; width: auto; justify-items: stretch; }
+.cs.is-wide .live-request.has-title:not(.live-cases) .live-col > .win { width: auto; }
+.cs.is-wide .live-request.has-title:not(.live-cases) .home-title { justify-self: center; }
+/* The cases in a window with two tabs: both tabs are part of its outline, the one chosen is open onto the body, the
+   other is closed by a line and dimmed */
+.wins-b1 .win.win-tabs2 { --t1: 96px; --t2: 118px; --g: 6px; --x2: calc(var(--t1) + var(--ws) + var(--g)); --x3: calc(var(--x2) + var(--ws) + var(--t2)); }
+.wins-b1 .win.win-tabs2::before {
+  clip-path: polygon(var(--ch) 0, var(--t1) 0, calc(var(--t1) + var(--ws)) var(--ws), var(--x2) var(--ws), calc(var(--x2) + var(--ws)) 0, var(--x3) 0, calc(var(--x3) + var(--ws)) var(--ws), calc(100% - var(--ch)) var(--ws), 100% calc(var(--ws) + var(--ch)), 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, var(--ch) 100%, 0 calc(100% - var(--ch)), 0 var(--ch));
+}
+.wins-b1 .win.win-tabs2::after {
+  --a: calc(var(--t1) - 1.414 * var(--wt)); --b: calc(var(--x2) - 0.586 * var(--wt)); --c: calc(var(--x3) - 1.414 * var(--wt));
+  clip-path: polygon(var(--chi) 0, var(--a) 0, calc(var(--a) + var(--ws)) var(--ws), var(--b) var(--ws), calc(var(--b) + var(--ws)) 0, var(--c) 0, calc(var(--c) + var(--ws)) var(--ws), calc(100% - var(--chi)) var(--ws), 100% calc(var(--ws) + var(--chi)), 100% calc(100% - var(--chi)), calc(100% - var(--chi)) 100%, var(--chi) 100%, 0 calc(100% - var(--chi)), 0 var(--chi));
+}
+.win-tabs2 .win-bar { position: relative; justify-content: flex-start; gap: 0; min-height: 34px; }
+.tab2 { position: absolute; top: 10px; padding: 0; background: none; border: 0; cursor: pointer; color: rgba(67, 217, 210, 0.4); }
+.tab2.is-on { color: var(--cyan); cursor: default; }
+.tab2:not(.is-on):hover, .tab2:not(.is-on):focus-visible { color: var(--star); outline: none; }
+.tab2-1 { left: 16px; }
+.tab2-2 { left: calc(var(--x2) + var(--ws) + 8px); }
+/* the line that closes the tab not chosen */
+/* (and its shoulder is darker than the window) */
+.tab2-line { position: absolute; top: var(--wt); height: calc(var(--ws) - var(--wt)); box-sizing: content-box; border-bottom: var(--wt) solid var(--wf); background: rgba(2, 5, 9, 0.72); }
+.tabs2-on-1 .tab2-line { left: var(--x2); width: calc(var(--x3) + var(--ws) - var(--x2)); }
+.tabs2-on-2 .tab2-line { left: 0; width: calc(var(--t1) + var(--ws)); }
+/* a file opened from the archive with the reports of its case beside it */
+.live-filed > .live-mid { grid-column: 2; overflow-y: auto; max-height: 100%; scrollbar-width: none; }
+.cs-deck .screen.live-filed:not(.live-wide) { align-content: start; }

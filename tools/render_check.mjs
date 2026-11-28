@@ -20,7 +20,7 @@ const view = (state, c, extra = {}) => ({
   state, c, remainingMs: 6 * 60000, dev: false,
   shell: 'deck', deck: 'retro', fx: ['crt'], deckBar: 'leds', ledStyle: 'b', flow: 'live', flowHome: true,
   stage: state.phase === 'play' ? state.stage : -1,
-  reportStyle: 'crewwin', askUi: 'thread', mapDetail: { holo: 4, info: 'fields' }, ...extra,
+  homeTitle: 'two', reportStyle: 'crewwin', askUi: 'thread', mapDetail: { holo: 4, info: 'fields' }, ...extra,
 });
 
 let n = 0;
