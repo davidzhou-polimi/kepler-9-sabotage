@@ -1750,22 +1750,14 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .win-incident .big-code { font-size: calc(var(--ds) * 34px); }
 /* the keys of the bar when one is added or taken away */
 .cs-key-archive { order: 0; }
-/* the end of a case, played in a board: the windows go out one after the other, last come first out */
-/* (2026-11-28: «è un fade e basta, kinda lame, non è della stessa logica dell'apertura». A window goes as it came,
-   backwards: what is written in it is wiped away, then its frame closes into a line of light and is gone) */
-.fx-closing .win > * { animation: win-wipe 0.18s steps(8) both; animation-delay: var(--od, 0s); }
-@keyframes win-wipe { to { clip-path: inset(0 100% 0 0); } }
-.fx-closing .win { animation: win-in-a 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) reverse both; animation-delay: calc(var(--od, 0s) + 0.18s); }
-@keyframes win-out { to { opacity: 0; } }
-.fx-closing .live-right .win:nth-of-type(4) { --od: 0s; }
-.fx-closing .live-right .win:nth-of-type(3) { --od: 0.12s; }
-.fx-closing .live-right .win:nth-of-type(2) { --od: 0.24s; }
-.fx-closing .live-right .win:nth-of-type(1) { --od: 0.36s; }
-.fx-closing .live-right .rw-title, .fx-closing .live-right .hint { animation: win-out 0.2s ease-in 0.7s both; }
-.fx-closing .win-map, .fx-closing .win-notes { --od: 0.6s; }
-.fx-closing .win-oxygen { --od: 0.8s; }
-.fx-closing .win-questions { --od: 0.95s; }
-.fx-closing .win-term { --od: 1.4s; }
+/* The end of a case, played in a board: the windows go out one after the other, last come first out, each the way
+   it came, backwards (js/winfx.js, closeWindow): what is written in it is deleted from the last letter, then its
+   frame closes into the line of light it opened from.
+   (2026-11-28, first: «è un fade e basta, kinda lame, non è della stessa logica dell'apertura»; then, on what was
+   inside being wiped away in eight slices: «la chiusura non è coerente con l'apertura, che non fa tutti questi tagli
+   per entrare, ma ha potenziale, però un po' scattoso») */
+.win-leave { animation: win-in-a 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) reverse both; }
+@media (prefers-reduced-motion: reduce) { .win-leave { animation: none !important; } }
 
 /* ---------- the station plan of the group's map (proposal, mocks: detail.plan) ---------- */
 .map-plan .room .shape { fill: rgba(11, 18, 32, 0.85); stroke: var(--line-strong); stroke-width: 2; stroke-linejoin: round; }
@@ -1816,27 +1808,71 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .cs.is-wide .live-request.has-title:not(.live-cases) .live-col { grid-column: 2; width: auto; justify-items: stretch; }
 .cs.is-wide .live-request.has-title:not(.live-cases) .live-col > .win { width: auto; }
 .cs.is-wide .live-request.has-title:not(.live-cases) .home-title { justify-self: center; }
-/* The cases in a window with two tabs: both tabs are part of its outline, the one chosen is open onto the body, the
-   other is closed by a line and dimmed */
-.wins-b1 .win.win-tabs2 { --t1: 96px; --t2: 118px; --g: 6px; --x2: calc(var(--t1) + var(--ws) + var(--g)); --x3: calc(var(--x2) + var(--ws) + var(--t2)); }
-.wins-b1 .win.win-tabs2::before {
-  clip-path: polygon(var(--ch) 0, var(--t1) 0, calc(var(--t1) + var(--ws)) var(--ws), var(--x2) var(--ws), calc(var(--x2) + var(--ws)) 0, var(--x3) 0, calc(var(--x3) + var(--ws)) var(--ws), calc(100% - var(--ch)) var(--ws), 100% calc(var(--ws) + var(--ch)), 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, var(--ch) 100%, 0 calc(100% - var(--ch)), 0 var(--ch));
-}
-.wins-b1 .win.win-tabs2::after {
-  --a: calc(var(--t1) - 1.414 * var(--wt)); --b: calc(var(--x2) - 0.586 * var(--wt)); --c: calc(var(--x3) - 1.414 * var(--wt));
-  clip-path: polygon(var(--chi) 0, var(--a) 0, calc(var(--a) + var(--ws)) var(--ws), var(--b) var(--ws), calc(var(--b) + var(--ws)) 0, var(--c) 0, calc(var(--c) + var(--ws)) var(--ws), calc(100% - var(--chi)) var(--ws), 100% calc(var(--ws) + var(--chi)), 100% calc(100% - var(--chi)), calc(100% - var(--chi)) 100%, var(--chi) 100%, 0 calc(100% - var(--chi)), 0 var(--chi));
-}
-.win-tabs2 .win-bar { position: relative; justify-content: flex-start; gap: 0; min-height: 34px; }
-.tab2 { position: absolute; top: 10px; padding: 0; background: none; border: 0; cursor: pointer; color: rgba(67, 217, 210, 0.4); }
-.tab2.is-on { color: var(--cyan); cursor: default; }
-.tab2:not(.is-on):hover, .tab2:not(.is-on):focus-visible { color: var(--star); outline: none; }
-.tab2-1 { left: 16px; }
-.tab2-2 { left: calc(var(--x2) + var(--ws) + 8px); }
-/* the line that closes the tab not chosen */
-/* (and its shoulder is darker than the window) */
-.tab2-line { position: absolute; top: var(--wt); height: calc(var(--ws) - var(--wt)); box-sizing: content-box; border-bottom: var(--wt) solid var(--wf); background: rgba(2, 5, 9, 0.72); }
-.tabs2-on-1 .tab2-line { left: var(--x2); width: calc(var(--x3) + var(--ws) - var(--x2)); }
-.tabs2-on-2 .tab2-line { left: 0; width: calc(var(--t1) + var(--ws)); }
+/* The cases in a window with two tabs. Second drawing (2026-11-28: «risolvi quell'orrore della doppia linguetta»;
+   before, two low bumps with a notch between them, the one not chosen under a dark rectangle that did not follow its
+   shape, and the names sitting on the line). The window is the usual one with one tab, wider and as tall as a name;
+   a slope cuts the tab in two. The half chosen is open onto the body; the other is closed by a line under it, darker,
+   its name dim. The outline never changes: only which half is open. */
+.wins-b1 .win.win-tabs2 { --ws: 30px; --t1: calc(var(--ds) * 92px); --t2: calc(var(--ds) * 112px); --tab: calc(var(--t1) + var(--t2)); --k: calc(1.414 * var(--wt)); }
+.win-tabs2 .win-bar { position: static; display: block; height: var(--ws); min-height: 0; padding: 0; }
+.tab2 { position: absolute; z-index: 1; top: 0; height: calc(var(--ws) + var(--wt)); display: grid; place-items: center; padding: 3px 0 0; background: none; border: 0; cursor: pointer; }
+.win-tabs2 .tab2:not(.is-on) { color: color-mix(in srgb, var(--wf) 42%, transparent); }
+.win-tabs2 .tab2.is-on { cursor: default; }
+.win-tabs2 .tab2:not(.is-on):hover, .win-tabs2 .tab2:not(.is-on):focus-visible { color: var(--star); outline: none; }
+.tab2-1 { left: 0; width: calc(var(--t1) + var(--ws) / 2); padding-right: calc(var(--ws) / 2 - 6px); }
+.tab2-2 { left: calc(var(--t1) + var(--ws) / 2); width: var(--t2); }
+.tab2-line, .tab2-shade { position: absolute; left: 0; top: 0; width: calc(var(--tab) + var(--ws) + var(--wt)); height: calc(var(--ws) + var(--wt)); pointer-events: none; }
+.tab2-line::before, .tab2-line::after { content: ''; position: absolute; background: var(--wf); }
+/* the slope between the two halves: the right side of the first tab, where the window with one tab has it */
+.tab2-line::before { inset: 0; clip-path: polygon(calc(var(--t1) - var(--k)) 0, var(--t1) 0, calc(var(--t1) + var(--ws) + var(--wt)) 100%, calc(var(--t1) + var(--ws) + var(--wt) - var(--k)) 100%); }
+/* the line that closes the half not chosen: the top edge of the body, going on under it */
+.tab2-line::after { top: var(--ws); height: var(--wt); }
+.tabs2-on-1 .tab2-line::after { left: calc(var(--t1) + var(--ws) - var(--k)); right: 0; }
+.tabs2-on-2 .tab2-line::after { left: 0; width: calc(var(--t1) + var(--ws) + var(--wt)); }
+/* and its ground, darker, inside the outline */
+.tab2-shade { background: rgba(0, 0, 0, 0.5); }
+.tabs2-on-1 .tab2-shade { clip-path: polygon(calc(var(--t1) + var(--wt)) var(--wt), calc(var(--tab) - var(--k) + var(--wt)) var(--wt), calc(var(--tab) - var(--k) + var(--ws)) var(--ws), calc(var(--t1) + var(--ws)) var(--ws)); }
+.tabs2-on-2 .tab2-shade { clip-path: polygon(calc(var(--wt) + var(--chi)) var(--wt), calc(var(--t1) - var(--k) + var(--wt)) var(--wt), calc(var(--t1) - var(--k) + var(--ws)) var(--ws), var(--wt) var(--ws), var(--wt) calc(var(--wt) + var(--chi))); }
 /* a file opened from the archive with the reports of its case beside it */
 .live-filed > .live-mid { grid-column: 2; overflow-y: auto; max-height: 100%; scrollbar-width: none; }
 .cs-deck .screen.live-filed:not(.live-wide) { align-content: start; }
+
+/* ---------- after the feedback of 2026-11-28, second round ---------- */
+/* What the console asks before it sends a code, outside NOVA's conversation (proposals, mocks). The strip: across the
+   top of the screen, where the oxygen alarm is, in the amber of a confirmation */
+.live-strips { display: grid; gap: 8px; }
+.live-strips > .alarm-strip { margin: 0; }
+.live-wide > .live-strips { grid-column: 1 / -1; }
+.live-wide:has(> .live-strips) { grid-template-rows: auto minmax(0, 1fr); }
+.alarm-strip.ask-strip, .alarm .alarm-strip.ask-strip { flex-wrap: wrap; gap: 8px 12px; padding: 8px 10px 8px 12px; background: color-mix(in srgb, var(--amber) 12%, #070b12); border-color: var(--amber); color: var(--star); font-size: 14px; letter-spacing: 0; animation: none; }
+.alarm-strip.ask-strip .warn-icon, .alarm .alarm-strip.ask-strip .warn-icon { fill: var(--amber); }
+.ask-strip b, .win-codeask p b { color: var(--amber); }
+.ask-strip > span { flex: 1 1 12em; }
+.ask-strip .actions { margin: 0 0 0 auto; flex-wrap: nowrap; }
+/* A case of the archive, open (proposals, mocks): the title is away, and the window stands at the top of the screen,
+   as tall as what is in it; when that is more than the screen, what is inside scrolls */
+.cs-deck .screen.live-cases.is-reading { align-content: stretch; align-items: start; grid-template-rows: minmax(0, 1fr); }
+.live-cases.is-reading .live-col { display: flex; flex-direction: column; width: min(600px, 100%); max-height: 100%; min-height: 0; }
+.live-cases.is-reading .live-col > .win { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+.live-cases.is-reading .live-col > .win > .win-body { overflow-y: auto; min-height: 0; scrollbar-width: none; }
+.live-cases.is-reading .live-col > .win > .win-body::-webkit-scrollbar { display: none; }
+/* the reports of a closed case, lines inside its file; open, who wrote it and the text, with no frame */
+.docs { display: grid; gap: 1px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.docs .doc-row { padding: 5px 0; }
+.doc-open { margin: 2px 0 10px calc(2ch); padding: 4px 0 6px 12px; border-left: 1px solid var(--line-strong); }
+.rep-doc .crew-id { grid-template-columns: 46px minmax(0, 1fr); gap: 3px 10px; padding: 0 0 9px; border-top: 0; border-bottom: 1px solid rgba(67, 217, 210, 0.4); }
+.rep-doc .crew-name { font-size: calc(var(--ds) * 19px); }
+.rep-doc .crew-role { font-size: 10px; }
+.rep-doc .crew-chip { padding: 0 7px; font-size: calc(var(--ds) * 12px); }
+.rep-doc .crew-file { font-size: 9px; }
+.rep-doc .rep-body { margin: 0; padding-top: 9px; font-size: 15px; line-height: 1.45; color: var(--star); }
+.arch-open .docs { margin-top: 10px; }
+.arch-open .file-report { margin-top: 10px; }
+/* in a red file its lines are red, and so is what frames who wrote a report */
+.win-red .att { color: var(--red); }
+.win-red .att:hover, .win-red .att:focus-visible { color: var(--star); border-bottom-color: var(--red); }
+.win-red .docs, .win-red .doc-open { border-color: rgba(228, 91, 97, 0.35); }
+.win-red .rep-doc .crew-id { border-bottom-color: rgba(228, 91, 97, 0.4); }
+.win-red .rep-doc .crew-photo, .win-red .rep-doc .crew-chip { border-color: var(--red); }
+.win-red .rep-doc .crew-chip { color: var(--red); }
+.win-red .rep-doc .crew-file::before { border-left-color: var(--red); }

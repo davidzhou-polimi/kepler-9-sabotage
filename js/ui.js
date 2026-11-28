@@ -99,13 +99,15 @@ function reportAlt(c, p, style, { open = null, closed = '' } = {}) {
   const meta = `${esc(P.role.toUpperCase()).replace(/ /g, '&nbsp;')}&nbsp;·&nbsp;ID&nbsp;${P.id}`;
   const who = `<span class="rep-who"><b class="rep-name">${esc(P.name.toUpperCase())}</b><span class="rep-meta">${meta}</span></span>`;
   const prof = `type="button" data-act="profile" data-p="${p}" aria-label="Profile of ${esc(P.name)}"`;
-  if (style === 'crew' || style === 'crewsign' || style === 'crewtop' || style === 'crewwin') {
+  if (style === 'crew' || style === 'crewsign' || style === 'crewtop' || style === 'crewwin' || style === 'doc') {
     const id = `<button class="crew-id" ${prof}>
         <span class="crew-photo">${portrait(p)}</span>
         <span class="crew-who"><b class="crew-name">${esc(P.short.toUpperCase())}</b><span class="crew-role">${esc(P.role)}</span><span class="crew-chip">ID ${P.id}</span></span>
         <span class="crew-file">PERSONNEL FILE</span>
       </button>`;
     if (style === 'crewsign') return `<article class="rep rep-sheet"><div class="sheet-top">REPORT <b>${n}</b></div>${body}${id}</article>`;
+    // doc: no frame at all, for a report opened inside the file of a closed case: who wrote it, then the text
+    if (style === 'doc') return `<div class="rep rep-doc">${id}${body}</div>`;
     if (style === 'crewwin') {
       // a report is a small window that opens and closes (open: the list of the open ones; null = all open)
       const isOpen = !open || open.includes(p);
@@ -740,7 +742,7 @@ function askTerm(state, mode, detail, intro = null) {
   if (intro?.codeHere) live = row('nova', 'The number of the false report, followed by the saboteur\'s ID. One attempt.') + codeLine(state);
   else if (codeNova && state.codeStep) {
     live = row('mc', 'Code') + row('nova', 'The number of the false report, followed by the saboteur\'s ID. One attempt.')
-      + (state.codeStep >= 3 ? row('mc', `<b class="code-sent">${esc(state.sentCode)}</b>`) + reply : codeLine(state, { cancel: true }));
+      + (state.codeStep >= 3 ? row('mc', `<b class="code-sent">${esc(state.sentCode)}</b>`) + reply : codeLine(state, { cancel: true, out: Boolean(intro.codeAsk) }));
   } else if (intro?.archived || (codeNova && reply)) live = reply; // the oxygen ran out, or a closed case read again: nothing more to send
   else if (left <= 0) live = row('nova', 'Link capacity reached. Only the lockout code can still be sent.') + (codeNova ? row('mc', '<span class="tl-cur"></span>', `<div class="actions">${codeBtn}</div>`, 'tl-draft') : '');
   else if (mode === 'cmd') {
@@ -764,9 +766,20 @@ function askTerm(state, mode, detail, intro = null) {
 // ui 'term' (proposal, mocks only until chosen; 2026-11-25: «al posto di una casella di input, secondo me ha senso un
 // formato da terminale, come se noi lo stessimo inviando via terminale»): the code is typed on Mission Control's
 // line, as a command; the words are today's
-export const codeLine = (state, { cancel = false } = {}) => {
+//   out: the question before sending and the console's refusal are not written here (2026-11-28: «stai buttando
+//        informazioni in spazi per cui non è progettato avere quelle info, es. send code 427? lì ci vedo un banner, un
+//        popup, sicuramente non testi dove ti pare e piace»): the conversation holds only what Mission Control and
+//        NOVA write; codeAsk() draws the rest
+export const codeLine = (state, { cancel = false, out = false } = {}) => {
   const v = state.codeInput || '';
   const ok = /^\d{3}$/.test(v);
+  if (out) {
+    const row = (html, wide) => `<div class="tl tl-mc tl-draft"><span class="tl-who">MC</span><div class="tl-txt">${html}</div>${wide ? `<div class="tl-wide">${wide}</div>` : ''}</div>`;
+    return state.confirming && ok
+      ? row(`<b class="code-sent">${esc(v)}</b><span class="tl-cur"></span>`, '')
+      : row(`<input class="code-line" data-field="code" inputmode="numeric" autocomplete="off" maxlength="3" pattern="[0-9]*" placeholder="___" value="${esc(v)}" style="--n:${v.length || 3}" aria-label="Lockout code"><span class="tl-cur"></span>`,
+        `<div class="actions">${cancel ? btn('CANCEL', 'code-step', { attrs: 'data-v="0"' }) : ''}${btn('SEND CODE', 'send-code', { cls: 'btn-primary', disabled: !ok })}</div>`);
+  }
   // the console's answer when it doesn't send a code (app.js, send-code)
   const flag = state.codeFlag ? `<p class="code-flag">${esc(state.codeFlag)}</p>` : '';
   const mc = (html, wide) => `<div class="tl tl-mc tl-draft"><span class="tl-who">MC</span><div class="tl-txt">${html}</div><div class="tl-wide">${wide}</div></div>`;
@@ -775,6 +788,19 @@ export const codeLine = (state, { cancel = false } = {}) => {
     : mc(`<input class="code-line" data-field="code" inputmode="numeric" autocomplete="off" maxlength="3" pattern="[0-9]*" placeholder="___" value="${esc(v)}" style="--n:${v.length || 3}" aria-label="Lockout code"><span class="tl-cur"></span>`,
       `${flag}<div class="actions">${cancel ? btn('CANCEL', 'code-step', { attrs: 'data-v="0"' }) : ''}${btn('SEND CODE', 'send-code', { cls: 'btn-primary', disabled: !ok })}<span class="note">${v && !ok ? 'The code has 3 digits.' : 'One attempt.'}</span></div>`);
 };
+// What the console asks and says about a code, outside NOVA's conversation (proposals, mocks only until chosen):
+//   'modal':  a window over the screen, as POWER OFF CONSOLE is
+//   'banner': a strip across the top of the screen, where the oxygen alarm is
+// The words are today's: «Send code …? There is only one attempt.», CONFIRM, CANCEL, and the console's refusals
+export function codeAsk(state, how) {
+  const v = state.codeInput || '';
+  const asking = state.confirming && /^\d{3}$/.test(v);
+  if (!asking && !state.codeFlag) return '';
+  const text = asking ? `Send code <b>${esc(v)}</b>? There&nbsp;is only one&nbsp;attempt.` : esc(state.codeFlag);
+  const keys = asking ? `${btn('CONFIRM', 'confirm-code', { cls: 'btn-danger' })}${btn('CANCEL', 'cancel-code')}` : btn('CLOSE', 'cancel-code');
+  if (how === 'banner') return `<div class="alarm-strip ask-strip" role="alertdialog" aria-label="Lockout code">${warningIcon()}<span>${text}</span><div class="actions">${keys}</div></div>`;
+  return `<div class="modal" data-act="cancel-code"><div class="modal-inner" data-stop>${win('LOCKOUT CODE', `<p>${text}</p><div class="actions">${keys}</div>`, { tone: 'amber', cls: 'win-codeask' })}</div></div>`;
+}
 export function codePanel(state, { ui = '' } = {}) {
   if (ui === 'term') {
     return win('LOCKOUT CODE', `<div class="term code-term"><p class="pl">&gt; The number of the false report, followed by the saboteur's ID.</p>${codeLine(state)}</div>`, { cls: 'win-code', tone: state.confirming ? 'amber' : '' });
@@ -1041,20 +1067,33 @@ const outcome = (e) => `<span class="arch-${e.ending}">${OUTCOME[e.ending]}</spa
 // (2026-11-28, on «CODE_ 427 · Right»: «non è che si capisca tanto eh»: one thing per line, each with its name. The
 // outcome in the words of the cases kept on this computer, js/history.js; «CODE SENT_» is the label of the ending)
 const SHEET_OUTCOME = { right: 'Right code', wrong: 'Wrong code', timeout: 'Time up' };
+// (2026-11-28, on «OUTCOME_ Time up · CODE SENT_ None · QUESTIONS SENT_ 2 of 2 · OXYGEN LEFT_ 00:00»: «se time up ovvio
+// che ossigeno 0». A row that the outcome already says is not written: when the time is up there is no oxygen left,
+// and no code was sent, so the sheet says the outcome and the questions)
 const fileSum = (e) => `<dl class="notes file-sum">
     <div><dt>OUTCOME_</dt><dd>${SHEET_OUTCOME[e.ending]}</dd></div>
-    <div><dt>CODE SENT_</dt><dd>${e.sent ? esc(e.sent) : 'None'}</dd></div>
+    ${e.ending === 'timeout' ? '' : `<div><dt>CODE SENT_</dt><dd>${esc(e.sent)}</dd></div>`}
     <div><dt>QUESTIONS SENT_</dt><dd>${e.asked} of ${MAX_QUESTIONS}</dd></div>
-    <div><dt>OXYGEN LEFT_</dt><dd>${fmtClock(e.ending === 'timeout' ? 0 : e.left)}</dd></div></dl>`;
+    ${e.ending === 'timeout' ? '' : `<div><dt>OXYGEN LEFT_</dt><dd>${fmtClock(e.left)}</dd></div>`}</dl>`;
+// The four reports of a closed case inside its file, as lines that open in place: the lines NOVA attaches them with
+// in her conversation, and the + and − of the archive's rows (second round, 2026-11-28: «dei casi vecchi ha senso
+// permettere di rivedere i report» · «non puoi accostare finestra rossa di missione fallita ai report della crew,
+// stona, ed è sbilanciato il layout, devi trovare un altro modo»). open: the reports that are open
+const fileDocs = (c, open = []) => `<div class="term docs">${c.order.map((p) => {
+  const on = open.includes(p);
+  return `<button type="button" class="att doc-row" data-act="file-doc" data-p="${p}" aria-expanded="${on}">${on ? '&minus;' : '+'} ${reportName(c, p)}</button>${on ? `<div class="doc-open">${reportAlt(c, p, 'doc')}</div>` : ''}`;
+}).join('')}</div>`;
 // The file of a closed case: the window that comes when a case closes, and the same one opened again from the archive.
 //   report: its incident report is open under the sheet (c: the case, to write it)
 //   bar: what stands at the right of its title (the way back to the archive)
-export function caseFile(e, { c = null, report = false, bar = '' } = {}) {
+//   docs: the four reports of the case stand under the sheet, as lines (the list of the open ones)
+export function caseFile(e, { c = null, report = false, bar = '', docs = null } = {}) {
   const red = e.ending !== 'right';
   const toggle = `<button type="button" class="rep-toggle" data-act="file-report" aria-expanded="true" aria-label="Close the incident report">&minus;</button>`;
   return win(`CASE ${esc(e.code)}`, `
     <p class="file-head">${OUTCOME[e.ending]}</p>
     ${fileSum(e)}
+    ${docs && c ? fileDocs(c, docs) : ''}
     ${report && c ? `<div class="file-report">${incidentBody(c, { log: e.log || [], sentCode: e.sent })}</div>` : ''}
     <div class="tl-accept file-foot"><span class="hc-tag hc-tag-still">CASE CLOSED</span>${report ? toggle : btn('INCIDENT REPORT', 'file-report', { cls: red ? 'btn-danger' : 'btn-primary' })}</div>`,
   { cls: `win-file ${red ? 'is-red' : 'is-ok'}`, tone: red ? 'red' : '', bar });
@@ -1071,16 +1110,25 @@ export function casesPanel(k) {
   const list = () => `<div class="term arch">${archive.map((e) => {
     const isOpen = expand === e.code;
     const line = `<button type="button" class="att arch-row" data-act="archive-case" data-code="${esc(e.code)}" aria-expanded="${isOpen}"><span>${isOpen ? '&minus;' : '+'} CASE ${esc(e.code)}</span>${outcome(e)}</button>`;
-    return isOpen ? `${line}<div class="arch-open">${fileSum(e)}<div class="actions">${btn('INCIDENT REPORT', 'file-report', { cls: e.ending === 'right' ? 'btn-primary' : 'btn-danger' })}</div></div>` : line;
+    if (!isOpen) return line;
+    // k.docs (second round): under the row, what the file of the case holds: the sheet, the four reports as lines,
+    // and the incident report, which opens there too (before, in a window over the screen)
+    if (k.docs) {
+      const foot = k.report
+        ? `<div class="file-report">${incidentBody(k.fileC, { log: e.log || [], sentCode: e.sent })}</div><div class="rep-foot"><button type="button" class="rep-toggle" data-act="file-report" aria-expanded="true" aria-label="Close the incident report">&minus;</button></div>`
+        : `<div class="actions">${btn('INCIDENT REPORT', 'file-report', { cls: e.ending === 'right' ? 'btn-primary' : 'btn-danger' })}</div>`;
+      return `${line}<div class="arch-open">${fileSum(e)}${fileDocs(k.fileC, k.docs)}${foot}</div>`;
+    }
+    return `${line}<div class="arch-open">${fileSum(e)}<div class="actions">${btn('INCIDENT REPORT', 'file-report', { cls: e.ending === 'right' ? 'btn-primary' : 'btn-danger' })}</div></div>`;
   }).join('')}</div>`;
   // 'tabs2' (2026-11-28: «proverei anche una finestra con due linguette, e selezionando la linguetta cambia il
   // contenuto»): one window with two tabs, CASES and ARCHIVE; the one chosen is open onto what is inside
   if (style === 'tabs2') {
     const on = tab === 'archive' ? 2 : 1;
-    const tabBtn = (n, v, label) => `<button type="button" class="win-title tab2 tab2-${n} ${on === n ? 'is-on' : ''}" data-act="home-tab" data-v="${v}" aria-pressed="${on === n}">${label}</button>`;
+    const tabBtn = (n, v, label) => `<button type="button" role="tab" class="win-title tab2 tab2-${n} ${on === n ? 'is-on' : ''}" data-act="home-tab" data-v="${v}" aria-selected="${on === n}">${label}</button>`;
     const rows = `<div class="case-rows">${open ? `<div class="case-row"><span class="case-what">${caseId(open.code)}<span class="hc-tag hc-tag-still">OXYGEN&nbsp;<span data-timer>${fmtClock(open.remainingMs)}</span></span></span>${btn('CONTINUE', 'continue', { cls: 'btn-primary' })}</div>` : ''}${incoming ? `<div class="case-row"><span class="case-what">${caseId(incoming.code)}<span class="hc-tag">INCOMING TRANSMISSION</span></span>${btn('ACCEPT', 'accept', { cls: open ? '' : 'btn-primary' })}</div>
       <div class="term case-said"><div class="tl tl-nova"><span class="tl-who">NOVA</span><div class="tl-txt">${keyed(BRIEFING_PARTS[0])}</div></div></div>` : ''}</div>`;
-    return `<section class="win win-cases win-tabs2 tabs2-on-${on}"><header class="win-bar">${tabBtn(1, 'cases', 'CASES')}${tabBtn(2, 'archive', 'ARCHIVE')}<i class="tab2-line" aria-hidden="true"></i></header><div class="win-body">${on === 2 ? list() : rows}</div></section>`;
+    return `<section class="win win-cases win-tabs2 tabs2-on-${on}"><header class="win-bar" role="tablist"><i class="tab2-shade" aria-hidden="true"></i><i class="tab2-line" aria-hidden="true"></i>${tabBtn(1, 'cases', 'CASES')}${tabBtn(2, 'archive', 'ARCHIVE')}</header><div class="win-body">${on === 2 ? list() : rows}</div></section>`;
   }
   if (style === 'stack' || style === 'key') {
     // (k.back: the archive window carries the way back to the cases at the right of its title)
@@ -1163,7 +1211,7 @@ export function screenLive(view) {
   //   'nova': there is no CODE key: CODE stands beside NEW QUESTION in her conversation, and she answers the code there
   //           (view.reply: her lines; 2026-11-26)
   const codeAlt = stage >= BRIEFING_DONE ? view.codeAlt || '' : '';
-  const chat = askTerm(state, 'thread', detail, { stage, c, saved: view.saved, ack: view.ack, homeAlt: view.homeAlt, next: view.nextCode, codeHere: codeAlt === 'chat' && state.tab === 'code', codeNova: codeAlt === 'nova', reply: view.reply, archived: Boolean(view.archived) });
+  const chat = askTerm(state, 'thread', detail, { stage, c, saved: view.saved, ack: view.ack, homeAlt: view.homeAlt, next: view.nextCode, codeHere: codeAlt === 'chat' && state.tab === 'code', codeNova: codeAlt === 'nova', codeAsk: view.codeAsk, reply: view.reply, archived: Boolean(view.archived) });
   // at the start NOVA's terminal stands alone in the middle of the empty console
   if (stage < 0) {
     // view.archive (proposal, mocks only until chosen): the cases closed on this console, beside her request
@@ -1172,9 +1220,13 @@ export function screenLive(view) {
     // case that has just closed, alone or above the cases; k.file: a file opened from the archive, in place of the list
     if (view.cases) {
       const k = view.cases;
-      const title = view.homeTitle ? `<h1 class="home-title ht-${view.homeTitle}">MISSION <span>CONTROL</span></h1>` : '';
+      // k.docs (second round, 2026-11-28: «aprendo un caso dall'archivio, la finestra si espande, il titolo deve
+      // andarsene, quando chiudo, ritorna»): while a case of the archive is open the title is away and the window
+      // stands at the top of the screen, as tall as what is in it and never taller than the screen
+      const reading = Boolean(k.docs && (k.file || k.expand));
+      const title = view.homeTitle && !reading ? `<h1 class="home-title ht-${view.homeTitle}">MISSION <span>CONTROL</span></h1>` : '';
       const back = '<button type="button" class="win-alt" data-act="home-tab" data-v="archive">ARCHIVE</button>';
-      const panel = k.file ? caseFile(k.file, { c: k.fileC, report: k.report, bar: back }) : k.only ? '' : casesPanel({ ...k, chat });
+      const panel = k.file ? caseFile(k.file, { c: k.fileC, report: k.report, bar: back, docs: k.docs }) : k.only ? '' : casesPanel({ ...k, chat });
       // k.reports (2026-11-28: «dei casi vecchi ha senso permettere di rivedere i report»): the four reports of the
       // case whose file is open, where they stand during a case: on its right on a laptop, under it on a phone
       if (k.file && k.reports) {
@@ -1185,7 +1237,7 @@ export function screenLive(view) {
       }
       // k.modal: the incident report of an archived case in a window over the screen, as a member's profile is
       const over = k.modal ? `<div class="modal" data-act="close-modal"><div class="modal-inner" data-stop>${win(`CASE ${esc(k.modal.code)} // INCIDENT REPORT`, `${incidentBody(k.fileC, { log: k.modal.log || [], sentCode: k.modal.sent })}<div class="actions">${btn('CLOSE', 'close-modal')}</div>`, { cls: 'win-incident' })}</div></div>` : '';
-      return `<main class="screen screen-live live-request live-cases ${title ? 'has-title' : ''}"><div class="live-col">${title}${k.last ? caseFile(k.last, { c: k.fileC, report: k.report }) : ''}${panel}</div>${over}</main>`;
+      return `<main class="screen screen-live live-request live-cases ${title ? 'has-title' : ''} ${reading ? 'is-reading' : ''}"><div class="live-col">${title}${k.last ? caseFile(k.last, { c: k.fileC, report: k.report }) : ''}${panel}</div>${over}</main>`;
     }
     // view.homeTitle (proposal, mocks only until chosen; 2026-11-25: «come questo titolo serve all'inizio nella home,
     // MISSION CONTROL, magari su due righe, responsive, quando si preme accept, il titolo fades away»): the title of
@@ -1220,10 +1272,14 @@ export function screenLive(view) {
   // under the meters, where the map is during a case
   const incident = view.archived ? win('INCIDENT REPORT', incidentBody(c, { log: state.log, sentCode: state.sentCode }), { cls: 'win-incident' }) : '';
   const tab = state.tab || 'ask';
-  const modals = `${state.profile ? profileModal(c, state.profile) : ''}${view.quitOpen ? quitModal(c) : ''}`;
+  // view.codeAsk (proposals, mocks only until chosen): the question before a code is sent, and the console's refusal
+  const ask = view.codeAsk && codeAlt === 'nova' ? codeAsk(state, view.codeAsk) : '';
+  const modals = `${state.profile ? profileModal(c, state.profile) : ''}${view.quitOpen ? quitModal(c) : ''}${view.codeAsk === 'modal' ? ask : ''}`;
   // (when the oxygen has run out there is no strip: its window is red; 2026-11-28: «ossigeno finito: non mostrerei
   // barra nuova, ma il riquadro dell'ossigeno diventa tutto rosso ad esempio»)
   const critical = remainingMs <= 60000 && remainingMs > 0 && has('oxygen') ? `<div class="alarm-strip" role="alert">${warningIcon()}<span>OXYGEN CRITICAL // LESS&nbsp;THAN&nbsp;ONE&nbsp;MINUTE</span></div>` : '';
+  // (the strips of the top of the screen: the alarm of the last minute and, in the proposal, the question on the code)
+  const strips = view.codeAsk === 'banner' && ask ? `<div class="live-strips">${critical}${ask}</div>` : critical;
   if (wide) {
     // (with the code at the right or in her conversation, the map stays under the meters while the code is typed)
     const side = incident && tab !== 'map' && tab !== 'briefing' ? incident : { map: model, code, briefing: notes }[liveSide(codeAlt && tab === 'code' ? 'map' : tab, stage)] || notes;
@@ -1233,7 +1289,7 @@ export function screenLive(view) {
     // «centrato nova, a sinistra mappa, a destra report, timer e domande, sopra la mappa, sempre colonna di sinistra»).
     // The left column and NOVA's channel are one pair: the left one is as tall as her window, whatever the screen
     const cols = 1 + (stage >= 1 ? 1 : 0) + (reports ? 1 : 0);
-    return `<main class="screen screen-live live-wide live-cols-${cols}">${critical}
+    return `<main class="screen screen-live live-wide live-cols-${cols}">${strips}
       <div class="live-pair">
         ${cols > 1 ? `<div class="live-col live-left">${meters}${side}</div>` : ''}
         <div class="live-col live-chat">${chat}</div>
@@ -1243,7 +1299,7 @@ export function screenLive(view) {
   }
   const channel = codeAlt === 'side' && tab === 'code' ? reports + code : (codeAlt === 'chat' || codeAlt === 'nova') && tab === 'code' ? chat
     : incident && tab === 'incident' ? incident : { reports, map: model, code, briefing: notes, ask: chat }[tab] || chat;
-  return `<main class="screen screen-live">${meters}${critical}${channel}${modals}</main>`;
+  return `<main class="screen screen-live">${meters}${strips}${channel}${modals}</main>`;
 }
 
 export function screen(view) {

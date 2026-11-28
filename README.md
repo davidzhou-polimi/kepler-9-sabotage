@@ -25,6 +25,7 @@ Then open <http://localhost:8000>. It is `python3 -m http.server` with one diffe
 | `/?touch=swipe`, `off` | The other two ways of the board `maptouch`: a finger turns the model with a swipe, or only taps (the game lays it flat on the first tap); with `&sim=1` the mouse acts as a finger |
 | `/?plan=a` | The station plan alone, without the hull and the solar arrays (direction A of the board `mapplan`; the game draws B) |
 | `/mocks.html` | Design boards built from the real screens: open proposals with their choices, and the decided ones with the answers they got |
+| `/mocks.html?only=codeflow` | One board alone, by its id (several with commas): a page light enough to look at an animation |
 
 The console never says a word of a game: no `game`, `player`, `quit`, `play again` on any screen or label read aloud (2026-11-25: «noi avevamo detto che non ci devono essere riferimenti al game, perché è una console»; 2026-11-26: «è VIETATO»). `tools/render_check.mjs` fails if one appears on a screen of the game, and `tools/snapshot_mocks.mjs` if one appears in a frame of an open board. All the text of the console is in the mono (IBM Plex Mono), with the display font for titles, names and figures (decided 2026-11-26); the console is drawn when those fonts have arrived, so no text is first seen in another one.
 

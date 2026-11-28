@@ -1,9 +1,9 @@
 // mocks.html: real screens of the app, built with the same functions as the game, on a fixed sample case.
 // Boards: open proposals first (each direction with its own pick), then the font comparison (decided).
 import { generateCase, answer, PEOPLE } from './generator.js';
-import { ENDINGS, BRIEFING_DONE, briefingAt, endingBeats } from './texts.js';
+import { ENDINGS, BRIEFING_DONE, briefingAt, endingBeats, codeFlagText } from './texts.js';
 import { screen, newState, crewCard, profileModal, reportsPanel, askPanel } from './ui.js';
-import { playWindows, typeWindow, typeNodes } from './winfx.js';
+import { playWindows, typeWindow, typeNodes, eraseNodes, closeWindow } from './winfx.js';
 import { DISPLAY_FONTS } from './fonts.js';
 
 const SAMPLE = 'K9-7UQ8';
@@ -1229,8 +1229,8 @@ const INBOX = {
 
 const INBOX2 = {
   id: 'inbox2', title: 'La console vuota: tornare dall\'archivio, e la finestra a due linguette',
-  quote: '«C · L\'archivio su un tasto della barra, però come ritorniamo alla schermata iniziale? proverei anche una finestra con due linguette, e selezionando la linguetta cambia il contenuto»',
-  context: 'Alla tua domanda: nella prova C si tornava ripremendo il tasto ARCHIVE acceso, come sul laptop BRIEFING e MAP ridanno il posto a ciò che c\'era; ma nel riquadro niente lo diceva. Qui due modi per tornare, e la finestra a due linguette che volevi provare. La mia posizione: C, le due linguette. Sono sullo schermo, dove si guarda, funzionano uguale su laptop e telefono, e la barra resta com\'è: i tasti di A e B a console piena resterebbero spenti. Costa che è l\'unica finestra con due linguette. In tutti i riquadri il titolo è quello del gioco, su due righe; il caso in arrivo e quello aperto sono come li hai approvati.',
+  quote: '«C · L\'archivio su un tasto della barra, però come ritorniamo alla schermata iniziale? proverei anche una finestra con due linguette, e selezionando la linguetta cambia il contenuto» · poi, sulla finestra a due linguette: «risolvi quell\'orrore della doppia linguetta»',
+  context: 'Ridisegnata il 2026-11-28 la finestra a due linguette (direzione C). Prima erano due gobbe basse con un intaglio in mezzo, quella spenta sotto un rettangolo scuro che non seguiva la sua forma, e i nomi finivano a cavallo della riga. Ora è la finestra di sempre con una linguetta sola, più larga e alta quanto un nome, tagliata in due da una diagonale: la metà scelta è aperta sul contenuto, l\'altra è chiusa da una riga, più scura, con il nome spento. Il contorno non cambia mai, cambia solo quale metà è aperta. Da qui il testo di prima. Alla tua domanda: nella prova C si tornava ripremendo il tasto ARCHIVE acceso, come sul laptop BRIEFING e MAP ridanno il posto a ciò che c\'era; ma nel riquadro niente lo diceva. Qui due modi per tornare, e la finestra a due linguette che volevi provare. La mia posizione: C, le due linguette. Sono sullo schermo, dove si guarda, funzionano uguale su laptop e telefono, e la barra resta com\'è: i tasti di A e B a console piena resterebbero spenti. Costa che è l\'unica finestra con due linguette. In tutti i riquadri il titolo è quello del gioco, su due righe; il caso in arrivo e quello aperto sono come li hai approvati.',
   dirs: [
     {
       key: 'keys2', title: 'A · Due tasti sulla barra: CASES e ARCHIVE',
@@ -1285,12 +1285,12 @@ const closedL = (label, kind, cases, cls = '') => cap(label, laptop(closedV(kind
 const closing = cap('Laptop: la chiusura, da guardare', `${laptop(flowV(sentS('right'), { reply: REPLY.right }), { cls: BASE, big: true })}<template>${laptop(closedV('right'), { cls: BASE, big: true })}</template><button type="button" class="replay" data-replay="closing">Guarda la chiusura</button>`);
 const CODEFLOW = {
   id: 'codeflow', title: 'Il codice si manda a NOVA, e il caso si chiude',
-  quote: '«per il codice, propongo che sia un\'opzione vicino a new question, code, così si invia a nova il codice che procede a bloccare, però questa parte della storia non viene raccontata, e sarebbe utile che nova riceve il codice e dice ok procedo a bloccare l\'accesso di x e bla bla bla, infine si chiude tutto e arriva case closed, poi arriva nuovo caso sempre da nova per nuova missione... (una sorta di play again) > quello che non mi convince è che per il codice abbiamo pulsante rosso, per le domande un pulsante nel terminale con nova... è strano e incoerente» · «io direi senza titolone [...] non scriverei nova, perché nova ci comunica solo da terminale» · «alla fine del gioco direi case k9-7uq8 e poi l\'esito, quindi mission failed o altro»',
-  context: 'Corretta il 2026-11-28, con le tue parole. Il codice si scrive nel font e nella grandezza del terminale («terrei font da terminale, non font size grande e font family diverso»); il controllo: solo cifre, al massimo tre, SEND CODE spento finché non sono tre, con «The code has 3 digits.» al posto di «One attempt.» finché manca qualcosa, e dal 2026-11-27 la console non manda un codice con un numero di rapporto o un ID che non esistono. La chiusura va al contrario dell\'apertura («è un fade e basta, kinda lame, non è della stessa logica dell\'apertura»): in ogni finestra prima si cancella ciò che è scritto, poi la cornice si richiude in una riga di luce; guardala nel riquadro «la chiusura». Il fascicolo dice una cosa per riga («CODE_ 427 · Right > non è che si capisca tanto eh»): OUTCOME_, CODE SENT_, QUESTIONS SENT_, OXYGEN LEFT_. La chiamata nuova arriva dopo che hai aperto il rapporto, in fondo al rapporto («e se il nuovo caso apparisse dopo aver aperto l\'incident report?»). Il fascicolo rosso ha la sua linguetta e i nomi dei campi in rosso («perché mission failed usa riquadro senza linguetta? i testi all\'interno sono rimasti alcuni in azzurro»). A ossigeno finito non c\'è la barra in alto: la finestra OXYGEN diventa rossa. Senza il tasto rosso, sul telefono gli altri quattro tasti prendono tutta la fila («se togliamo code, devi riadattare lo spazio degli altri pulsanti»). Da qui il testo di prima. Sviluppo la tua proposta, un momento alla volta. Il codice parte dalla conversazione con NOVA, come una domanda: accanto a NEW QUESTION c\'è CODE, rosso come era il tasto. Il codice si scrive sulla riga «MC>» (il formato da terminale che avevi chiesto), e «SEND CODE» ora dice a chi: lo mandi a NOVA, nella sua conversazione. NOVA risponde lì, con le frasi che oggi stanno nella schermata finale; poi le finestre si spengono una dopo l\'altra, nell\'ordine inverso a quello in cui sono arrivate, e al centro arriva il fascicolo del caso: nella linguetta «CASE K9-7UQ8», sotto l\'esito («MISSION SUCCESSFUL» o «MISSION FAILED»), poi codice, domande e ossigeno, il segno «CASE CLOSED» e INCIDENT REPORT. Dopo qualche secondo, sotto arriva la chiamata nuova. Non ci sono più la schermata finale a parte né il titolone. Cose che la tua frase non diceva e che ho chiuso così, da correggere se non tornano: mentre scrivi il codice c\'è CANCEL per tornare alle domande (prima bastava ripremere il tasto); quando le domande sono finite resta solo CODE; se finisce l\'ossigeno NOVA scrive da sola le sue ultime frasi e il caso si chiude allo stesso modo. Testi: sono tutti quelli di oggi tranne quattro, da approvare. «Code», la riga che resta nella conversazione quando tocchi CODE (come «New question»). «CASE CLOSED». Le righe del fascicolo: «OUTCOME_» con «Right code», «Wrong code» o «Time up» (le parole dei casi tenuti su questo computer), «CODE SENT_» (l\'etichetta del finale di oggi) con il codice o «None», «QUESTIONS SENT_», «OXYGEN LEFT_». Le frasi di NOVA dopo il codice sono quelle dei finali di oggi, che dal 2026-11-27 dicono già quale ID viene bloccato. Con l\'esito scritto in alto nel fascicolo, l\'ultima frase di NOVA («MISSION STATUS: SUCCESS.») lo dice due volte: va deciso con la storia. La chiusura si può guardare nel riquadro «la chiusura, da guardare»; gli altri riquadri sono fermi.',
+  quote: '«la chiusura non è coerente con l\'apertura, che non fa tutti questi tagli per entrare, ma ha potenziale, però un po\' scattoso» · «per il codice, propongo che sia un\'opzione vicino a new question, code, così si invia a nova il codice che procede a bloccare, però questa parte della storia non viene raccontata, e sarebbe utile che nova riceve il codice e dice ok procedo a bloccare l\'accesso di x e bla bla bla, infine si chiude tutto e arriva case closed, poi arriva nuovo caso sempre da nova per nuova missione... (una sorta di play again) > quello che non mi convince è che per il codice abbiamo pulsante rosso, per le domande un pulsante nel terminale con nova... è strano e incoerente» · «io direi senza titolone [...] non scriverei nova, perché nova ci comunica solo da terminale» · «alla fine del gioco direi case k9-7uq8 e poi l\'esito, quindi mission failed o altro»',
+  context: 'Corretta di nuovo il 2026-11-28, dopo il tuo secondo giro. La chiusura: prima ciò che stava in una finestra veniva tagliato via a fette, in otto scatti; adesso è l\'apertura al contrario, pezzo per pezzo. Una finestra arriva come una riga di luce che si apre, vuota, e poi viene scritta; se ne va cancellando ciò che è scritto dall\'ultima lettera alla prima (la barra dell\'ossigeno si svuota da destra), e vuota si richiude nella riga di luce. Le finestre vanno via nell\'ordine in cui sono arrivate, al contrario: ossigeno, domande, mappa, i rapporti dall\'ultimo, il loro titolo, NOVA; poi arriva il fascicolo. Dura poco meno di due secondi: guardala nel riquadro «la chiusura». La conferma del codice non è più scritta nella conversazione: nei riquadri 2 e 3 vedi il popup, provvisorio finché non scegli fra popup e banner nella tavola sopra. Nel fascicolo, a tempo scaduto restano solo l\'esito e le domande («se time up ovvio che ossigeno 0»). Da qui il testo del primo giro. Il codice si scrive nel font e nella grandezza del terminale («terrei font da terminale, non font size grande e font family diverso»); il controllo: solo cifre, al massimo tre, SEND CODE spento finché non sono tre, con «The code has 3 digits.» al posto di «One attempt.» finché manca qualcosa, e dal 2026-11-27 la console non manda un codice con un numero di rapporto o un ID che non esistono. La chiusura va al contrario dell\'apertura («è un fade e basta, kinda lame, non è della stessa logica dell\'apertura»): in ogni finestra prima si cancella ciò che è scritto, poi la cornice si richiude in una riga di luce; guardala nel riquadro «la chiusura». Il fascicolo dice una cosa per riga («CODE_ 427 · Right > non è che si capisca tanto eh»): OUTCOME_, CODE SENT_, QUESTIONS SENT_, OXYGEN LEFT_. La chiamata nuova arriva dopo che hai aperto il rapporto, in fondo al rapporto («e se il nuovo caso apparisse dopo aver aperto l\'incident report?»). Il fascicolo rosso ha la sua linguetta e i nomi dei campi in rosso («perché mission failed usa riquadro senza linguetta? i testi all\'interno sono rimasti alcuni in azzurro»). A ossigeno finito non c\'è la barra in alto: la finestra OXYGEN diventa rossa. Senza il tasto rosso, sul telefono gli altri quattro tasti prendono tutta la fila («se togliamo code, devi riadattare lo spazio degli altri pulsanti»). Da qui il testo di prima. Sviluppo la tua proposta, un momento alla volta. Il codice parte dalla conversazione con NOVA, come una domanda: accanto a NEW QUESTION c\'è CODE, rosso come era il tasto. Il codice si scrive sulla riga «MC>» (il formato da terminale che avevi chiesto), e «SEND CODE» ora dice a chi: lo mandi a NOVA, nella sua conversazione. NOVA risponde lì, con le frasi che oggi stanno nella schermata finale; poi le finestre si spengono una dopo l\'altra, nell\'ordine inverso a quello in cui sono arrivate, e al centro arriva il fascicolo del caso: nella linguetta «CASE K9-7UQ8», sotto l\'esito («MISSION SUCCESSFUL» o «MISSION FAILED»), poi codice, domande e ossigeno, il segno «CASE CLOSED» e INCIDENT REPORT. Dopo qualche secondo, sotto arriva la chiamata nuova. Non ci sono più la schermata finale a parte né il titolone. Cose che la tua frase non diceva e che ho chiuso così, da correggere se non tornano: mentre scrivi il codice c\'è CANCEL per tornare alle domande (prima bastava ripremere il tasto); quando le domande sono finite resta solo CODE; se finisce l\'ossigeno NOVA scrive da sola le sue ultime frasi e il caso si chiude allo stesso modo. Testi: sono tutti quelli di oggi tranne quattro, da approvare. «Code», la riga che resta nella conversazione quando tocchi CODE (come «New question»). «CASE CLOSED». Le righe del fascicolo: «OUTCOME_» con «Right code», «Wrong code» o «Time up» (le parole dei casi tenuti su questo computer), «CODE SENT_» (l\'etichetta del finale di oggi) con il codice o «None», «QUESTIONS SENT_», «OXYGEN LEFT_». Le frasi di NOVA dopo il codice sono quelle dei finali di oggi, che dal 2026-11-27 dicono già quale ID viene bloccato. Con l\'esito scritto in alto nel fascicolo, l\'ultima frase di NOVA («MISSION STATUS: SUCCESS.») lo dice due volte: va deciso con la storia. La chiusura si può guardare nel riquadro «la chiusura, da guardare»; gli altri riquadri sono fermi.',
   common: [
     flowL('1 · Laptop: accanto a NEW QUESTION c\'è CODE; sulla barra il tasto rosso non c\'è', {}),
-    flowL('2 · Toccato CODE: NOVA ripete la regola, il codice si scrive sulla riga MC', { codeStep: 1, codeInput: '42' }),
-    flowL('3 · SEND CODE: la conferma', { codeStep: 1, codeInput: c.emergencyCode, confirming: true }),
+    flowL('2 · Toccato CODE: NOVA ripete la regola, il codice si scrive sulla riga MC', { codeStep: 1, codeInput: '42' }, { codeAsk: 'modal' }),
+    flowL('3 · SEND CODE: la conferma, qui nel popup (popup o banner: tavola sopra)', { codeStep: 1, codeInput: c.emergencyCode, confirming: true }, { codeAsk: 'modal' }),
     flowL('4 · Inviato: NOVA risponde nella conversazione, l\'ossigeno è fermo', sentS('right'), { reply: REPLY.right }),
     closing,
     closedL('5 · Tutto spento: arriva il fascicolo del caso, da solo', 'right'),
@@ -1299,9 +1299,9 @@ const CODEFLOW = {
     flowL('Codice sbagliato: la risposta di NOVA', sentS('wrong'), { reply: REPLY.wrong, remainingMs: 3 * MIN + 12000 }),
     closedL('Codice sbagliato: il fascicolo, rosso con la sua linguetta', 'wrong', {}, 'emergency'),
     flowL('Ossigeno finito: nessuna barra, la finestra OXYGEN diventa rossa e NOVA scrive da sola', { log: LOG2 }, { reply: REPLY.timeout, remainingMs: 0 }, 'emergency'),
-    closedL('Ossigeno finito: il fascicolo', 'timeout', {}, 'emergency'),
+    closedL('Ossigeno finito: il fascicolo, con l\'esito e le domande', 'timeout', {}, 'emergency'),
     flowP('Telefono · 1: CODE accanto a NEW QUESTION; quattro tasti sulla barra', {}),
-    flowP('Telefono · 2: il codice sulla riga MC', { codeStep: 1, codeInput: '42' }),
+    flowP('Telefono · 2: il codice sulla riga MC', { codeStep: 1, codeInput: '42' }, { codeAsk: 'modal' }),
     flowP('Telefono · 4: NOVA risponde', sentS('right'), { reply: REPLY.right }),
     cap('Telefono · 5: il fascicolo del caso', phone(closedV('right'), { cls: BASE })),
     cap('Telefono · 7: la chiamata nuova in fondo al rapporto', phone(closedV('right', { only: false, report: true, fileC: c, style: 'key' }), { cls: BASE, scroll: 'bottom' })),
@@ -1322,6 +1322,45 @@ const CODEFLOW = {
   ],
 };
 
+
+// ---------- the question before a code is sent: outside the conversation ----------
+
+// a code the console doesn't send: report 1 with the ID of who wrote report 2
+const BADCODE = `1${PEOPLE[c.order[1]].id}`;
+const BADFLAG = codeFlagText({ flag: 'inconsistent', n: 1, id: PEOPLE[c.order[1]].id });
+const askS = { codeStep: 1, codeInput: c.emergencyCode, confirming: true };
+const CODEASK = {
+  id: 'codeask', title: 'Il codice: la conferma fuori dalla conversazione',
+  quote: '«secondo me stai buttando informazioni in spazi per cui non è progettato avere quelle info, es. send code 427? lì ci vedo un banner, un popup, sicuramente non testi dove ti pare e piace.»',
+  context: 'Hai ragione, e non era solo la conferma. Nella conversazione con NOVA avevo scritto tre cose che non sono conversazione: la domanda «Send code 427? There is only one attempt.» con i suoi due pulsanti; la nota accanto a SEND CODE («One attempt.», o «The code has 3 digits.» finché le cifre non sono tre); e il rifiuto della console quando il codice non può esistere («CODE INCONSISTENT…»). Qui la conversazione tiene solo ciò che scrivono Mission Control e NOVA: sulla riga MC resta il codice, con CANCEL e SEND CODE e nient\'altro (primo riquadro). Tutto ciò che la console chiede o dice sul codice sta in un posto suo, e sviluppo le tue due: il popup e il banner. Le due note accanto a SEND CODE le ho tolte e non le ho rimesse altrove: «One attempt.» lo dice NOVA nella riga sopra e lo ripete la conferma; delle tre cifre parlano i tre trattini e SEND CODE spento finché non ci sono. Le parole sono tutte quelle di oggi; di nuovo c\'è solo il titolo della finestra nel popup, «LOCKOUT CODE», che è il titolo della finestra del codice nel gioco. La mia posizione: A, il popup. È il pezzo che la console ha già per la stessa cosa (POWER OFF CONSOLE chiede conferma così, in ambra), e con un solo tentativo è giusto che finché non rispondi non si possa toccare altro. Il banner ha un vantaggio vero, che il popup non ha: mentre decidi continui a leggere i rapporti e la mappa. Costa che il suo posto in alto è quello dell\'allarme dell\'ossigeno, e nell\'ultimo minuto le strisce sono due (terzo riquadro di B).',
+  common: [
+    flowL('Per tutte e due: toccato CODE, sulla riga MC il codice e i due pulsanti, nient\'altro', { codeStep: 1, codeInput: '42' }, { codeAsk: 'modal' }),
+  ],
+  dirs: [
+    {
+      key: 'modal', title: 'A · Popup: una finestra sopra lo schermo', rec: true,
+      note: `<p>SEND CODE apre una finestra in ambra al centro, sopra tutto il resto: «LOCKOUT CODE», la domanda, CONFIRM e CANCEL. È la finestra di POWER OFF CONSOLE con un altro testo. Finché è aperta non si tocca altro; un tocco fuori vale CANCEL. Se la console non manda il codice, la stessa finestra dice perché, con CLOSE (terzo riquadro).</p>
+        <p>Costo: copre la conversazione e i rapporti proprio mentre decidi.</p>`,
+      frames: [
+        flowL('Laptop: SEND CODE', askS, { codeAsk: 'modal' }),
+        flowP('Telefono', askS, { codeAsk: 'modal' }),
+        flowL('Laptop: un codice che la console non manda', { codeStep: 1, codeInput: BADCODE, codeFlag: BADFLAG }, { codeAsk: 'modal' }),
+      ],
+    },
+    {
+      key: 'banner', title: 'B · Banner: una striscia in alto',
+      note: `<p>SEND CODE mette la domanda in una striscia in ambra lungo il bordo alto dello schermo, con CONFIRM e CANCEL a destra; il resto della console resta com'è e si può leggere. Sul telefono la striscia sta sotto domande e ossigeno, con i pulsanti a capo.</p>
+        <p>Costo: nell'ultimo minuto sta sotto l'allarme dell'ossigeno, due strisce una sull'altra (terzo riquadro); e una striscia non ferma niente, quindi va deciso cosa succede se intanto tocchi altro (qui: resta lì finché non rispondi).</p>`,
+      frames: [
+        flowL('Laptop: SEND CODE', askS, { codeAsk: 'banner' }),
+        flowP('Telefono', askS, { codeAsk: 'banner' }),
+        flowL('Laptop, ultimo minuto: sotto l\'allarme dell\'ossigeno', askS, { codeAsk: 'banner', remainingMs: 48000 }, 'alarm'),
+        flowL('Laptop: un codice che la console non manda', { codeStep: 1, codeInput: BADCODE, codeFlag: BADFLAG }, { codeAsk: 'banner' }),
+      ],
+    },
+  ],
+};
+
 // ---------- the archive: what opens when a case is tapped ----------
 
 const archL = (label, cases, extra = {}) => cap(label, laptop(chosen({ flow: 'live', stage: -1, state: liveState(-1), cases: { style: 'tabs', tab: 'archive', archive: ARCH2, ...cases }, ...extra }), { cls: BASE, big: true }));
@@ -1329,6 +1368,7 @@ const archP = (label, cases, opts = {}) => cap(label, phone(chosen({ flow: 'live
 const readV = (s = {}) => chosen({ flow: 'live', stage: BRIEFING_DONE, state: liveState(BRIEFING_DONE, { openReports: c.order.slice(3), log: LOG1, ...sentS('right'), ...s }), remainingMs: REC.right.left, codeAlt: 'nova', noCodeKey: true, reply: REPLY.right, archived: true });
 const CASEFILE = {
   id: 'casefile', title: 'L\'archivio: cosa si apre toccando un caso',
+  over: '«aprendo un caso dall\'archivio, la finestra si espande, il titolo deve andarsene, quando chiudo, ritorna» · «non puoi accostare finestra rossa di missione fallita ai report della crew, stona, ed è sbilanciato il layout, devi trovare un altro modo» (continua nella tavola «L\'archivio: un caso aperto, con i suoi rapporti nella stessa finestra»)',
   quote: '«per il design dell\'archivio... vorrei un mock dettagliato su cosa succede dopo aver cliccato su un caso, come e cosa si apre» · «you did it again... mi hai messo il pulsante new game... è VIETATO, cosa devo fare per farti capire che è la console di mission control»',
   context: 'Aggiornata il 2026-11-28: «dei casi vecchi ha senso permettere di rivedere i report». Nella direzione B, accanto al fascicolo ci sono i quattro rapporti di quel caso, chiusi, dove stanno durante un caso: a destra sul laptop, sotto il fascicolo sul telefono; si aprono e si chiudono come sempre. Nella C c\'erano già. Nella A non ci sono: la scheda sotto la riga è troppo stretta per tenerli. Un tocco alla volta, in tre modi. L\'archivio qui è nella forma A della tavola sopra (la seconda vista della finestra dei casi); quello che succede dopo il tocco vale uguale se scegli B o C. In archivio entrano i casi chiusi: codice accettato, codice sbagliato, ossigeno finito. Ogni riga ha il numero del caso e l\'esito, come hai detto per la fine del caso («case k9-7uq8 e poi l\'esito»). La mia posizione: B. Il fascicolo che si apre dall\'archivio è la stessa finestra che arriva quando il caso si chiude (tavola «Il codice si manda a NOVA»): una cosa sola, che il gruppo ha già visto, nello stesso posto. Il rapporto sull\'incidente ha le cinque parti che ha oggi la soluzione: cosa è successo, i rapporti, la domanda che lo risolveva, il codice, le tue trasmissioni. Sul pulsante NEW GAME: nella tavola di prima c\'era perché avevo riusato la schermata della soluzione con la parola vecchia. Adesso nel gioco quella parola non c\'è più, e un controllo automatico fa fallire le verifiche se «game», «player» o «quit» compaiono in una schermata. Di un caso si tengono il numero, l\'esito, il codice inviato, le domande con le risposte e l\'ossigeno rimasto: tutto il resto si rigenera dal numero.',
   common: [
@@ -1365,6 +1405,60 @@ const CASEFILE = {
       frames: [
         cap('Laptop: il caso K9-7UQ8 riaperto, il rapporto a sinistra', laptop(readV(), { cls: BASE, big: true })),
         cap('Telefono: il canale di NOVA', phone(readV(), { cls: BASE, scroll: 'bottom' })),
+      ],
+    },
+  ],
+};
+
+
+// ---------- the archive, second round: a case is read inside one window ----------
+
+const c3 = generateCase(ARCH2[2].code);
+const arch2V = (cases = {}, extra = {}) => chosen({ flow: 'live', stage: -1, state: liveState(-1), cases: { style: 'tabs2', tab: 'archive', open: OPENCASE, incoming: CALL, archive: ARCH2, fileC: c2, ...cases }, ...extra });
+const arch2L = (label, cases, opts = {}) => cap(label, laptop(arch2V(cases), { cls: BASE, big: true, ...opts }));
+const arch2P = (label, cases, opts = {}) => cap(label, phone(arch2V(cases), { cls: BASE, ...opts }));
+const DOC3 = c2.order[2];
+// played: the case is opened and closed again by a button under the frame
+const casePlay = cap('Laptop: aprire e chiudere il caso, da guardare', `${laptop(arch2V(), { cls: BASE, big: true })}<template>${laptop(arch2V(), { cls: BASE, big: true })}</template><template>${laptop(arch2V({ expand: NEXT, docs: [] }), { cls: BASE, big: true })}</template><button type="button" class="replay" data-replay="caseopen">Apri e chiudi il caso</button>`);
+const CASEFILE2 = {
+  id: 'casefile2', title: 'L\'archivio: un caso aperto, con i suoi rapporti nella stessa finestra',
+  quote: '«aprendo un caso dall\'archivio, la finestra si espande, il titolo deve andarsene, quando chiudo, ritorna» · «non puoi accostare finestra rossa di missione fallita ai report della crew, stona, ed è sbilanciato il layout, devi trovare un altro modo» · «se time up ovvio che ossigeno 0»',
+  context: 'Tre cose, con le tue parole. Il titolo: quando apri un caso dall\'archivio MISSION CONTROL se ne va, come quando accetti una trasmissione (si spegne mentre la finestra sale in cima, nello stesso movimento), e la finestra si allunga man mano che viene scritta; quando chiudi il caso la finestra torna giù e il titolo ritorna. Guardalo nel primo riquadro, con il pulsante sotto. I rapporti: non stanno più in finestre loro accanto al fascicolo. Stanno dentro, sotto la scheda, come righe che si aprono sul posto: le stesse righe con cui NOVA li allega nella conversazione («+ REPORT 01: MIRA»), con il + e il − delle righe dell\'archivio. Aperto, un rapporto mostra chi l\'ha scritto e il testo, senza cornice. Così sullo schermo c\'è una finestra sola, al centro, e niente di ciano accanto a una finestra rossa. La scheda: quando l\'esito è «Time up» non c\'è più «OXYGEN LEFT_ 00:00». Per la stessa ragione ho tolto anche «CODE SENT_ None», e questa è una scelta mia: se il tempo è finito nessun codice è partito, lo dice già l\'esito (ultimo riquadro di B); se la vuoi, la rimetto. La parola «None» così non serve più. Il rapporto sull\'incidente resta dietro il suo pulsante e si apre nella finestra, sotto i rapporti (nella A di prima era una finestra sopra lo schermo). L\'archivio qui è nella finestra a due linguette, ridisegnata; quello che succede dopo il tocco vale uguale con i tasti sulla barra. La mia posizione: A. È quello che descrive la tua frase (la finestra che si espande, e che chiudi), resta tutto in una finestra ciano con solo l\'esito in rosso, e le linguette e gli altri casi restano dove sono. Prima avevo scelto B perché è la stessa finestra della fine del caso: quel vantaggio resta suo, e costa una finestra rossa piena di testo da leggere. La C non l\'hai commentata: la lascio com\'era.',
+  common: [casePlay],
+  dirs: [
+    {
+      key: 'in', title: 'A · La riga si apre sul posto, la finestra si allunga', rec: true,
+      note: `<p>Toccando «+ CASE K9-M3XD» il titolo se ne va, la finestra sale in cima e sotto la riga si scrivono la scheda, i quattro rapporti e INCIDENT REPORT; gli altri casi scendono. Toccando di nuovo la riga (ora «− CASE K9-M3XD») il caso si chiude, la finestra torna al centro e il titolo ritorna. Se il contenuto supera lo schermo, scorre dentro la finestra.</p>
+        <p>Perché: una finestra sola, sempre la stessa; l'elenco resta in vista e si passa da un caso all'altro con un tocco. Costo: il caso aperto non è la finestra che hai visto alla fine del caso (là «CASE K9-7UQ8» nella linguetta e l'esito grande), anche se la scheda è la stessa.</p>`,
+      frames: [
+        arch2L('1 · L\'archivio, prima del tocco', {}),
+        arch2L('2 · Toccato «+ CASE K9-M3XD»: senza titolo, la finestra in cima e più lunga', { expand: NEXT, docs: [] }),
+        arch2L('3 · Toccato «+ REPORT 03»: il rapporto sotto la sua riga', { expand: NEXT, docs: [DOC3] }),
+        arch2L('4 · INCIDENT REPORT: si apre lì sotto, la finestra scorre', { expand: NEXT, docs: [], report: true }),
+        arch2P('Telefono · 2', { expand: NEXT, docs: [] }),
+        arch2P('Telefono · 3 (scorre)', { expand: NEXT, docs: [DOC3] }),
+      ],
+    },
+    {
+      key: 'file', title: 'B · Il fascicolo prende il posto dell\'elenco, con i rapporti dentro',
+      note: `<p>Toccando una riga la finestra diventa il fascicolo di quel caso, lo stesso che arriva quando un caso si chiude: «CASE K9-M3XD» nella linguetta, l'esito, la scheda, poi i quattro rapporti come righe e in fondo «CASE CLOSED» con INCIDENT REPORT. In alto a destra «ARCHIVE» riporta all'elenco, e lì il titolo ritorna. Un caso fallito è rosso, e dentro è tutto rosso: righe, cornice della foto, ID.</p>
+        <p>Perché: è una cosa già vista, nello stesso posto. Costo: per cambiare caso si torna all'elenco; e un fascicolo rosso con un rapporto aperto è molto rosso da leggere (terzo riquadro).</p>`,
+      frames: [
+        arch2L('2 · Toccato «+ CASE K9-M3XD»: il fascicolo al posto dell\'elenco', { file: ARCH2[1], docs: [] }),
+        arch2L('3 · Toccato «+ REPORT 03»', { file: ARCH2[1], docs: [DOC3] }),
+        arch2L('4 · INCIDENT REPORT (scorre)', { file: ARCH2[1], docs: [], report: true }),
+        arch2P('Telefono · 2', { file: ARCH2[1], docs: [] }),
+        arch2P('Telefono · 3 (scorre)', { file: ARCH2[1], docs: [DOC3] }),
+        arch2L('Un caso riuscito', { file: REC.right, fileC: c, docs: [] }),
+        arch2L('Ossigeno finito: nella scheda l\'esito e le domande', { file: ARCH2[2], fileC: c3, docs: [] }),
+      ],
+    },
+    {
+      key: 'console', title: 'C · Il caso si riapre sulla console, da leggere (com\'era)',
+      note: `<p>Come nella tavola di prima, senza cambi: la console si riempie com'era alla fine di quel caso, ferma. I rapporti sono a destra accanto alla conversazione con NOVA, tutti in ciano, e il rapporto sull'incidente è a sinistra sotto domande e ossigeno.</p>
+        <p>Costo: è la più lunga da costruire, e un caso chiuso somiglia molto a uno aperto.</p>`,
+      frames: [
+        cap('Laptop: il caso K9-7UQ8 riaperto', laptop(readV(), { cls: BASE, big: true })),
       ],
     },
   ],
@@ -1779,10 +1873,13 @@ const fontsBoard = `
 
 // ---------- page ----------
 
-const STORY = [LIVE];
-const OPEN = [INBOX2, CODEFLOW, CASEFILE];
-const NOTES = [BTN2, MAPTEXT, PORTRAITS];
-const DECIDED = [PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL];
+// (mocks.html?only=<id>: that board alone, for a page light enough to look at an animation frame by frame)
+const ONLY = new URLSearchParams(location.search).get('only');
+const only = (list) => (ONLY ? list.filter((b) => ONLY.split(',').includes(b.id)) : list);
+const STORY = only([LIVE]);
+const OPEN = only([INBOX2, CODEASK, CODEFLOW, CASEFILE2]);
+const NOTES = only([BTN2, MAPTEXT, PORTRAITS]);
+const DECIDED = only([CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
 const root = document.getElementById('mocks');
 root.innerHTML = `
   <div class="mock-head">
@@ -1826,23 +1923,32 @@ root.addEventListener('click', (e) => {
     typeWindow(w, { cps: 60, max: 0 });
     return;
   }
-  // the end of a case: the windows go out one after the other, the file of the case comes, then the frame is as before
+  // the end of a case: the windows go out one after the other, in the order they came backwards (the oxygen, the
+  // questions, the map, the reports from the last, their title, NOVA), then the file of the case comes; a little
+  // later the frame is as before
   if (b.dataset.replay === 'closing') {
     const fig = b.closest('.mock-fig');
     const wrap = fig.querySelector('.mock-wide-wrap');
     if (fig.dataset.busy) return;
     fig.dataset.busy = '1';
     const before = wrap.outerHTML;
-    wrap.querySelector('.mock-frame').classList.add('fx-closing');
-    setTimeout(() => {
+    const q = (s) => [...wrap.querySelectorAll(s)];
+    const wins = [...q('.win-oxygen'), ...q('.win-questions'), ...q('.live-left .win:not(.win-meter)'), ...q('.live-right .win').reverse()];
+    const GAP = 120;
+    wins.forEach((w, i) => setTimeout(() => closeWindow(w), i * GAP));
+    setTimeout(() => eraseNodes(q('.live-right .rw-title, .live-right .hint'), { ms: 160 }), wins.length * GAP);
+    setTimeout(() => closeWindow(q('.win-term')[0], { ms: 300 }).then(() => {
       wrap.outerHTML = fig.querySelector('template').innerHTML;
       const file = fig.querySelector('.mock-wide-wrap .win-file');
       file.classList.add('win-arrive');
       typeWindow(file, { max: 1400 });
-    }, 2100);
-    setTimeout(() => { fig.querySelector('.mock-wide-wrap').outerHTML = before; delete fig.dataset.busy; chatEnd(); }, 7000);
+      setTimeout(() => { fig.querySelector('.mock-wide-wrap').outerHTML = before; delete fig.dataset.busy; chatEnd(); }, 4500);
+    }), wins.length * GAP + 260);
     return;
   }
+  // a case of the archive is opened and closed again: the title goes out while the window rises to the top, the
+  // window lengthens as it is written; then what was written is deleted, the window goes back and the title returns
+  if (b.dataset.replay === 'caseopen') { playCase(b); return; }
   // the home title leaves as it does when the transmission is accepted, then comes back to be tried again
   if (b.dataset.replay === 'titleout') {
     const h = b.closest('.mock-fig').querySelector('.home-title');
@@ -1937,6 +2043,77 @@ async function playTouch(b) {
       await wait(5200);
     }
     say('');
+  } finally {
+    delete fig.dataset.busy;
+    b.disabled = false;
+  }
+}
+// The board "casefile2": a case of the archive opened and closed again, as the game would do it.
+const MOVE = { duration: 360, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'both' };
+async function playCase(b) {
+  const fig = b.closest('.mock-fig');
+  if (fig.dataset.busy) return;
+  fig.dataset.busy = '1';
+  b.disabled = true;
+  const [shut, open] = [...fig.querySelectorAll('template')].map((t) => t.innerHTML);
+  const wrap = () => fig.querySelector('.mock-wide-wrap');
+  const scale = () => { const f = wrap().querySelector('.mock-frame'); return f.getBoundingClientRect().width / f.offsetWidth; };
+  const winTop = () => wrap().querySelector('.win-cases').getBoundingClientRect().top;
+  // the title where it was, over the screen, to be moved and lit by hand
+  const ghostTitle = (html, box) => {
+    const host = wrap().querySelector('.cs-screen');
+    const hb = host.getBoundingClientRect();
+    const k = scale();
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    const g = tmp.firstElementChild;
+    Object.assign(g.style, { position: 'absolute', left: `${(box.left - hb.left) / k}px`, top: `${(box.top - hb.top) / k}px`, width: `${box.width / k}px`, margin: '0', pointerEvents: 'none' });
+    host.insertBefore(g, host.querySelector('.cs-fx'));
+    return g;
+  };
+  try {
+    // open: the title goes out as the window rises, as when a transmission is accepted
+    wrap().outerHTML = shut;
+    await wait(500);
+    const t0 = wrap().querySelector('.home-title');
+    const tBox = t0.getBoundingClientRect();
+    const tHtml = t0.outerHTML;
+    const w0 = winTop();
+    wrap().outerHTML = open;
+    const block = wrap().querySelector('.arch-open');
+    const units = [...block.querySelectorAll('.file-sum > div, .doc-row, .actions')];
+    const docs = block.querySelector('.docs');
+    [block, docs, ...units].forEach((u) => u.classList.add('note-wait'));
+    const dy = (w0 - winTop()) / scale();
+    wrap().querySelector('.win-cases').animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], MOVE);
+    const g = ghostTitle(tHtml, tBox);
+    g.animate([{ opacity: 1 }, { opacity: 0, offset: 0.75 }, { opacity: 0 }], { duration: MOVE.duration, easing: 'linear', fill: 'forwards' });
+    g.animate([{ transform: 'none' }, { transform: `translateY(${-dy}px)` }], MOVE).finished.then(() => g.remove());
+    await wait(MOVE.duration);
+    // the window lengthens only as it is written, one line after the other
+    block.classList.remove('note-wait');
+    for (const u of units) {
+      if (docs.contains(u)) docs.classList.remove('note-wait');
+      u.classList.remove('note-wait');
+      await new Promise((r) => { typeNodes([u], { cps: 220, max: 220, onDone: r }); });
+    }
+    await wait(2600);
+    // close: what was written is deleted from the last line, and the window shortens with it
+    for (const u of units.slice().reverse()) {
+      await eraseNodes([u], { ms: 70 });
+      u.classList.add('note-wait');
+      if (docs.contains(u) && !docs.querySelector('.doc-row:not(.note-wait)')) docs.classList.add('note-wait');
+    }
+    block.classList.add('note-wait');
+    // the window goes back to its place and the title returns
+    const w1 = winTop();
+    wrap().outerHTML = shut;
+    const back = (w1 - winTop()) / scale();
+    wrap().querySelector('.win-cases').animate([{ transform: `translateY(${back}px)` }, { transform: 'none' }], MOVE);
+    const t1 = wrap().querySelector('.home-title');
+    t1.animate([{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1 }], { duration: MOVE.duration, easing: 'linear', fill: 'both' });
+    t1.animate([{ transform: `translateY(${back}px)` }, { transform: 'none' }], MOVE);
+    await wait(MOVE.duration + 200);
   } finally {
     delete fig.dataset.busy;
     b.disabled = false;
