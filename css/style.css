@@ -1808,31 +1808,56 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .cs.is-wide .live-request.has-title:not(.live-cases) .live-col { grid-column: 2; width: auto; justify-items: stretch; }
 .cs.is-wide .live-request.has-title:not(.live-cases) .live-col > .win { width: auto; }
 .cs.is-wide .live-request.has-title:not(.live-cases) .home-title { justify-self: center; }
-/* The cases in a window with two tabs. Second drawing (2026-11-28: «risolvi quell'orrore della doppia linguetta»;
-   before, two low bumps with a notch between them, the one not chosen under a dark rectangle that did not follow its
-   shape, and the names sitting on the line). The window is the usual one with one tab, wider and as tall as a name;
-   a slope cuts the tab in two. The half chosen is open onto the body; the other is closed by a line under it, darker,
-   its name dim. The outline never changes: only which half is open. */
-.wins-b1 .win.win-tabs2 { --ws: 30px; --t1: calc(var(--ds) * 92px); --t2: calc(var(--ds) * 112px); --tab: calc(var(--t1) + var(--t2)); --k: calc(1.414 * var(--wt)); }
+/* The cases in a window with two tabs: CASES and ARCHIVE. The tab chosen is open onto the body; the other is closed
+   by a line under it, darker, its name dim. Each name stands inside its tab.
+   Third drawing, 2026-11-28 («perché la doppia linguetta è disegnata così? non basta fare due trapezi adiacenti?»):
+   two trapezoids side by side, the same shape twice, their slopes at 45 degrees as every cut corner; the left slope
+   of the first starts from the left edge of the window. */
+.wins-b1 .win.win-tabs2 { --ws: 28px; --k: calc(1.414 * var(--wt)); --m: calc(0.414 * var(--wt)); }
 .win-tabs2 .win-bar { position: static; display: block; height: var(--ws); min-height: 0; padding: 0; }
 .tab2 { position: absolute; z-index: 1; top: 0; height: calc(var(--ws) + var(--wt)); display: grid; place-items: center; padding: 3px 0 0; background: none; border: 0; cursor: pointer; }
 .win-tabs2 .tab2:not(.is-on) { color: color-mix(in srgb, var(--wf) 42%, transparent); }
 .win-tabs2 .tab2.is-on { cursor: default; }
 .win-tabs2 .tab2:not(.is-on):hover, .win-tabs2 .tab2:not(.is-on):focus-visible { color: var(--star); outline: none; }
-.tab2-1 { left: 0; width: calc(var(--t1) + var(--ws) / 2); padding-right: calc(var(--ws) / 2 - 6px); }
-.tab2-2 { left: calc(var(--t1) + var(--ws) / 2); width: var(--t2); }
-.tab2-line, .tab2-shade { position: absolute; left: 0; top: 0; width: calc(var(--tab) + var(--ws) + var(--wt)); height: calc(var(--ws) + var(--wt)); pointer-events: none; }
+.tab2-line, .tab2-shade { position: absolute; left: 0; top: 0; height: calc(var(--ws) + var(--wt)); pointer-events: none; }
 .tab2-line::before, .tab2-line::after { content: ''; position: absolute; background: var(--wf); }
-/* the slope between the two halves: the right side of the first tab, where the window with one tab has it */
-.tab2-line::before { inset: 0; clip-path: polygon(calc(var(--t1) - var(--k)) 0, var(--t1) 0, calc(var(--t1) + var(--ws) + var(--wt)) 100%, calc(var(--t1) + var(--ws) + var(--wt) - var(--k)) 100%); }
-/* the line that closes the half not chosen: the top edge of the body, going on under it */
+/* the line that closes the tab not chosen: the top edge of the body, going on under it */
 .tab2-line::after { top: var(--ws); height: var(--wt); }
-.tabs2-on-1 .tab2-line::after { left: calc(var(--t1) + var(--ws) - var(--k)); right: 0; }
-.tabs2-on-2 .tab2-line::after { left: 0; width: calc(var(--t1) + var(--ws) + var(--wt)); }
 /* and its ground, darker, inside the outline */
 .tab2-shade { background: rgba(0, 0, 0, 0.5); }
-.tabs2-on-1 .tab2-shade { clip-path: polygon(calc(var(--t1) + var(--wt)) var(--wt), calc(var(--tab) - var(--k) + var(--wt)) var(--wt), calc(var(--tab) - var(--k) + var(--ws)) var(--ws), calc(var(--t1) + var(--ws)) var(--ws)); }
-.tabs2-on-2 .tab2-shade { clip-path: polygon(calc(var(--wt) + var(--chi)) var(--wt), calc(var(--t1) - var(--k) + var(--wt)) var(--wt), calc(var(--t1) - var(--k) + var(--ws)) var(--ws), var(--wt) var(--ws), var(--wt) calc(var(--wt) + var(--chi))); }
+
+/* f1, f2: the flat top of each tab; b1, b2: its base, the flat top and the two slopes */
+.wins-b1 .win.tabs2-trap { --f1: calc(var(--ds) * 46px); --f2: calc(var(--ds) * 58px); --b1: calc(2 * var(--ws) + var(--f1)); --b2: calc(2 * var(--ws) + var(--f2)); }
+.wins-b1 .win.tabs2-trap::before {
+  clip-path: polygon(0 var(--ws), var(--ws) 0, calc(var(--ws) + var(--f1)) 0, var(--b1) var(--ws), calc(var(--b1) + var(--ws)) 0, calc(var(--b1) + var(--ws) + var(--f2)) 0, calc(var(--b1) + var(--b2)) var(--ws),
+    calc(100% - var(--ch)) var(--ws), 100% calc(var(--ws) + var(--ch)), 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, var(--ch) 100%, 0 calc(100% - var(--ch)));
+}
+.wins-b1 .win.tabs2-trap::after {
+  clip-path: polygon(0 calc(var(--ws) - 0.586 * var(--wt)), calc(var(--ws) - 0.586 * var(--wt)) 0, calc(var(--ws) + var(--f1) - var(--k)) 0, calc(var(--b1) - var(--wt)) calc(var(--ws) + var(--m)), calc(var(--b1) + var(--ws) - 0.586 * var(--wt)) 0, calc(var(--b1) + var(--ws) + var(--f2) - var(--k)) 0, calc(var(--b1) + var(--b2) - var(--k)) var(--ws),
+    calc(100% - var(--chi)) var(--ws), 100% calc(var(--ws) + var(--chi)), 100% calc(100% - var(--chi)), calc(100% - var(--chi)) 100%, var(--chi) 100%, 0 calc(100% - var(--chi)));
+}
+.tabs2-trap .tab2-1 { left: 0; width: var(--b1); }
+.tabs2-trap .tab2-2 { left: var(--b1); width: var(--b2); }
+.tabs2-trap .tab2-line, .tabs2-trap .tab2-shade { width: calc(var(--b1) + var(--b2) + var(--wt)); }
+.tabs2-trap .tab2-line::before { content: none; }
+.tabs2-trap.tabs2-on-1 .tab2-line::after { left: calc(var(--b1) - var(--k)); right: 0; }
+.tabs2-trap.tabs2-on-2 .tab2-line::after { left: 0; width: calc(var(--b1) + var(--k)); }
+.tabs2-trap.tabs2-on-1 .tab2-shade { clip-path: polygon(calc(var(--b1) + var(--k)) var(--ws), calc(var(--b1) + var(--ws) + var(--m)) var(--wt), calc(var(--b1) + var(--ws) + var(--f2) - var(--m)) var(--wt), calc(var(--b1) + var(--b2) - var(--k)) var(--ws)); }
+.tabs2-trap.tabs2-on-2 .tab2-shade { clip-path: polygon(var(--k) var(--ws), calc(var(--ws) + var(--m)) var(--wt), calc(var(--ws) + var(--f1) - var(--m)) var(--wt), calc(var(--b1) - var(--k)) var(--ws)); }
+
+/* The second drawing, kept for its frames in the board "inbox2" (2026-11-28, after «risolvi quell'orrore della doppia
+   linguetta»): the usual window with one tab, wider and as tall as a name, cut in two by a slope. Its two halves are
+   not the same shape: the first has a straight left side, the second is a parallelogram. (The first drawing, two low
+   bumps with a notch and a dark rectangle over the one not chosen, is in docs/design/2026-11-28-tabs.) */
+.wins-b1 .win.tabs2-cut { --ws: 30px; --t1: calc(var(--ds) * 92px); --t2: calc(var(--ds) * 112px); --tab: calc(var(--t1) + var(--t2)); }
+.tabs2-cut .tab2-1 { left: 0; width: calc(var(--t1) + var(--ws) / 2); padding-right: calc(var(--ws) / 2 - 6px); }
+.tabs2-cut .tab2-2 { left: calc(var(--t1) + var(--ws) / 2); width: var(--t2); }
+.tabs2-cut .tab2-line, .tabs2-cut .tab2-shade { width: calc(var(--tab) + var(--ws) + var(--wt)); }
+.tabs2-cut .tab2-line::before { inset: 0; clip-path: polygon(calc(var(--t1) - var(--k)) 0, var(--t1) 0, calc(var(--t1) + var(--ws) + var(--wt)) 100%, calc(var(--t1) + var(--ws) + var(--wt) - var(--k)) 100%); }
+.tabs2-cut.tabs2-on-1 .tab2-line::after { left: calc(var(--t1) + var(--ws) - var(--k)); right: 0; }
+.tabs2-cut.tabs2-on-2 .tab2-line::after { left: 0; width: calc(var(--t1) + var(--ws) + var(--wt)); }
+.tabs2-cut.tabs2-on-1 .tab2-shade { clip-path: polygon(calc(var(--t1) + var(--wt)) var(--wt), calc(var(--tab) - var(--k) + var(--wt)) var(--wt), calc(var(--tab) - var(--k) + var(--ws)) var(--ws), calc(var(--t1) + var(--ws)) var(--ws)); }
+.tabs2-cut.tabs2-on-2 .tab2-shade { clip-path: polygon(calc(var(--wt) + var(--chi)) var(--wt), calc(var(--t1) - var(--k) + var(--wt)) var(--wt), calc(var(--t1) - var(--k) + var(--ws)) var(--ws), var(--wt) var(--ws), var(--wt) calc(var(--wt) + var(--chi))); }
 /* a file opened from the archive with the reports of its case beside it */
 .live-filed > .live-mid { grid-column: 2; overflow-y: auto; max-height: 100%; scrollbar-width: none; }
 .cs-deck .screen.live-filed:not(.live-wide) { align-content: start; }

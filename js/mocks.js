@@ -1229,8 +1229,8 @@ const INBOX = {
 
 const INBOX2 = {
   id: 'inbox2', title: 'La console vuota: tornare dall\'archivio, e la finestra a due linguette',
-  quote: '«C · L\'archivio su un tasto della barra, però come ritorniamo alla schermata iniziale? proverei anche una finestra con due linguette, e selezionando la linguetta cambia il contenuto» · poi, sulla finestra a due linguette: «risolvi quell\'orrore della doppia linguetta»',
-  context: 'Ridisegnata il 2026-11-28 la finestra a due linguette (direzione C). Prima erano due gobbe basse con un intaglio in mezzo, quella spenta sotto un rettangolo scuro che non seguiva la sua forma, e i nomi finivano a cavallo della riga. Ora è la finestra di sempre con una linguetta sola, più larga e alta quanto un nome, tagliata in due da una diagonale: la metà scelta è aperta sul contenuto, l\'altra è chiusa da una riga, più scura, con il nome spento. Il contorno non cambia mai, cambia solo quale metà è aperta. Da qui il testo di prima. Alla tua domanda: nella prova C si tornava ripremendo il tasto ARCHIVE acceso, come sul laptop BRIEFING e MAP ridanno il posto a ciò che c\'era; ma nel riquadro niente lo diceva. Qui due modi per tornare, e la finestra a due linguette che volevi provare. La mia posizione: C, le due linguette. Sono sullo schermo, dove si guarda, funzionano uguale su laptop e telefono, e la barra resta com\'è: i tasti di A e B a console piena resterebbero spenti. Costa che è l\'unica finestra con due linguette. In tutti i riquadri il titolo è quello del gioco, su due righe; il caso in arrivo e quello aperto sono come li hai approvati.',
+  quote: '«C · L\'archivio su un tasto della barra, però come ritorniamo alla schermata iniziale? proverei anche una finestra con due linguette, e selezionando la linguetta cambia il contenuto» · poi, sulla finestra a due linguette: «risolvi quell\'orrore della doppia linguetta» · «perché la doppia linguetta è disegnata così? non basta fare due trapezi adiacenti?»',
+  context: 'Terzo disegno della finestra a due linguette (direzione C), il 2026-11-28: due trapezi adiacenti, come hai chiesto. Sono la stessa forma due volte, con i lati a 45 gradi come ogni angolo smussato della console; il lato sinistro del primo parte dal bordo della finestra. La linguetta scelta è aperta sul contenuto, l\'altra è chiusa da una riga, più scura, con il nome spento. Alla tua domanda sul perché: nel disegno di prima ero partito dalla finestra con una linguetta sola e l\'avevo tagliata in due con una diagonale, per non cambiarne il contorno; così però le due metà non erano la stessa forma (la prima con il lato sinistro dritto, la seconda un parallelogramma) e a colpo d\'occhio non si leggevano come due linguette. Quel disegno resta negli ultimi due riquadri della direzione C; il primo, le due gobbe basse con il rettangolo scuro, è nell\'immagine del 2026-11-28 in docs/design. Da qui il testo di prima. Alla tua domanda: nella prova C si tornava ripremendo il tasto ARCHIVE acceso, come sul laptop BRIEFING e MAP ridanno il posto a ciò che c\'era; ma nel riquadro niente lo diceva. Qui due modi per tornare, e la finestra a due linguette che volevi provare. La mia posizione: C, le due linguette. Sono sullo schermo, dove si guarda, funzionano uguale su laptop e telefono, e la barra resta com\'è: i tasti di A e B a console piena resterebbero spenti. Costa che è l\'unica finestra con due linguette. In tutti i riquadri il titolo è quello del gioco, su due righe; il caso in arrivo e quello aperto sono come li hai approvati.',
   dirs: [
     {
       key: 'keys2', title: 'A · Due tasti sulla barra: CASES e ARCHIVE',
@@ -1253,13 +1253,15 @@ const INBOX2 = {
     },
     {
       key: 'tabs2', title: 'C · Una finestra con due linguette', rec: true,
-      note: `<p>La finestra al centro ha due linguette, «CASES» e «ARCHIVE»: quella scelta è accesa e aperta sul contenuto, l'altra è spenta e chiusa da una riga. Toccando una linguetta cambia il contenuto. Sotto CASES ci sono il caso aperto e quello in arrivo, ognuno con il suo numero; sotto ARCHIVE una riga per caso chiuso.</p>
+      note: `<p>La finestra al centro ha due linguette, «CASES» e «ARCHIVE», due trapezi uno accanto all'altro: quella scelta è accesa e aperta sul contenuto, l'altra è spenta e chiusa da una riga. Toccando una linguetta cambia il contenuto. Sotto CASES ci sono il caso aperto e quello in arrivo, ognuno con il suo numero; sotto ARCHIVE una riga per caso chiuso.</p>
         <p>Costo: i due casi diventano due righe di una lista, quindi la striscia e la finestra «NOVA ON KEPLER-9» lasciano la console vuota; è la stessa lista della prova A della tavola di prima, con le linguette al posto della scritta a destra.</p>`,
       frames: [
         homeL('Laptop: linguetta CASES', { style: 'tabs2', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
         homeL('Laptop: toccata la linguetta ARCHIVE', { style: 'tabs2', tab: 'archive', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
         homeP('Telefono: CASES', { style: 'tabs2', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
         homeP('Telefono: ARCHIVE', { style: 'tabs2', tab: 'archive', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
+        homeL('Il disegno di prima: una linguetta tagliata in due da una diagonale', { style: 'tabs2', tabs: 'cut', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
+        homeP('Il disegno di prima, sul telefono: ARCHIVE', { style: 'tabs2', tabs: 'cut', tab: 'archive', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
       ],
     },
   ],

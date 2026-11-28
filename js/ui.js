@@ -1128,7 +1128,8 @@ export function casesPanel(k) {
     const tabBtn = (n, v, label) => `<button type="button" role="tab" class="win-title tab2 tab2-${n} ${on === n ? 'is-on' : ''}" data-act="home-tab" data-v="${v}" aria-selected="${on === n}">${label}</button>`;
     const rows = `<div class="case-rows">${open ? `<div class="case-row"><span class="case-what">${caseId(open.code)}<span class="hc-tag hc-tag-still">OXYGEN&nbsp;<span data-timer>${fmtClock(open.remainingMs)}</span></span></span>${btn('CONTINUE', 'continue', { cls: 'btn-primary' })}</div>` : ''}${incoming ? `<div class="case-row"><span class="case-what">${caseId(incoming.code)}<span class="hc-tag">INCOMING TRANSMISSION</span></span>${btn('ACCEPT', 'accept', { cls: open ? '' : 'btn-primary' })}</div>
       <div class="term case-said"><div class="tl tl-nova"><span class="tl-who">NOVA</span><div class="tl-txt">${keyed(BRIEFING_PARTS[0])}</div></div></div>` : ''}</div>`;
-    return `<section class="win win-cases win-tabs2 tabs2-on-${on}"><header class="win-bar" role="tablist"><i class="tab2-shade" aria-hidden="true"></i><i class="tab2-line" aria-hidden="true"></i>${tabBtn(1, 'cases', 'CASES')}${tabBtn(2, 'archive', 'ARCHIVE')}</header><div class="win-body">${on === 2 ? list() : rows}</div></section>`;
+    // (k.tabs 'cut': the drawing before the two trapezoids, one tab cut in two by a slope, for the board's record)
+    return `<section class="win win-cases win-tabs2 tabs2-${k.tabs === 'cut' ? 'cut' : 'trap'} tabs2-on-${on}"><header class="win-bar" role="tablist"><i class="tab2-shade" aria-hidden="true"></i><i class="tab2-line" aria-hidden="true"></i>${tabBtn(1, 'cases', 'CASES')}${tabBtn(2, 'archive', 'ARCHIVE')}</header><div class="win-body">${on === 2 ? list() : rows}</div></section>`;
   }
   if (style === 'stack' || style === 'key') {
     // (k.back: the archive window carries the way back to the cases at the right of its title)
