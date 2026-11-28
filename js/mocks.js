@@ -1229,8 +1229,8 @@ const INBOX = {
 
 const INBOX2 = {
   id: 'inbox2', title: 'La console vuota: tornare dall\'archivio, e la finestra a due linguette',
-  quote: '«C · L\'archivio su un tasto della barra, però come ritorniamo alla schermata iniziale? proverei anche una finestra con due linguette, e selezionando la linguetta cambia il contenuto» · poi, sulla finestra a due linguette: «risolvi quell\'orrore della doppia linguetta» · «perché la doppia linguetta è disegnata così? non basta fare due trapezi adiacenti?»',
-  context: 'Terzo disegno della finestra a due linguette (direzione C), il 2026-11-28: due trapezi adiacenti, come hai chiesto. Sono la stessa forma due volte, con i lati a 45 gradi come ogni angolo smussato della console; il lato sinistro del primo parte dal bordo della finestra. La linguetta scelta è aperta sul contenuto, l\'altra è chiusa da una riga, più scura, con il nome spento. Alla tua domanda sul perché: nel disegno di prima ero partito dalla finestra con una linguetta sola e l\'avevo tagliata in due con una diagonale, per non cambiarne il contorno; così però le due metà non erano la stessa forma (la prima con il lato sinistro dritto, la seconda un parallelogramma) e a colpo d\'occhio non si leggevano come due linguette. Quel disegno resta negli ultimi due riquadri della direzione C; il primo, le due gobbe basse con il rettangolo scuro, è nell\'immagine del 2026-11-28 in docs/design. Da qui il testo di prima. Alla tua domanda: nella prova C si tornava ripremendo il tasto ARCHIVE acceso, come sul laptop BRIEFING e MAP ridanno il posto a ciò che c\'era; ma nel riquadro niente lo diceva. Qui due modi per tornare, e la finestra a due linguette che volevi provare. La mia posizione: C, le due linguette. Sono sullo schermo, dove si guarda, funzionano uguale su laptop e telefono, e la barra resta com\'è: i tasti di A e B a console piena resterebbero spenti. Costa che è l\'unica finestra con due linguette. In tutti i riquadri il titolo è quello del gioco, su due righe; il caso in arrivo e quello aperto sono come li hai approvati.',
+  quote: '«C · L\'archivio su un tasto della barra, però come ritorniamo alla schermata iniziale? proverei anche una finestra con due linguette, e selezionando la linguetta cambia il contenuto» · poi, sulla finestra a due linguette: «risolvi quell\'orrore della doppia linguetta» · «perché la doppia linguetta è disegnata così? non basta fare due trapezi adiacenti?» · «le doppie linguette, non sono fatte come le normali linguette che abbiamo in gioco»',
+  context: 'La finestra a due linguette (direzione C) è al quarto disegno: come sono fatte le due linguette lo scegli nella tavola qui sotto, «La doppia linguetta, fatta come le linguette del gioco»; i riquadri della C mostrano la prova A di quella tavola. I disegni superati restano in fondo alla direzione C: i due trapezi («non basta fare due trapezi adiacenti?») e la linguetta tagliata da una diagonale; il primo, le due gobbe basse con il rettangolo scuro, è nell\'immagine del 2026-11-28 in docs/design. Da qui il testo di prima. Alla tua domanda: nella prova C si tornava ripremendo il tasto ARCHIVE acceso, come sul laptop BRIEFING e MAP ridanno il posto a ciò che c\'era; ma nel riquadro niente lo diceva. Qui due modi per tornare, e la finestra a due linguette che volevi provare. La mia posizione: C, le due linguette. Sono sullo schermo, dove si guarda, funzionano uguale su laptop e telefono, e la barra resta com\'è: i tasti di A e B a console piena resterebbero spenti. Costa che è l\'unica finestra con due linguette. In tutti i riquadri il titolo è quello del gioco, su due righe; il caso in arrivo e quello aperto sono come li hai approvati.',
   dirs: [
     {
       key: 'keys2', title: 'A · Due tasti sulla barra: CASES e ARCHIVE',
@@ -1253,16 +1253,52 @@ const INBOX2 = {
     },
     {
       key: 'tabs2', title: 'C · Una finestra con due linguette', rec: true,
-      note: `<p>La finestra al centro ha due linguette, «CASES» e «ARCHIVE», due trapezi uno accanto all'altro: quella scelta è accesa e aperta sul contenuto, l'altra è spenta e chiusa da una riga. Toccando una linguetta cambia il contenuto. Sotto CASES ci sono il caso aperto e quello in arrivo, ognuno con il suo numero; sotto ARCHIVE una riga per caso chiuso.</p>
+      note: `<p>La finestra al centro ha due linguette, «CASES» e «ARCHIVE», una accanto all'altra: quella scelta è accesa, l'altra è spenta. Toccando una linguetta cambia il contenuto. Sotto CASES ci sono il caso aperto e quello in arrivo, ognuno con il suo numero; sotto ARCHIVE una riga per caso chiuso.</p>
         <p>Costo: i due casi diventano due righe di una lista, quindi la striscia e la finestra «NOVA ON KEPLER-9» lasciano la console vuota; è la stessa lista della prova A della tavola di prima, con le linguette al posto della scritta a destra.</p>`,
       frames: [
         homeL('Laptop: linguetta CASES', { style: 'tabs2', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
         homeL('Laptop: toccata la linguetta ARCHIVE', { style: 'tabs2', tab: 'archive', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
         homeP('Telefono: CASES', { style: 'tabs2', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
         homeP('Telefono: ARCHIVE', { style: 'tabs2', tab: 'archive', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
-        homeL('Il disegno di prima: una linguetta tagliata in due da una diagonale', { style: 'tabs2', tabs: 'cut', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
-        homeP('Il disegno di prima, sul telefono: ARCHIVE', { style: 'tabs2', tabs: 'cut', tab: 'archive', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
+        homeL('Terzo disegno, superato: due trapezi adiacenti', { style: 'tabs2', tabs: 'trap', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
+        homeP('Terzo disegno, sul telefono: ARCHIVE', { style: 'tabs2', tabs: 'trap', tab: 'archive', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
+        homeL('Secondo disegno, superato: una linguetta tagliata in due da una diagonale', { style: 'tabs2', tabs: 'cut', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
+        homeP('Secondo disegno, sul telefono: ARCHIVE', { style: 'tabs2', tabs: 'cut', tab: 'archive', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
       ],
+    },
+  ],
+};
+
+
+// ---------- the two tabs, made as the tabs of the console ----------
+
+const tabsK = (tabs, tab = 'cases') => ({ style: 'tabs2', tabs, tab, open: OPENCASE, incoming: CALL, archive: ARCH2 });
+const tabsFrames = (tabs) => [
+  homeL('Laptop: CASES', tabsK(tabs)),
+  homeL('Laptop: toccata ARCHIVE', tabsK(tabs, 'archive')),
+  homeP('Telefono: CASES', tabsK(tabs)),
+  homeP('Telefono: ARCHIVE', tabsK(tabs, 'archive')),
+];
+const TABS2 = {
+  id: 'tabs2', title: 'La doppia linguetta, fatta come le linguette del gioco',
+  quote: '«le doppie linguette, non sono fatte come le normali linguette che abbiamo in gioco» · prima: «perché la doppia linguetta è disegnata così? non basta fare due trapezi adiacenti?» · «risolvi quell\'orrore della doppia linguetta»',
+  context: 'Hai ragione: nelle ultime due prove avevo inventato una linguetta nuova. Ho misurato quella del gioco (primo riquadro, la finestra con una linguetta sola): sporge di 14 px sopra il bordo della finestra, ha l\'angolo smussato di 12 px a sinistra e la discesa a 45 gradi a destra; il nome non sta dentro la linguetta ma dove sta ogni titolo, a 10 px dall\'alto e 16 da sinistra, quasi tutto sotto il livello del bordo. Le mie erano alte il doppio, con il nome dentro e centrato, e nei trapezi con una salita anche a sinistra. In A ogni linguetta è quella del gioco, con le stesse misure; cambia solo la larghezza, che segue il nome (quella normale è larga 214 px, e due così su un telefono non entrano). Una linguetta così bassa ha un limite, che è il motivo per cui le avevo alzate: una riga che chiuda quella non scelta passerebbe sulle lettere del suo nome (era uno dei difetti del primo disegno). Quindi in A quella non scelta non è chiusa: è spenta, contorno, fondo e nome. B è una variante mia per quel limite: la stessa forma (angolo smussato a sinistra, discesa a destra, nome allineato a sinistra) ma alta quanto il nome, che così sta dentro, e quella non scelta si chiude con una riga. La mia posizione: A, perché è la linguetta del gioco senza cambiare niente. Costo: quale delle due è scelta lo dice solo la luce.',
+  common: [
+    homeL('Per confronto, la linguetta del gioco: la finestra CASES con una linguetta sola (prova A della tavola «La console vuota: i casi aperti e in arrivo»)', { style: 'tabs', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
+    homeP('La linguetta del gioco, sul telefono', { style: 'tabs', open: OPENCASE, incoming: CALL, archive: ARCH2 }),
+  ],
+  dirs: [
+    {
+      key: 'norm', title: 'A · Due linguette del gioco, una accanto all\'altra', rec: true,
+      note: `<p>Ogni linguetta ha le misure di quella di tutte le finestre: 14 px di altezza, angolo smussato a sinistra, discesa a destra, il nome sotto, dove sta ogni titolo. La seconda comincia 4 px dopo che la prima è scesa. Quella scelta è accesa; l'altra è spenta, contorno, fondo e nome.</p>
+        <p>Costo: non c'è una riga che chiude quella non scelta, perché passerebbe sulle lettere; quale è scelta lo dice solo la luce.</p>`,
+      frames: tabsFrames('norm'),
+    },
+    {
+      key: 'tall', title: 'B · La stessa forma, alta quanto il nome',
+      note: `<p>Variante mia. La forma è quella della linguetta del gioco, alta il doppio (28 px): il nome sta dentro, allineato a sinistra, e la linguetta non scelta si chiude con una riga, più scura, con il nome spento.</p>
+        <p>Costo: non è più la linguetta delle altre finestre, è più alta e con il nome in un altro posto.</p>`,
+      frames: tabsFrames('tall'),
     },
   ],
 };
@@ -1879,7 +1915,7 @@ const fontsBoard = `
 const ONLY = new URLSearchParams(location.search).get('only');
 const only = (list) => (ONLY ? list.filter((b) => ONLY.split(',').includes(b.id)) : list);
 const STORY = only([LIVE]);
-const OPEN = only([INBOX2, CODEASK, CODEFLOW, CASEFILE2]);
+const OPEN = only([INBOX2, TABS2, CODEASK, CODEFLOW, CASEFILE2]);
 const NOTES = only([BTN2, MAPTEXT, PORTRAITS]);
 const DECIDED = only([CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
 const root = document.getElementById('mocks');

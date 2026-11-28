@@ -1808,12 +1808,17 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .cs.is-wide .live-request.has-title:not(.live-cases) .live-col { grid-column: 2; width: auto; justify-items: stretch; }
 .cs.is-wide .live-request.has-title:not(.live-cases) .live-col > .win { width: auto; }
 .cs.is-wide .live-request.has-title:not(.live-cases) .home-title { justify-self: center; }
-/* The cases in a window with two tabs: CASES and ARCHIVE. The tab chosen is open onto the body; the other is closed
-   by a line under it, darker, its name dim. Each name stands inside its tab.
-   Third drawing, 2026-11-28 («perché la doppia linguetta è disegnata così? non basta fare due trapezi adiacenti?»):
-   two trapezoids side by side, the same shape twice, their slopes at 45 degrees as every cut corner; the left slope
-   of the first starts from the left edge of the window. */
-.wins-b1 .win.win-tabs2 { --ws: 28px; --k: calc(1.414 * var(--wt)); --m: calc(0.414 * var(--wt)); }
+/* The cases in a window with two tabs: CASES and ARCHIVE.
+   Fourth drawing, 2026-11-28 («le doppie linguette, non sono fatte come le normali linguette che abbiamo in gioco»):
+   each tab is the tab of every window of the console, with its measures: 14 px above the edge of the window, the
+   corner cut by 12 px on its left, the slope at 45 degrees on its right, and its name where a title stands, 10 px
+   from the top and 16 from the left of its tab (so nearly all of it under the level of the edge). A tab is as wide as
+   its name; the second one starts 4 px after the first has come down.
+     tabs2-norm: those measures. So low a tab can't be closed by a line (the line would run over the letters): the
+                 tab not chosen is dim, its outline, its ground and its name
+     tabs2-tall: the same shape as tall as a name, the names inside; the tab not chosen is closed by a line, darker
+   The drawings before, kept for their frames in the board "inbox2": tabs2-trap, tabs2-cut (below). */
+.wins-b1 .win.win-tabs2 { --k: calc(1.414 * var(--wt)); --m: calc(0.414 * var(--wt)); }
 .win-tabs2 .win-bar { position: static; display: block; height: var(--ws); min-height: 0; padding: 0; }
 .tab2 { position: absolute; z-index: 1; top: 0; height: calc(var(--ws) + var(--wt)); display: grid; place-items: center; padding: 3px 0 0; background: none; border: 0; cursor: pointer; }
 .win-tabs2 .tab2:not(.is-on) { color: color-mix(in srgb, var(--wf) 42%, transparent); }
@@ -1826,8 +1831,40 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 /* and its ground, darker, inside the outline */
 .tab2-shade { background: rgba(0, 0, 0, 0.5); }
 
+/* t1, t2: where the flat top of each tab ends, from its left (the --tab of a window); x2: the left of the second */
+.wins-b1 .win:is(.tabs2-norm, .tabs2-tall) { --t1: calc(32px + var(--ds) * 38px); --t2: calc(32px + var(--ds) * 49px); --g: 4px; --x2: calc(var(--t1) + var(--ws) + var(--g)); }
+.wins-b1 .win.tabs2-tall { --ws: 28px; }
+.wins-b1 .win:is(.tabs2-norm, .tabs2-tall)::before {
+  clip-path: polygon(var(--ch) 0, var(--t1) 0, calc(var(--t1) + var(--ws)) var(--ws), var(--x2) var(--ws), var(--x2) var(--ch), calc(var(--x2) + var(--ch)) 0, calc(var(--x2) + var(--t2)) 0, calc(var(--x2) + var(--t2) + var(--ws)) var(--ws),
+    calc(100% - var(--ch)) var(--ws), 100% calc(var(--ws) + var(--ch)), 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, var(--ch) 100%, 0 calc(100% - var(--ch)), 0 var(--ch));
+}
+.wins-b1 .win:is(.tabs2-norm, .tabs2-tall)::after {
+  clip-path: polygon(var(--chi) 0, calc(var(--t1) - var(--k)) 0, calc(var(--t1) + var(--ws) - var(--k)) var(--ws), var(--x2) var(--ws), var(--x2) var(--chi), calc(var(--x2) + var(--chi)) 0, calc(var(--x2) + var(--t2) - var(--k)) 0, calc(var(--x2) + var(--t2) + var(--ws) - var(--k)) var(--ws),
+    calc(100% - var(--chi)) var(--ws), 100% calc(var(--ws) + var(--chi)), 100% calc(100% - var(--chi)), calc(100% - var(--chi)) 100%, var(--chi) 100%, 0 calc(100% - var(--chi)), 0 var(--chi));
+}
+:is(.tabs2-norm, .tabs2-tall) .tab2 { justify-items: start; padding: 0 0 0 16px; text-align: left; }
+:is(.tabs2-norm, .tabs2-tall) .tab2-1 { left: 0; width: calc(var(--t1) + var(--ws)); }
+:is(.tabs2-norm, .tabs2-tall) .tab2-2 { left: var(--x2); width: calc(var(--t2) + var(--ws)); }
+:is(.tabs2-norm, .tabs2-tall) .tab2-line, :is(.tabs2-norm, .tabs2-tall) .tab2-shade { width: calc(var(--x2) + var(--t2) + var(--ws) + var(--wt)); }
+:is(.tabs2-norm, .tabs2-tall) .tab2-line::before { content: none; }
+/* norm: the bar and the names of a window with one tab (10 px from the top, a title's line high) */
+.tabs2-norm .win-bar { height: calc(10px + var(--ds) * 20.4px); }
+.tabs2-norm .tab2 { display: block; height: calc(10px + var(--ds) * 20.4px); padding: 10px 0 0 16px; }
+.tabs2-norm .tab2-line { display: none; }
+.tabs2-norm .tab2-shade { height: var(--ws); background: rgba(7, 11, 18, 0.62); }
+.tabs2-norm.tabs2-on-1 .tab2-shade { clip-path: polygon(var(--x2) 100%, var(--x2) var(--ch), calc(var(--x2) + var(--ch)) 0, calc(var(--x2) + var(--t2)) 0, calc(var(--x2) + var(--t2) + var(--ws)) 100%); }
+.tabs2-norm.tabs2-on-2 .tab2-shade { clip-path: polygon(0 100%, 0 var(--ch), var(--ch) 0, var(--t1) 0, calc(var(--t1) + var(--ws)) 100%); }
+/* tall: the names inside the tabs, the one not chosen closed by a line */
+.tabs2-tall .tab2 { padding-top: 3px; }
+.tabs2-tall.tabs2-on-1 .tab2-line::after { left: calc(var(--t1) + var(--ws) - var(--k)); right: 0; }
+.tabs2-tall.tabs2-on-2 .tab2-line::after { left: 0; width: calc(var(--x2) + var(--wt)); }
+.tabs2-tall.tabs2-on-1 .tab2-shade { clip-path: polygon(calc(var(--x2) + var(--wt)) var(--ws), calc(var(--x2) + var(--wt)) calc(var(--ch) + var(--m)), calc(var(--x2) + var(--ch) + var(--m)) var(--wt), calc(var(--x2) + var(--t2) - var(--m)) var(--wt), calc(var(--x2) + var(--t2) + var(--ws) - var(--k)) var(--ws)); }
+.tabs2-tall.tabs2-on-2 .tab2-shade { clip-path: polygon(var(--wt) var(--ws), var(--wt) calc(var(--ch) + var(--m)), calc(var(--ch) + var(--m)) var(--wt), calc(var(--t1) - var(--m)) var(--wt), calc(var(--t1) + var(--ws) - var(--k)) var(--ws)); }
+
+/* The third drawing, kept for its frames (2026-11-28, after «non basta fare due trapezi adiacenti?»): two trapezoids
+   side by side, twice as tall as a tab of the console, a slope on the left too, the names inside and centred. */
 /* f1, f2: the flat top of each tab; b1, b2: its base, the flat top and the two slopes */
-.wins-b1 .win.tabs2-trap { --f1: calc(var(--ds) * 46px); --f2: calc(var(--ds) * 58px); --b1: calc(2 * var(--ws) + var(--f1)); --b2: calc(2 * var(--ws) + var(--f2)); }
+.wins-b1 .win.tabs2-trap { --ws: 28px; --f1: calc(var(--ds) * 46px); --f2: calc(var(--ds) * 58px); --b1: calc(2 * var(--ws) + var(--f1)); --b2: calc(2 * var(--ws) + var(--f2)); }
 .wins-b1 .win.tabs2-trap::before {
   clip-path: polygon(0 var(--ws), var(--ws) 0, calc(var(--ws) + var(--f1)) 0, var(--b1) var(--ws), calc(var(--b1) + var(--ws)) 0, calc(var(--b1) + var(--ws) + var(--f2)) 0, calc(var(--b1) + var(--b2)) var(--ws),
     calc(100% - var(--ch)) var(--ws), 100% calc(var(--ws) + var(--ch)), 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, var(--ch) 100%, 0 calc(100% - var(--ch)));
