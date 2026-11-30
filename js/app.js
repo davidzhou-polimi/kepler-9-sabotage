@@ -199,6 +199,17 @@ function leaveTitle(old, box, before) {
     .finished.then(() => g.remove(), () => g.remove());
 }
 
+// The title stays and its place changes (the window under it is taller or shorter, CASES and ARCHIVE): it slides there as
+// the windows do, instead of jumping (2026-11-30: «quando apro cases o archive, il titolo scatta su e giù invece di
+// muoversi smoothly»; measured, 13 px in one frame)
+function slideTitle(box) {
+  const t = root.querySelector('.home-title');
+  if (!t || !box || still()) return;
+  const dy = box.top - t.getBoundingClientRect().top;
+  if (Math.abs(dy) < 1) return;
+  t.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: MOVE_MS, easing: MOVE_EASE });
+}
+
 // what scrolls inside the screen, besides NOVA's conversation
 const SCROLLERS = ['.cs-scroll', '.live-right', '.live-left > .win:last-child > .win-body', '.modal-inner'];
 const markScrolled = (el) => el.classList.toggle('is-scrolled', el.scrollTop > 2);
@@ -259,6 +270,7 @@ function render() {
   reopen(before, quiet);
   lightPanel(quiet);
   leaveTitle(title0, titleBox, before);
+  slideTitle(titleBox);
   glide(before);
   speak(quiet);
   speakEnd();
@@ -654,8 +666,8 @@ root.addEventListener('click', (e) => {
 
 // After the transmission is accepted NOVA writes her briefing one line at a time, and each thing comes onto the
 // console when she names it (state.stage: the line she is on, BRIEFING_DONE when she has finished). Her clock is the page's, not
-// the screen's: she goes on writing while the player looks at another channel on a phone. A tap on her conversation
-// while she writes shows the rest at once, as a tap on her typing always did.
+// the screen's: she goes on writing while the player looks at another channel on a phone. Only SKIP BRIEFING shows the
+// rest at once (until 2026-11-30 a tap on her conversation did too).
 // Her pace. 'now' is the game: with the pauses, the briefing takes about ten seconds. The others are proposals, played
 // with ?pace= in the frames of the board "pace" (2026-11-25: «siccome nova scrive tanto testo tutto in un colpo, come
 // scadenziamo e diamo tempo ai giocatori di seguire la console, anche in modo più realistico?»):
@@ -1016,10 +1028,9 @@ function cutBriefing() {
 
 root.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
-  if (!el || !root.contains(el)) {
-    if (state.phase === 'play' && state.stage < BRIEFING_DONE && e.target.closest('.win-term')) cutBriefing();
-    return;
-  }
+  // (the briefing is cut only by SKIP BRIEFING, not by a tap that lands on her conversation: 2026-11-30, «skip briefing
+  // deve essere possibile solo trmaite pulsante, non tramite click accidentale nel terminale»)
+  if (!el || !root.contains(el)) return;
   // clicks inside a modal window don't close it, except on its own buttons
   if (el.classList.contains('modal') && e.target.closest('[data-stop]')) return;
   if (el.disabled) return;
