@@ -1955,3 +1955,9 @@ select:focus-visible { outline: 2px solid var(--cyan); }
    window too narrow for two (a phone) both share its width */
 .wins-b1 .win.tabs2-game { --t1: min(214px, calc((100% - 2 * var(--ws) - var(--g)) / 2)); --t2: var(--t1); }
 .is-drawing .win-body { transition: none !important; }
+.arch-closed, .arch-row .arch-closed { color: var(--cyan); }
+/* the model in NOVA's conversation lies flat: no scan lines running over it (they ran over her lines too: «la mappa sta
+   aggiungendo delle righe che si muovono verso il basso [...] ogni tanto lampeggia e si vede che è sui testi»), and
+   it keeps its distance from her line above («il margine superiore è veramente poco») */
+.holo.is-laid { margin: 12px 0 -6px; padding: 0; }
+.holo.is-laid .holo-scan { display: none; }

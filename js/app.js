@@ -104,6 +104,7 @@ function view() {
   return {
     state, c: theCase, wide: wideQuery.matches, remainingMs: remaining(), dev: DEV,
     shell: 'deck', deck: 'retro', fx: ['crt'], deckBar: 'leds', ledStyle: 'b',
+    barTilt: true, // (the bar seen from above, as its LEDs: «A · Tutto visto dall'alto», review of 2026-11-30)
     flow: 'live', endLive: true,
     stage: state.phase === 'play' || state.phase === 'ending' ? state.stage : -1,
     nextCode: state.nextCode,

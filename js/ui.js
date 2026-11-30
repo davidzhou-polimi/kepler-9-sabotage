@@ -780,9 +780,10 @@ function askTerm(state, mode, detail, intro = null) {
   } else {
     const times = GRID.slice(0, -2).map((a) => `<button type="button" class="chip ${a === d.a ? 'is-on' : ''}" data-act="draft-time" data-v="${a}">${fmtTime(a)}&ndash;${fmtTime(a + 10)}</button>`).join('');
     const edit = (v, label) => `<button type="button" class="tl-edit" data-act="ask-step" data-v="${v}">${label}</button>`;
-    // (state.offTap: Life Support was tapped; she says its sensors are offline, and the model stays under her last line)
+    // (state.offTap: Life Support was tapped; she says its sensors are offline, and the model stays under her last line;
+  // the line is David's, review of 2026-11-30: «"Life Support cannot be selected: its sensors are offline." qualcosa del genere»)
     // (once said, her line stays in the conversation while the question is being built)
-    const offline = state.offTap ? row('nova', hint) + row('nova', 'The Life Support sensors are offline.', step === 1 ? model : '', 'tl-off') : '';
+    const offline = state.offTap ? row('nova', hint) + row('nova', 'Life Support cannot be selected: its sensors are offline.', step === 1 ? model : '', 'tl-off') : '';
     live = step === 0 ? quiet : (opens ? row('mc', 'New question') : '') + (offline || row('nova', hint, step === 1 ? model : ''))
       + (step > 1 ? row('mc', edit(1, esc(place))) + row('nova', 'Which 10 minutes?', step === 2 ? `<div class="tw-keys">${times}</div>` : '') : '')
       + (step > 2 ? row('mc', edit(2, `${fmtTime(d.a)}&ndash;${fmtTime(d.b)}`)) + row('mc', `${esc(questionText(q))}<span class="tl-cur"></span>`, send, 'tl-draft') : '');
@@ -1153,8 +1154,8 @@ export function casesPanel(k) {
   const caseId = (code) => `<b class="case-id">CASE ${esc(code)}</b>`;
   const list = () => `<div class="term arch">${archive.map((e) => {
     const isOpen = expand === e.code;
-    const line = `<button type="button" class="att arch-row" data-act="archive-case" data-code="${esc(e.code)}" aria-expanded="${isOpen}"><span>${isOpen ? '&minus;' : '+'} CASE ${esc(e.code)}</span>${k.status === 'inside' ? '' : k.status === 'short' || k.status === 'mission' ? `<span class="arch-${e.ending}">${CASE_SHORT[e.ending]}</span>` : outcome(e)}</button>`;
-    const sum = fileSum(e, { status: k.status === 'inside', outcome: k.status === 'mission' ? 'mission' : k.status !== 'short' });
+    const line = `<button type="button" class="att arch-row" data-act="archive-case" data-code="${esc(e.code)}" aria-expanded="${isOpen}"><span>${isOpen ? '&minus;' : '+'} CASE ${esc(e.code)}</span>${k.status === 'inside' ? '' : k.status === 'closed' ? `<span class="arch-${e.ending === 'abandoned' ? 'abandoned' : 'closed'}">${e.ending === 'abandoned' ? 'ABANDONED' : 'CLOSED'}</span>` : k.status === 'short' || k.status === 'mission' ? `<span class="arch-${e.ending}">${CASE_SHORT[e.ending]}</span>` : outcome(e)}</button>`;
+    const sum = fileSum(e, { status: k.status === 'inside', outcome: k.status === 'mission' || k.status === 'closed' ? 'mission' : k.status !== 'short' });
     if (!isOpen) return line;
     // k.docs (second round): under the row, what the file of the case holds: the sheet, the four reports as lines,
     // and the incident report, which opens there too (before, in a window over the screen)

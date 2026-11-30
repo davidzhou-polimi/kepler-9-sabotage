@@ -880,3 +880,43 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .leave-c { animation: leave-c 0.3s steps(1) both; }
 @keyframes leave-c { 0% { opacity: 1; } 22% { opacity: 0.35; } 44% { opacity: 1; } 66% { opacity: 0.2; } 88%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .leave-a, .leave-b, .leave-c { animation: none !important; opacity: 0; } }
+
+/* Seventh round (review of 2026-11-30) */
+/* the words on an inner glass, so the bezel stays when the glass lights up («nell'animazione del pannello non c'è il bordo
+   del pannello [...] ma che poi nel gioco sia giusto») */
+.cs-panel-in { flex: 1; display: flex; align-items: stretch; gap: inherit; min-width: 0; }
+/* the cut corners keep their outline: the diagonal is as thick as the straight sides look («sui pulsanti, lo smusso, non
+   riprende l'outline? quindi agli angoli manca l'outline, almeno di quello selezionato») */
+.cs-panel-screen .cs-pi {
+  background:
+    linear-gradient(135deg, transparent 5.2px, var(--bc) 5.2px 6.9px, transparent 6.9px) top left / 14px 14px no-repeat,
+    linear-gradient(315deg, transparent 5.2px, var(--bc) 5.2px 6.9px, transparent 6.9px) bottom right / 14px 14px no-repeat,
+    var(--bg);
+}
+/* panel-center: on a laptop the panel stays on the bar, in the middle; the grille and the plate on its left, the LEDs and
+   the power button on its right («io intendevo solo su mobile, su desktop rimane inline, magari centrato? prova a mettere
+   a destra della targhetta i led, al centro il display menu, targhetta e le righe a sinistra»); on a phone it has its row
+   right under the screen, above the instruments, which stay */
+.panel-center.is-wide .cs-grille { order: 1; flex: 0 1 180px; }
+.panel-center.is-wide .cs-plate { order: 2; margin-left: 0; }
+.panel-center.is-wide .cs-panel { order: 3; margin: 0 auto; }
+.panel-center.is-wide .cs-leds { order: 4; }
+.panel-center.is-wide .cs-power { order: 5; }
+.panel-center.is-wide .cs-pi { min-width: 120px; }
+.panel-center:not(.is-wide) .cs-keyrow { order: -1; }
+/* the plate stays on a laptop narrower than 1180 px when the panel is in the middle: the grille gives way first */
+@container (max-width: 1180px) { .panel-center.is-wide .cs-plate { display: inline-flex; } .panel-center.is-wide .cs-grille { flex-basis: 60px; } }
+
+/* How a window closes, sharp (proposals, review of 2026-11-30: «io voglio una chiusura netta, non glitch» · «sembra che ci
+   sia qualcosa di invisibile che li nasconde, non è il contenuto che sparisce, e poi la finestra si restringe [...] un po'
+   lento»): what is in it goes at once, in one frame; then
+     shut-a: the empty frame closes into its line, in 0.14 s, without the flash of the opening
+     shut-b: the frame goes with it, at once
+     shut-c: the empty frame rolls up to its title, in 0.14 s, and goes */
+.shut-a > *, .shut-c > .win-body { visibility: hidden; }
+.shut-a { animation: shut-a 0.14s cubic-bezier(0.55, 0, 0.9, 0.4) both; }
+@keyframes shut-a { 0% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(50% 0 50% 0); } }
+.shut-b { visibility: hidden; }
+.shut-c { animation: shut-c 0.14s cubic-bezier(0.55, 0, 0.9, 0.4) both; }
+@keyframes shut-c { 0% { clip-path: inset(0 0 0 0); } 99% { clip-path: inset(0 0 calc(100% - 38px) 0); } 100% { clip-path: inset(0 0 100% 0); } }
+@media (prefers-reduced-motion: reduce) { .shut-a, .shut-c { animation: none !important; visibility: hidden; } }

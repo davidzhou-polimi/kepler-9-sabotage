@@ -228,7 +228,8 @@ function deckShell(view, screenFn) {
       ? (view.wide ? [['BRIEFING', 'briefing'], ['MAP', 'map']] : [['REPORTS', 'reports'], ['MAP', 'map'], ['NOVA', 'ask'], ['BRIEFING', 'briefing']])
         .map(([l, v]) => item(l, 'tab', v, tab === v && (!avail || avail[v]), !avail || avail[v])).join('')
       : item('CASES', 'home-tab', 'cases', !onArchive) + item('ARCHIVE', 'home-tab', 'archive', onArchive);
-    const panel = `<div class="cs-panel cs-panel-${view.ledPanel}" role="group" aria-label="Console menu">${menu}</div>`;
+    // (the words stand on an inner glass: what moves is the glass, the bezel around it stays drawn)
+    const panel = `<div class="cs-panel cs-panel-${view.ledPanel}" role="group" aria-label="Console menu"><div class="cs-panel-in">${menu}</div></div>`;
     return deckShell({ ...view, ledPanel: null, panelHtml: panel }, screenFn);
   }
   const keysHtml = view.panelHtml || `${keys}${archiveKey}${code}`;

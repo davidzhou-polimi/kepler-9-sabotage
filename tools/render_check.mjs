@@ -21,7 +21,7 @@ const spoken = (html) => `${html.replace(/<[^>]*>/g, ' ')} ${[...html.matchAll(/
 const reply = (s) => { const [first, then] = endingBeats(s.ending, s.sentCode); return s.endBeat === 1 ? first : [...first, ...then]; };
 const view = (state, c, extra = {}) => ({
   state, c, remainingMs: 6 * 60000, dev: false,
-  shell: 'deck', deck: 'retro', fx: ['crt'], deckBar: 'leds', ledStyle: 'b', flow: 'live', endLive: true,
+  shell: 'deck', deck: 'retro', fx: ['crt'], deckBar: 'leds', ledStyle: 'b', barTilt: true, flow: 'live', endLive: true,
   stage: state.phase === 'play' || state.phase === 'ending' ? state.stage : -1,
   codeAlt: 'nova', noCodeKey: true, codeAsk: 'modal',
   reply: state.phase === 'ending' ? reply(state) : null,

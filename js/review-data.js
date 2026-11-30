@@ -48,122 +48,91 @@ const live = (s = {}, extra = {}) => game({ flow: 'live', stage: BRIEFING_DONE, 
 const empty = (cases = { style: 'key', archive: ARCH2 }, extra = {}) => home({ saved: HELD, cases, ...extra });
 const statusV = (status, extra = {}) => home({ cases: { style: 'link', tab: 'archive', archive: ARCH3, fileC: generateCase(extra.expand || ABANDONED.code), status, ...extra } });
 
-// the panel at the page's opening: it lights up as a window opens, with its flash, and its words light up one after the
-// other (2026-11-30: «il flash che ha lo schermo [...] ce lo vedo al caricamento della pagina, come di accensione»)
+// the panel at the page's opening: its glass lights up as a window opens, with its flash, inside its bezel, and its words
+// light up one after the other (2026-11-30: «il flash che ha lo schermo [...] ce lo vedo al caricamento della pagina,
+// come di accensione»)
 const powerOn = (el) => {
-  const panel = el.querySelector('.cs-panel');
-  if (!panel || panel.dataset.busy) return;
-  panel.dataset.busy = '1';
-  panel.classList.remove('win-arrive'); void panel.offsetWidth;
-  panel.classList.add('win-arrive');
-  panel.querySelectorAll('.cs-pi').forEach((p, i) => { p.classList.remove('btn-in'); void p.offsetWidth; p.style.animationDelay = `${380 + i * 120}ms`; p.classList.add('btn-in'); });
-  setTimeout(() => { panel.classList.remove('win-arrive'); delete panel.dataset.busy; }, 1600);
+  const glass = el.querySelector('.cs-panel-in');
+  if (!glass || glass.dataset.busy) return;
+  glass.dataset.busy = '1';
+  glass.classList.remove('win-arrive'); void glass.offsetWidth;
+  glass.classList.add('win-arrive');
+  glass.querySelectorAll('.cs-pi').forEach((p, i) => { p.classList.remove('btn-in'); void p.offsetWidth; p.style.animationDelay = `${380 + i * 120}ms`; p.classList.add('btn-in'); });
+  setTimeout(() => { glass.classList.remove('win-arrive'); delete glass.dataset.busy; }, 1600);
 };
-// a case closes: the windows go out one after the other, last come first out, in the way of the proposal (kind: a, b,
-// c); the words of the panel go out the same way, and the menu of the empty console lights up; then all is as before
+// a case closes: the windows go one after the other, last come first out, in the way of the proposal (kind a, b, c);
+// the words of the panel go at once, and those of the empty console light up; then all is as before
 const MENU_EMPTY = ['CASES', 'ARCHIVE'];
-const closeAll = (el, kind) => {
+const shutAll = (el, kind) => {
   const frame = el.querySelector('.mock-frame');
   if (!frame || frame.dataset.busy) return;
   frame.dataset.busy = '1';
   const q = (s) => [...frame.querySelectorAll(s)];
-  const wins = [...q('.win-oxygen'), ...q('.win-questions'), ...q('.live-left > .win'), ...q('.live-right .win').reverse(), ...q('.live-right .hint'), ...q('.live-right .rw-title'), ...q('.win-term')];
-  const panel = frame.querySelector('.cs-panel');
-  const before = panel?.innerHTML;
-  const GAP = 110;
-  wins.forEach((w, i) => setTimeout(() => w.classList.add(`leave-${kind}`), i * GAP));
-  panel?.querySelectorAll('.cs-pi').forEach((p, i) => setTimeout(() => p.classList.add(`leave-${kind}`), wins.length * GAP + i * 90));
+  const wins = [...q('.win-oxygen'), ...q('.win-questions'), ...q('.live-left > .win'), ...q('.live-right .win').reverse(), ...q('.live-right .hint, .live-right .rw-title'), ...q('.win-term')];
+  const glass = frame.querySelector('.cs-panel-in');
+  const before = glass?.innerHTML;
+  const GAP = 70;
+  // (what is not a window, the title and the hint of the reports column, simply goes)
+  wins.forEach((w, i) => setTimeout(() => w.classList.add(w.matches('.win') ? `shut-${kind}` : 'shut-b'), i * GAP));
+  const after = wins.length * GAP + 160;
   setTimeout(() => {
-    if (panel) {
-      panel.innerHTML = MENU_EMPTY.map((l, i) => `<button type="button" class="cs-pi ${i === 0 ? 'is-on' : ''}">${l}</button>`).join('');
-      panel.querySelectorAll('.cs-pi').forEach((p, i) => { p.style.animationDelay = `${i * 120}ms`; p.classList.add('btn-in'); });
-    }
-  }, wins.length * GAP + 500);
+    if (!glass) return;
+    glass.innerHTML = MENU_EMPTY.map((l, i) => `<button type="button" class="cs-pi ${i === 0 ? 'is-on' : ''}">${l}</button>`).join('');
+    glass.querySelectorAll('.cs-pi').forEach((p, i) => { p.style.animationDelay = `${120 + i * 120}ms`; p.classList.add('btn-in'); });
+  }, after);
   setTimeout(() => {
-    wins.forEach((w) => w.classList.remove(`leave-${kind}`));
-    if (panel) panel.innerHTML = before;
+    wins.forEach((w) => w.classList.remove(`shut-${kind}`, 'shut-b'));
+    if (glass) glass.innerHTML = before;
     delete frame.dataset.busy;
-  }, wins.length * GAP + 2600);
+  }, after + 2200);
 };
 const shotPlay = (html, caption, play) => ({ html, caption, play });
-const PANEL = { ledPanel: 'screen', barTilt: true };
-const CLOSE = { a: 'Si richiude nella sua riga, al buio', b: 'Si spegne come un tubo: una riga, poi un punto', c: 'Si spegne come un pulsante si accende, al contrario' };
+const PANEL = { ledPanel: 'screen', barTilt: true, panelPlace: 'center' };
+const SHUT = { a: 'Il contenuto sparisce, poi la cornice si chiude nella sua riga', b: 'Sparisce tutto insieme, di colpo', c: 'Il contenuto sparisce, poi la cornice si arrotola fino al titolo' };
 
 const problems = [
   {
     id: 'pannello',
-    title: 'Il pannello: smusso, quadretti, e il suo posto',
-    text: `<p><q>per gli angoli dei pulsanti, e se aggiungessi quello smusso?</q> · <q>i quadretti dello schermo piccolo dovrebbero essere grandi come quelli dello schermo grande</q> · <q>poi proverei a spostare los chermo sopra le altre cose, quindi appena sotto lo schermo. attenzione che tocca altri elementi</q></p>
-      <p>Le voci hanno gli angoli smussati dei pulsanti dello schermo, e i quadretti sono di 32 px come sullo schermo grande. Il pannello sta su una riga sua, appena sotto lo schermo; sotto di lui restano griglia, LED, targhetta e accensione. Sul laptop lo schermo grande perde l'altezza di quella riga, 62 px (da 672 a 610), e nessuna finestra in più deve scorrere; sul telefono il pannello aveva già una riga sua, e passa solo sopra le spie. Due modi: A, il pannello attraversa tutta la barra; B, sta nel mezzo, largo quanto le sue voci. Il lampo l'ho tenuto solo per l'accensione della pagina, come hai detto: guardalo nel primo riquadro. La mia posizione: B, perché il pannello resta un pezzo della console e non una seconda barra.</p>`,
+    title: 'Il pannello: nella barra sul laptop, sotto lo schermo sul telefono',
+    text: `<p><q>io intendevo solo su mobile, su desktop rimane inline, magari centrato? prova a mettere a destra della targhetta i led, al centro il display menu, targhetta e le righe a sinistra, non ti so dire l'ordine, fai come ha più senso</q> · <q>nell'animazione del pannello non c'è il bordo del pannello</q> · <q>sui pulsanti, lo smusso, non riprende l'outline?</q> · <q>il display su tutta la barra, in mobile, invece, fa scomparire gli altri elementi.</q></p>
+      <p>Sul laptop: a sinistra la griglia e la targhetta, al centro il pannello, a destra i LED e l'accensione. Così la targhetta, il pezzo fisso, sta con la griglia, e le spie con il pulsante che accende. Sul telefono il pannello ha la sua riga sotto lo schermo, e sotto restano griglia, LED e accensione (il difetto era mio: la riga del pannello si prendeva tutta l'altezza). Ora il bordo resta durante l'accensione, perché si accende solo il vetro dentro, e gli angoli smussati hanno il loro contorno. Guarda l'accensione nel primo riquadro.</p>`,
     screens: [
-      shotPlay(L(live({ tab: 'map' }, { ...PANEL, panelPlace: 'mid' })), 'B · Laptop: all\'apertura della pagina il pannello si accende', powerOn),
-      shot(L(empty(undefined, { ...PANEL, panelPlace: 'mid' })), 'B · Laptop: console vuota'),
-      shot(P(live({ tab: 'ask' }, { ...PANEL, panelPlace: 'mid' })), 'B · Telefono'),
-      shot(L(live({ tab: 'map' }, { ...PANEL, panelPlace: 'wide' })), 'A · Laptop: tutta la barra'),
-      shot(L(empty(undefined, { ...PANEL, panelPlace: 'wide' })), 'A · Laptop: console vuota'),
-      shot(P(empty(undefined, { ...PANEL, panelPlace: 'wide' })), 'A · Telefono: console vuota'),
-      shot(L(live({ tab: 'map' }, PANEL)), 'Il giro prima: il pannello nella barra'),
+      shotPlay(L(live({ tab: 'map' }, PANEL)), 'Laptop: all\'apertura della pagina il pannello si accende', powerOn),
+      shot(L(empty(undefined, PANEL)), 'Laptop: console vuota'),
+      shotPlay(P(live({ tab: 'ask' }, PANEL)), 'Telefono: all\'apertura della pagina', powerOn),
+      shot(P(empty(undefined, PANEL)), 'Telefono: console vuota'),
     ],
     options: [
-      { key: 'A', label: 'A · Su tutta la barra' },
-      { key: 'B', label: 'B · Nel mezzo, largo quanto le voci', rec: true },
-    ],
-  },
-  {
-    id: 'chiusura',
-    title: 'Come si chiude una finestra, e come cambia il menu',
-    text: `<p><q>quando cambiano i pulsanti invece non lo metterei, quindi per la chiusura delle finestre devi trovare un altro modo: il che mi ricorda che non abbiamo più deciso l'animazione di chiusura delle finestre.</q></p>
-      <p>Tre chiusure senza il lampo di luce dell'apertura. Ogni riquadro chiude un caso: le finestre vanno via una dopo l'altra, l'ultima arrivata per prima, poi le voci del pannello vanno via nello stesso modo e si accendono quelle della console vuota. Partono da sole; «Guarda» le ripete. La mia posizione: C, perché fa al contrario quello che hai scelto per i pulsanti (<q>A · Si accende</q>), e così entrata e uscita sono lo stesso gesto.</p>`,
-    screens: ['a', 'b', 'c'].map((k) => shotPlay(L(live({ tab: 'map' }, { ...PANEL, panelPlace: 'mid' })), `${k.toUpperCase()} · ${CLOSE[k]}`, (el) => closeAll(el, k))),
-    options: [
-      { key: 'A', label: `A · ${CLOSE.a}` },
-      { key: 'B', label: `B · ${CLOSE.b}` },
-      { key: 'C', label: `C · ${CLOSE.c}`, rec: true },
-    ],
-  },
-  {
-    id: 'barra',
-    title: 'La barra vista dall\'alto, come i suoi LED',
-    text: `<p><q>il pannello sotto fisico, lo percepisco leggermente inclinato, infatti le lucine sono rivolte verso l'alto e pure il pulsante di accensione, secondo me il display, la targhetta, le viti, che seguono invece una logica 2d, vanno aggiornate.</q></p>
-      <p>Ripresa dal giro prima, senza risposta. Vista dalla stessa altezza dei LED: quello che sporge mostra il suo fianco sotto di sé (la targhetta e le sue viti, le viti agli angoli), quello che è incassato mostra la parete in fondo sopra di sé (la griglia, il pannello). La mia posizione: A.</p>`,
-    screens: [
-      shot(L(live({ tab: 'map' }, { ledPanel: 'screen' })), 'Oggi: la targhetta, le viti e la griglia piatte'),
-      shot(L(live({ tab: 'map' }, { ledPanel: 'screen', barTilt: true })), 'A · Tutto visto dall\'alto'),
-    ],
-    options: [
-      { key: 'A', label: 'A · Tutto visto dall\'alto', rec: true },
+      { key: 'A', label: 'A · Così', rec: true },
       { key: 'B', label: 'B · Da correggere (scrivi cosa nei commenti)' },
     ],
   },
   {
-    id: 'scheda',
-    title: 'La scheda di un caso nell\'archivio, con MISSION OUTCOME_',
-    text: `<p><q>dov'è mission outcome? in cima? io prima intendevo che sulla riga case, c'è l'outcome del caso, dentro, mission outcome, riferito alla missione in sé. altrimenti era outcome e outcome, ridondante</q></p>
-      <p>Sulla riga, l'esito del caso: SUCCESSFUL, FAILED, ABANDONED. Dentro, in cima, <b>MISSION OUTCOME_</b>: <b>Successful</b> o <b>Failed</b>, poi CODE SENT_, QUESTIONS SENT_, OXYGEN LEFT_. Per un caso abbandonato la console non sa come è finita la missione: ho scritto <b>Unknown</b>, ed è una parola mia, da approvare.</p>`,
-    screens: [
-      shot(L(statusV('mission', { expand: ARCH2[0].code, docs: [] })), 'Un caso riuscito, aperto'),
-      shot(L(statusV('mission', { expand: ARCH2[1].code, docs: [] })), 'Un caso fallito, aperto'),
-      shot(L(statusV('mission', { expand: ABANDONED.code, docs: [] })), 'Il caso abbandonato, aperto'),
-      shot(L(statusV('mission', { expand: ARCH2[2].code, docs: [] })), 'Tempo scaduto, aperto'),
-    ],
+    id: 'chiusura',
+    title: 'Una chiusura netta',
+    text: `<p><q>un po' lento, poi sembra che ci sia qualcosa di invisibile che li nasconde, non è il contenuto che sparisce, e poi la finestra si restringe. poi non ha senso sui testi... impegnati a fare questa cosa bene</q> · <q>B orrendo</q> · <q>C carino ma non ha senso, io voglio una chiusura netta, non glitch.</q></p>
+      <p>Il brief, dalle tue frasi: netta, veloce, il contenuto che sparisce davvero (non coperto), niente lampi e niente sfarfallii. In tutte e tre il contenuto di una finestra sparisce in un colpo solo, e le finestre vanno via una ogni 70 millesimi, l'ultima arrivata per prima; nel pannello le voci spariscono di colpo e si accendono quelle nuove. Cambia solo la cornice: A si chiude nella sua riga in 0,14 s; B sparisce con il contenuto; C si arrotola fino al titolo in 0,14 s. Prima le sei chiusure duravano quasi il doppio. La mia posizione: A, perché è l'apertura al contrario senza il lampo, e il testo non viene mai tagliato.</p>`,
+    screens: ['a', 'b', 'c'].map((k) => shotPlay(L(live({ tab: 'map' }, PANEL)), `${k.toUpperCase()} · ${SHUT[k]}`, (el) => shutAll(el, k))),
     options: [
-      { key: 'A', label: 'A · Così, con «Unknown» per l\'abbandonato', rec: true },
-      { key: 'B', label: 'B · Così, ma un\'altra parola per l\'abbandonato (scrivila)' },
+      { key: 'A', label: `A · ${SHUT.a}`, rec: true },
+      { key: 'B', label: `B · ${SHUT.b}` },
+      { key: 'C', label: `C · ${SHUT.c}` },
     ],
   },
   {
-    id: 'life-support',
-    title: 'Quando tocchi Life Support in una domanda',
-    text: `<p><q>semplicemente rendiamo il live support non selezionabile e quando provi a selezionarlo, Nova ti dice: guarda, è offline, i sensori sono offline. Però se Nova ti scrive la mappa come compare? Ok, penso che la mappa può rimanere sotto e compare quindi la scritta di Nova. Va bene, va bene.</q></p>
-      <p>Nel gioco da adesso, in locale: Life Support e il suo portello non si scelgono, e toccandoli NOVA scrive una riga; la mappa passa sotto la sua riga, e la riga resta nella conversazione finché la domanda non parte. Non conta come lettura. La frase la ricavo dal briefing (<q>The Life Support sensors were cut from inside.</q>) e dalla scritta sulla mappa (SENSORS OFFLINE): <b>«The Life Support sensors are offline.»</b> È nuova, da approvare.</p>`,
+    id: 'scheda',
+    title: 'La scheda: CLOSED o ABANDONED sulla riga',
+    text: `<p><q>c'è ancora ripetizione tra case e mission, dicono la stessa cosa: come risolviamo. diciamo che se vogliamo la linea del case, può essere solo closed o abandoned no?</q></p>
+      <p>Sviluppo la tua: sulla riga del caso solo CLOSED o ABANDONED, che è lo stato del caso; dentro, MISSION OUTCOME_ dice com'è andata la missione: Successful o Failed. Per l'abbandonato «Unknown» resta una parola mia, da approvare. La mia posizione: A.</p>`,
     screens: [
-      shot(L(live({ tab: 'map', askStep: 1, offTap: true })), 'Laptop: toccato Life Support'),
-      shot(P(live({ tab: 'ask', askStep: 1, offTap: true }), { scroll: 'bottom' }), 'Telefono'),
-      shot(L(live({ tab: 'map', askStep: 2, offTap: true, draft: { kind: 'hatch', what: 'N-K', a: null, b: null } })), 'Poi scelto un portello: la riga resta'),
+      shot(L(statusV('closed')), 'L\'archivio'),
+      shot(L(statusV('closed', { expand: ARCH2[0].code, docs: [] })), 'Un caso riuscito, aperto'),
+      shot(L(statusV('closed', { expand: ARCH2[1].code, docs: [] })), 'Un caso fallito, aperto'),
+      shot(L(statusV('closed', { expand: ABANDONED.code, docs: [] })), 'Il caso abbandonato, aperto'),
     ],
     options: [
-      { key: 'A', label: 'A · «The Life Support sensors are offline.»', rec: true },
-      { key: 'B', label: 'B · Un\'altra frase (scrivila nei commenti)' },
+      { key: 'A', label: 'A · CLOSED o ABANDONED fuori, MISSION OUTCOME_ dentro', rec: true },
+      { key: 'B', label: 'B · Da correggere (scrivi cosa nei commenti)' },
     ],
   },
 ];
@@ -178,5 +147,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30f', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (sesto giro)', problems, onScreen,
+  id: 'kepler-9-2026-11-30g', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (settimo giro)', problems, onScreen,
 }));

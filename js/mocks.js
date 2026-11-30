@@ -2053,6 +2053,22 @@ const R1130_ROUND5 = {
   ],
 };
 
+
+const shot6 = (name, caption) => cap(caption, `<img src="docs/design/2026-11-30-review6/${name}.webp" alt="" width="720" loading="lazy" style="display:block;border:1px solid var(--line)">`);
+const R1130_ROUND6 = {
+  id: 'r1130-giro-6', title: 'Revisione, sesto giro: pannello, chiusura, barra, scheda, Life Support',
+  decided: 'la barra vista dall\'alto; la frase su Life Support è la sua', chosen: [],
+  answer: '3 · A · Tutto visto dall\'alto · 5 · B · Un\'altra frase: «"Life Support cannot be selected: its sensors are offline." qualcosa del genere», con «la mappa sta aggiungendo delle righe che si muovono verso il basso, penso non abbia senso nel terminale [...] e ne approfitto per dire che il margine superiore è veramente poco» · 1, 2, 4 · da scegliere: «io intendevo solo su mobile, su desktop rimane inline, magari centrato?» · «C carino ma non ha senso, io voglio una chiusura netta, non glitch.» · «diciamo che se vogliamo la linea del case, può essere solo closed o abandoned no?»',
+  quote: '',
+  context: 'Il sesto giro com\'era, schermata per schermata. Nel gioco da allora: la barra vista dall\'alto, la sua frase su Life Support, la mappa della conversazione senza le righe che scorrono e più staccata dalla riga sopra. Il resto continua nel settimo giro.',
+  dirs: [
+    { key: 'pannello', title: 'Il pannello su una riga sotto lo schermo (anche sul laptop: no)', note: '', frames: [1, 4, 6].map((n) => shot6(`pannello-${n}`, `Schermata ${n}`)) },
+    { key: 'chiusura', title: 'Tre chiusure senza lampo (bocciate)', note: '', frames: [1, 2, 3].map((n) => shot6(`chiusura-${n}`, `Schermata ${n}`)) },
+    { key: 'scheda', title: 'MISSION OUTCOME_ dentro, l\'esito anche fuori (ripetuto)', note: '', frames: [1, 3].map((n) => shot6(`scheda-${n}`, `Schermata ${n}`)) },
+    { key: 'ls', title: 'Life Support toccato', note: '', frames: [1, 2].map((n) => shot6(`life-support-${n}`, `Schermata ${n}`)) },
+  ],
+};
+
 // ---------- page ----------
 
 // mocks.html is the archive: what is decided, done or sent back, with every round (2026-11-30: «Do not show old cases,
@@ -2062,7 +2078,7 @@ const R1130_ROUND5 = {
 const ONLY = new URLSearchParams(location.search).get('only');
 const only = (list) => (ONLY ? list.filter((b) => ONLY.split(',').includes(b.id)) : list);
 const NOTES = only([BTN2, MAPTEXT, PORTRAITS]);
-const DECIDED = only([R1130_ROUND5, R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
+const DECIDED = only([R1130_ROUND6, R1130_ROUND5, R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
 const root = document.getElementById('mocks');
 if (root) {
 root.innerHTML = `
