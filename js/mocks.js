@@ -1230,6 +1230,7 @@ const INBOX = {
 
 const INBOX2 = {
   id: 'inbox2', title: 'La console vuota: tornare dall\'archivio, e la finestra a due linguette',
+  rejected: '«non mi piace nessuno dei due, ho paura che aggiungere tasti interferisca poi col gioco vero, perché archivio è una cosa estra, fuori dal gioco. map e reports sono funzioni primarie.» (revisione del 2026-11-30; le linguette erano già bocciate)',
   quote: '«C · L\'archivio su un tasto della barra, però come ritorniamo alla schermata iniziale? proverei anche una finestra con due linguette, e selezionando la linguetta cambia il contenuto» · poi, sulla finestra a due linguette: «risolvi quell\'orrore della doppia linguetta» · «perché la doppia linguetta è disegnata così? non basta fare due trapezi adiacenti?» · «le doppie linguette, non sono fatte come le normali linguette che abbiamo in gioco» · «le linguette bocciamo, orrende»',
   context: 'Le linguette sono bocciate (2026-11-28: «le linguette bocciamo, orrende»): la direzione C resta qui sotto solo come traccia, e non si può scegliere. Restano A e B. Tolte le linguette, la mia posizione è B, un tasto solo: ora che il tasto rosso CODE si toglie, sul telefono la barra resta su una fila (REPORTS, MAP, NOVA, BRIEFING e ARCHIVE), e il ritorno è scritto nella finestra dell\'archivio; con A i tasti sul telefono sono sei, su due file. In tutti i riquadri di A e B il tasto rosso non c\'è più, come hai scelto. Da qui il testo dei giri prima. La finestra a due linguette (direzione C) è al quarto disegno: come sono fatte le due linguette lo scegli nella tavola qui sotto, «La doppia linguetta, fatta come le linguette del gioco»; i riquadri della C mostrano la prova A di quella tavola. I disegni superati restano in fondo alla direzione C: i due trapezi («non basta fare due trapezi adiacenti?») e la linguetta tagliata da una diagonale; il primo, le due gobbe basse con il rettangolo scuro, è nell\'immagine del 2026-11-28 in docs/design. Da qui il testo di prima. Alla tua domanda: nella prova C si tornava ripremendo il tasto ARCHIVE acceso, come sul laptop BRIEFING e MAP ridanno il posto a ciò che c\'era; ma nel riquadro niente lo diceva. Qui due modi per tornare, e la finestra a due linguette che volevi provare. La mia posizione: C, le due linguette. Sono sullo schermo, dove si guarda, funzionano uguale su laptop e telefono, e la barra resta com\'è: i tasti di A e B a console piena resterebbero spenti. Costa che è l\'unica finestra con due linguette. In tutti i riquadri il titolo è quello del gioco, su due righe; il caso in arrivo e quello aperto sono come li hai approvati.',
   dirs: [
@@ -1519,6 +1520,7 @@ const repFrames = (docStyle) => [
 ];
 const ARCHREP = {
   id: 'archrep', title: 'L\'archivio: il rapporto nello stile dell\'archivio',
+  decided: 'A, chi l\'ha scritto in tre campi', chosen: 'rows', answer: 'A · Chi l\'ha scritto in tre campi (revisione del 2026-11-30)',
   quote: '«nei casi dell\'archivio, siccome è già tutto molto schematico, ha senso che la scheda dei report sia diversa, matching lo stile dell\'archivio»',
   context: 'Dentro un caso d\'archivio il rapporto aperto mostrava la carta dell\'equipaggio: ritratto, nome in grande, ruolo, ID in un riquadro, PERSONNEL FILE (primo riquadro, com\'era). Qui è scritto come il resto dell\'archivio: righe di testo, nessun ritratto, nessuna cornice. Due modi di dire chi l\'ha scritto, tutti e due con parole che l\'app ha già. La mia posizione: A, perché è scritto come la scheda del caso che gli sta sopra (OUTCOME_, CODE SENT_…), e l\'ID, che serve per il codice, ha la sua riga. Una cosa che tolgo e dichiaro: da qui non si apre più la scheda personale del membro (PERSONNEL FILE). Nell\'archivio si rilegge un caso chiuso; se la vuoi, è una riga in più sotto il testo.',
   common: [
@@ -1947,6 +1949,41 @@ const fontsBoard = `
     </div>
   </section>`;
 
+
+// ---------- the review of 2026-11-30: the problems closed, as they were seen (review.html, frozen images) ----------
+
+const shotOf = (name, caption) => cap(caption, `<img src="docs/design/2026-11-30-review/${name}.webp" alt="" width="720" loading="lazy" style="display:block;border:1px solid var(--line)">`);
+const R1130_KEPLER = {
+  id: 'r1130-kepler-9', title: 'Quale Kepler-9 sta chiamando (revisione)',
+  decided: 'A, la prima frase dice la stazione', chosen: 'A', answer: 'A · La prima frase dice la stazione',
+  quote: '«differenziamo i kepler-9, è possibile? altrimenti nova dice "Mission Control, this is NOVA on Kepler-9." ma quale dei tanti lol» · «NOVA ON KEPLER-9 / NOVA > Mission Control, this is NOVA on Kepler-9. > ripetitivo»',
+  context: 'Nel gioco dal 2026-11-30: «Mission Control, this is station K9-7UQ8.», con il numero del caso che chiama, che esiste già prima di ACCEPT. Il titolo resta «NOVA ON KEPLER-9». Le immagini sono la revisione com\'era.',
+  dirs: [
+    { key: 'A', title: 'A · La prima frase dice la stazione', note: '', frames: [2, 3, 4].map((n) => shotOf(`kepler-9-${n}`, `Revisione, schermata ${n}`)) },
+    { key: 'B', title: 'B · Il titolo dice la stazione', note: '', frames: [5, 6].map((n) => shotOf(`kepler-9-${n}`, `Revisione, schermata ${n}`)) },
+  ],
+};
+const R1130_SENSORS = {
+  id: 'r1130-sensori', title: 'Perché NOVA risponde solo a 2 domande (revisione)',
+  decided: 'A, i registri dei sensori, con le frasi corrette', chosen: 'A', answer: 'A · I registri dei sensori · «"I can read them only 2 times". 2 more times implica che prima ci sono state altre letture, ma nova non dice nulla nel briefing sui sensori di utile, quindi ometterei il more. Dopo la prima lettura ci sta dire 1 more time. "Only the lockout code can still be sent." Non ha senso dirlo, tanto non è più il link il problema»',
+  quote: '«nova è troppo talkative per avere una connessione limitata lol» · «ok ci sta, ma perché?»',
+  context: 'Nel gioco e in docs/story.md dal 2026-11-30, con le tue correzioni: «The saboteur tried to destroy the sensor logs. They are failing: I can read them only 2 times.»; negli appunti «SENSOR LOGS_ Damaged · 2 questions»; dopo la prima domanda «I can read the sensor logs 1 more time.»; finite le domande «I can\'t read the sensor logs any more.». Prima della prima domanda NOVA non ripete più il numero (lo ha appena detto nel briefing). Le immagini sono la revisione com\'era, con le frasi di allora.',
+  dirs: [
+    { key: 'A', title: 'A · I registri dei sensori', note: '', frames: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => shotOf(`sensori-${n}`, `Revisione, schermata ${n}`)) },
+    { key: 'B', title: 'B · Il collegamento, come oggi', note: '', frames: [] },
+  ],
+};
+const R1130_EMPTY = {
+  id: 'r1130-svuotare', title: 'Svuotare l\'archivio di una console condivisa (revisione)',
+  decided: 'B, dagli strumenti di sviluppo', chosen: 'B', answer: 'B · Si svuota dagli strumenti di sviluppo',
+  quote: '',
+  context: 'Un pulsante accanto a «Export CSV» negli strumenti di sviluppo (?dev=1), che chi gioca non vede. Si costruisce con l\'archivio nel gioco.',
+  dirs: [
+    { key: 'A', title: 'A · Non si svuota', note: '', frames: [] },
+    { key: 'B', title: 'B · Si svuota dagli strumenti di sviluppo', note: '', frames: [1, 2].map((n) => shotOf(`svuotare-${n}`, `Revisione, schermata ${n}`)) },
+  ],
+};
+
 // ---------- page ----------
 
 // mocks.html is the archive: what is decided, done or sent back, with every round (2026-11-30: «Do not show old cases,
@@ -1956,7 +1993,7 @@ const fontsBoard = `
 const ONLY = new URLSearchParams(location.search).get('only');
 const only = (list) => (ONLY ? list.filter((b) => ONLY.split(',').includes(b.id)) : list);
 const NOTES = only([BTN2, MAPTEXT, PORTRAITS]);
-const DECIDED = only([LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
+const DECIDED = only([R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
 const root = document.getElementById('mocks');
 if (root) {
 root.innerHTML = `
@@ -2210,4 +2247,4 @@ root.querySelectorAll('[data-scroll]').forEach((frame) => {
 
 }
 
-export { c, SAMPLE, NEXT, MIN, phone, laptop, cap, chosen, liveState, BASE, HELD, LOG1, LOG2, ARCH2, INBOX2, ARCHREP };
+export { phone, laptop, cap, chosen, liveState, BASE, HELD, ARCH2 };

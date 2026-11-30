@@ -106,6 +106,7 @@ function view() {
     shell: 'deck', deck: 'retro', fx: ['crt'], deckBar: 'leds', ledStyle: 'b',
     flow: 'live', endLive: true,
     stage: state.phase === 'play' || state.phase === 'ending' ? state.stage : -1,
+    nextCode: state.nextCode,
     reportStyle: 'crewwin', askUi: 'thread', mapDetail: { holo: 4, info: 'fields', plan: PLAN },
     codeAlt: 'nova', noCodeKey: true, codeAsk: 'modal',
     reply: state.phase === 'ending' ? replyLines() : null,
@@ -177,6 +178,8 @@ function render() {
   const title0 = root.querySelector('.home-title');
   const titleBox = title0?.getBoundingClientRect();
   startClock();
+  // the case that is calling has its number before ACCEPT: NOVA names her station with it (2026-11-30)
+  if (!state.nextCode) state.nextCode = randomCode();
   // the model sways on the page's clock, not from the moment it was drawn: drawing it again leaves it where it was
   root.style.setProperty('--holo-t', `${-Math.round((((performance.now() + swayShift) % 10000) + 10000) % 10000)}ms`);
   root.innerHTML = screen(view());
@@ -622,9 +625,10 @@ const freshDraft = () => ({ kind: 'hatch', what: null, a: null, b: null }); // n
 
 function newGame(code) {
   const keepFont = state.font;
+  const calling = state.nextCode;
   state = newState();
   state.font = keepFont;
-  state.code = code || randomCode();
+  state.code = code || calling || randomCode();
   state.startedAt = Date.now(); // (the date and time of the game in the export)
   theCase = generateCase(state.code);
   // (the oxygen does not run yet: it starts with the line in which NOVA says it does, see startClock)

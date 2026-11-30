@@ -35,13 +35,13 @@ The web app is Mission Control's console, in contact with NOVA.
 
 At 03:00, someone in Life Support sabotages the oxygen recycler. It shuts down, damaged but not destroyed: it can still be restarted.
 
-Before that, the saboteur disconnected the Life Support sensors by hand, from inside. They also damaged the link between the station and Mission Control.
+Before that, the saboteur disconnected the Life Support sensors by hand, from inside. They also tried to destroy the sensor logs by hand. The logs can't be rewritten, but they are damaged and failing: NOVA can read them only 2 times.
 
 At 03:00 the emergency lockdown starts on its own. It is mechanical and not connected to the network. Every module seals, and everyone stays where they were. Whoever is sealed in Life Support is next to the reserve tanks and will survive. Nobody else will. The crew has 10 minutes of oxygen.
 
 ## NOVA calls Mission Control
 
-NOVA calls Mission Control, and Mission Control accepts the transmission. NOVA explains what happened, why she needs the lockout code (see «Why NOVA needs the code»), and says the countdown has already started.
+NOVA calls Mission Control and names her station by the number of its case («Mission Control, this is station K9-7UQ8.»), and Mission Control accepts the transmission. NOVA explains what happened, why she needs the lockout code (see «Why NOVA needs the code»), and says the countdown has already started.
 
 NOVA asked each crew member where they were. Their written reports arrive at the console one at a time. Exactly one report is false: the saboteur's.
 
@@ -51,9 +51,9 @@ The station has no record of calls. The sensors record hatches and motion, nothi
 
 No report claims a console action, true or false: every console action records who did it, so NOVA would know at once, same as calls. Reports describe hands-on tasks that need no console login, like checking wiring or a part by hand.
 
-## The damaged link
+## The damaged sensor logs
 
-The damaged link will carry only 2 questions and one lockout code.
+NOVA can read the damaged sensor logs only 2 times: Mission Control has 2 questions. (Until 2026-11-30 the saboteur had damaged the link instead, which would carry 2 questions and the code; changed after «nova è troppo talkative per avere una connessione limitata».)
 
 - NOVA answers yes or no, and only about sensor data.
 - The console builds each question from a place on the station map and a 10-minute window, so it can't ask about names or report numbers. Life Support can't be chosen: its sensors are offline, and the console doesn't send a question NOVA could only refuse.
@@ -64,8 +64,8 @@ The damaged link will carry only 2 questions and one lockout code.
 - So NOVA has to lock the saboteur out first. NOVA can't lock out the whole crew: its safety protocol lets it revoke access for one person only, and only on Mission Control's order. Deciding who is guilty is up to the humans.
 - The saboteur works by hand, not as a hacker, so once locked out they can't get around it. After the restart, the recycler controls respond only to authorised access, and NOVA seals the maintenance panel.
 - If the saboteur is ECHO-7, locking it out means NOVA shuts the android down.
-- The lockout code is the number of the false report followed by the saboteur's ID. For example, report 2 and ID 27 give 227. The ID tells NOVA whom to lock out. There is one attempt, because the link carries one code only.
-- Mission Control's console knows who is on the crew and who wrote each report, and it checks the code before sending it, because the link carries few transmissions. If the code has a report number that doesn't exist (there are only reports 1 to 4) or an ID that isn't on the crew, or a report number that doesn't match the ID, the console flags it and doesn't send it, so the attempt isn't used.
+- The lockout code is the number of the false report followed by the saboteur's ID. For example, report 2 and ID 27 give 227. The ID tells NOVA whom to lock out. There is one attempt: NOVA's safety protocol lets it revoke access for one person only.
+- Mission Control's console knows who is on the crew and who wrote each report, and it checks the code before sending it, because there is one attempt. If the code has a report number that doesn't exist (there are only reports 1 to 4) or an ID that isn't on the crew, or a report number that doesn't match the ID, the console flags it and doesn't send it, so the attempt isn't used.
 
 ## How it ends
 

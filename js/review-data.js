@@ -3,13 +3,11 @@
 // game's own, drawn by the same functions as the game and the archive (js/mocks.js); where a proposal changes only a
 // text, the screen of today is drawn and that text is changed on it (fix()).
 import { mountReview } from '../review/review.js';
-import { BRIEFING_DONE } from './texts.js';
-import { c, SAMPLE, phone, laptop, cap, chosen, liveState, BASE, HELD, LOG1, LOG2, INBOX2, ARCHREP } from './mocks.js';
+import { phone, laptop, chosen, liveState, BASE, HELD, ARCH2 } from './mocks.js';
 
 // the console as the game is today (js/app.js): the code from NOVA's conversation, asked about in a window, no red key
 const game = (extra = {}) => chosen({ codeAlt: 'nova', noCodeKey: true, codeAsk: 'modal', ...extra });
 const home = (extra = {}) => game({ flow: 'live', stage: -1, state: liveState(-1), ...extra });
-const live = (stage, s = {}, extra = {}) => game({ flow: 'live', stage, state: liveState(stage, s), ...extra });
 const L = (view, opts = {}) => laptop(view, { cls: BASE, big: true, ...opts });
 const P = (view, opts = {}) => phone(view, { cls: BASE, ...opts });
 
@@ -18,7 +16,6 @@ const fromFig = (fig, prefix = '') => {
   const m = fig.match(/^<figure class="mock-fig">([\s\S]*)<figcaption>([\s\S]*?)<\/figcaption><\/figure>$/);
   return m ? { html: m[1], caption: prefix + m[2] } : { html: fig, caption: prefix };
 };
-const dir = (board, key) => board.dirs.find((d) => d.key === key);
 
 // what a proposal changes on a screen of today: [text found, HTML put in its place] or [selector, HTML]
 const norm = (t) => t.replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
@@ -39,116 +36,40 @@ function reveal(el, text) {
 }
 const shot = (html, caption, changes = [], then = null) => ({ html, caption, after: (el) => { fix(el, changes); then?.(el); } });
 
-// ---------- the Kepler-9 that calls ----------
-const HELLO = 'Mission Control, this is NOVA on Kepler-9.';
-const helloA = [[HELLO, `Mission Control, this is station&nbsp;${SAMPLE}.`]];
-const titleB = [['NOVA ON KEPLER-9', `NOVA // ${SAMPLE}`]];
-
-// ---------- the 2 questions: the link, or the sensor logs ----------
-const OLD = {
-  line: 'The saboteur also damaged our link. It will carry only 2 questions and the lockout code.',
-  one: 'The link will carry 1 question and the lockout code.',
-  full: 'Link capacity reached. Only the lockout code can still be sent.',
-};
-const NEW = {
-  line: 'The saboteur tried to destroy the sensor logs. They are failing: I can read them only <b class="key">2&nbsp;more times</b>.',
-  note: '<dt>SENSOR LOGS_</dt><dd><span>Damaged</span><span>2&nbsp;questions</span></dd>',
-  one: 'I can read the sensor logs 1&nbsp;more&nbsp;time.',
-  full: 'I can\'t read the sensor logs any more. Only the lockout code can still be&nbsp;sent.',
-};
-const sensors = (changes, text) => (el) => reveal(el, text);
-
 const problems = [
   {
     id: 'archivio',
-    title: 'Come si apre l\'archivio, e come si torna ai casi',
-    text: `<p>Le linguette sono bocciate (<q>le linguette bocciamo, orrende</q>). Restano le due prove con un tasto sulla barra, che ora non ha più il tasto rosso CODE.</p>
-      <p>La mia posizione: B. Sul telefono la barra resta su una fila (REPORTS, MAP, NOVA, BRIEFING, ARCHIVE), e il ritorno è scritto nella finestra dell'archivio.</p>`,
+    title: 'Come si arriva all\'archivio, senza tasti',
+    text: `<p><q>non mi piace nessuno dei due, ho paura che aggiungere tasti interferisca poi col gioco vero, perché archivio è una cosa estra, fuori dal gioco. map e reports sono funzioni primarie.</q></p>
+      <p>Il brief è il tuo: niente tasti, e l'archivio fuori dal gioco, solo a console vuota, mai durante un caso. Tre modi, dal più visibile al meno. La mia posizione: A, una riga sola, che chi gioca nota solo se la cerca. Le linguette e i tasti sono nell'archivio delle tavole.</p>`,
     screens: [
-      ...dir(INBOX2, 'keys2').frames.map((f) => fromFig(f, 'A · ')),
-      ...dir(INBOX2, 'toggle').frames.map((f) => fromFig(f, 'B · ')),
+      shot(L(home({ saved: HELD, cases: { style: 'link', archive: ARCH2 } })), 'A · Laptop: «ARCHIVE · 4» a destra del titolo della chiamata'),
+      shot(L(home({ saved: HELD, cases: { style: 'link', tab: 'archive', archive: ARCH2 } })), 'A · Toccato: l\'archivio al posto della chiamata, «CASES» per tornare'),
+      shot(P(home({ saved: HELD, cases: { style: 'link', archive: ARCH2 } })), 'A · Telefono'),
+      shot(L(home({ saved: HELD, cases: { style: 'stack', archive: ARCH2 } })), 'B · Laptop: l\'archivio chiuso, sotto la chiamata'),
+      shot(L(home({ saved: HELD, cases: { style: 'stack', archive: ARCH2, fold: true } })), 'B · L\'archivio aperto sul posto (la colonna scorre)'),
+      shot(P(home({ saved: HELD, cases: { style: 'stack', archive: ARCH2 } })), 'B · Telefono'),
+      shot(L(home({ saved: HELD })), 'C · La console vuota come oggi: l\'archivio non c\'è'),
     ],
     options: [
-      { key: 'A', label: 'A · Due tasti, CASES e ARCHIVE', note: 'Il tasto acceso dice dove sei; si torna premendo CASES. Sul telefono i tasti diventano sei, su due file.' },
-      { key: 'B', label: 'B · Un tasto ARCHIVE, e «CASES» nella sua finestra', rec: true, note: 'Si torna toccando «CASES» in alto a destra, o ripremendo ARCHIVE. Sul telefono cinque tasti, su una fila.' },
-    ],
-  },
-  {
-    id: 'rapporto',
-    title: 'Un rapporto riletto dentro un caso d\'archivio',
-    text: `<p><q>nei casi dell'archivio, siccome è già tutto molto schematico, ha senso che la scheda dei report sia diversa, matching lo stile dell'archivio</q></p>
-      <p>La carta dell'equipaggio (ritratto, nome in grande, ID in un riquadro) diventa righe di testo, come la scheda del caso sopra. La mia posizione: A, perché l'ID, che serve per il codice, ha la sua riga. In tutte e due non si apre più la scheda personale (PERSONNEL FILE): se la vuoi, è una riga in più.</p>`,
-    screens: [
-      fromFig(ARCHREP.common[0], 'Oggi · '),
-      ...dir(ARCHREP, 'rows').frames.map((f) => fromFig(f, 'A · ')),
-      ...dir(ARCHREP, 'line').frames.map((f) => fromFig(f, 'B · ')),
-    ],
-    options: [
-      { key: 'A', label: 'A · Chi l\'ha scritto in tre campi', rec: true, note: 'NAME_, ROLE_ e ID_, uno per riga come OUTCOME_ e CODE SENT_; sotto, il testo.' },
-      { key: 'B', label: 'B · Chi l\'ha scritto su una riga', note: 'Nome, ruolo e ID separati da un punto, poi il testo. L\'ID è in mezzo alla riga.' },
-    ],
-  },
-  {
-    id: 'kepler-9',
-    title: 'Quale Kepler-9 sta chiamando',
-    text: `<p><q>differenziamo i kepler-9, è possibile? altrimenti nova dice "Mission Control, this is NOVA on Kepler-9." ma quale dei tanti lol</q> · <q>NOVA ON KEPLER-9 / NOVA > Mission Control, this is NOVA on Kepler-9. > ripetitivo</q></p>
-      <p>Nella storia ogni stazione è un caso con il suo numero. La mia posizione: A, perché toglie anche la ripetizione. In tutte e due il numero del caso esiste già prima di ACCEPT.</p>`,
-    screens: [
-      shot(L(home()), 'Oggi · Laptop'),
-      shot(L(home()), 'A · Laptop: la prima frase dice la stazione', helloA),
-      shot(P(home()), 'A · Telefono', helloA),
-      shot(L(live(3)), 'A · Mentre NOVA scrive il briefing', helloA),
-      shot(L(home()), 'B · Laptop: il titolo dice la stazione', titleB),
-      shot(P(home()), 'B · Telefono', titleB),
-    ],
-    options: [
-      { key: 'A', label: 'A · La prima frase dice la stazione', rec: true, note: `«Mission Control, this is station ${SAMPLE}.» Il titolo resta «NOVA ON KEPLER-9».` },
-      { key: 'B', label: 'B · Il titolo dice la stazione', note: `Il titolo diventa «NOVA // ${SAMPLE}», la frase resta quella di oggi; NOVA si ripete ancora.` },
-    ],
-  },
-  {
-    id: 'sensori',
-    title: 'Perché NOVA risponde solo a 2 domande',
-    text: `<p><q>nova è troppo talkative per avere una connessione limitata lol</q> · <q>ok ci sta, ma perché?</q></p>
-      <p>Il perché viene dalla storia: i registri dei sensori sono scritti una volta sola, come una scatola nera, e chi sabota lavora a mano. Prova a distruggerli, ma restano danneggiati: NOVA può leggerli ancora 2 volte. Sono quattro frasi, a sinistra oggi e la proposta; cambia anche il paragrafo «The damaged link» di docs/story.md. Le istruzioni non servono altro: le tue modifiche suggerite tolgono già il collegamento.</p>`,
-    screens: [
-      shot(L(live(BRIEFING_DONE)), 'Oggi · Il briefing', [], (el) => reveal(el, OLD.line)),
-      shot(L(live(BRIEFING_DONE)), 'Proposta · Il briefing', [[OLD.line, NEW.line]], (el) => reveal(el, 'sensor logs')),
-      shot(L(live(BRIEFING_DONE, { tab: 'briefing' })), 'Oggi · Gli appunti del caso (tasto BRIEFING)'),
-      shot(L(live(BRIEFING_DONE, { tab: 'briefing' })), 'Proposta · Gli appunti del caso', [['@[data-note="link"]', NEW.note]]),
-      shot(L(live(BRIEFING_DONE, { log: LOG1, openReports: [] })), 'Oggi · Dopo la prima risposta'),
-      shot(L(live(BRIEFING_DONE, { log: LOG1, openReports: [] })), 'Proposta · Dopo la prima risposta', [[OLD.one, NEW.one]]),
-      shot(L(live(BRIEFING_DONE, { log: LOG2, openReports: [] })), 'Oggi · Finite le domande'),
-      shot(L(live(BRIEFING_DONE, { log: LOG2, openReports: [] })), 'Proposta · Finite le domande', [[OLD.full, NEW.full]]),
-    ],
-    options: [
-      { key: 'A', label: 'A · I registri dei sensori', rec: true, note: 'Le quattro frasi nuove nel gioco, e il paragrafo nella storia.' },
-      { key: 'B', label: 'B · Il collegamento, come oggi' },
+      { key: 'A', label: 'A · Una riga, «ARCHIVE · 4», nella finestra della chiamata', rec: true, note: 'Solo a console vuota. L\'archivio prende il posto della chiamata; «CASES» torna indietro.' },
+      { key: 'B', label: 'B · L\'archivio come striscia chiusa sotto la chiamata', note: 'Si apre sul posto, come un rapporto. Una finestra in più sulla console vuota.' },
+      { key: 'C', label: 'C · Solo negli strumenti di sviluppo', note: 'Chi gioca non lo vede mai; lo apre chi gestisce la console, accanto a «Export CSV».' },
     ],
   },
   {
     id: 'caso-aperto',
     title: 'Il caso aperto, quando ne accetti uno nuovo',
-    text: `<p>Riaprendo la pagina con un caso lasciato aperto, la console mostra il caso aperto (CONTINUE) e la chiamata nuova (ACCEPT). Oggi nel gioco ACCEPT fa perdere il caso aperto: non entra nell'archivio, perché non ha un esito, e nell'export resta «Not finished».</p>
-      <p>La mia posizione: B, com'è oggi. A vuol dire due casi vivi insieme, con l'ossigeno del primo che scende mentre giochi il secondo.</p>`,
+    text: `<p><q>considerando che teniamo un caso aperto solo per permettere a ricariche della pagina accidentali, di riprendere il gioco, se avvii un gioco nuovo, il caso vecchio non lo puoi più riprendere, cosa cambia tra entrare nell'archivio o solo nell'export?</q></p>
+      <p>Alla tua domanda: per chi gioca, solo se il caso abbandonato compare nell'elenco dell'archivio. Nell'export c'è comunque, come «Not finished». Nell'archivio comparirebbe con un esito che non ha avuto, oppure con un esito nuovo, «Not finished», da scrivere anche nella scheda del caso.</p>
+      <p>La mia posizione: B. Con la tua lettura (il caso aperto serve solo a riprendere dopo una ricarica) non c'è niente da archiviare: si perde, come oggi, e resta solo nell'export.</p>`,
     screens: [
       shot(L(home({ saved: HELD })), 'Laptop: il caso aperto e la chiamata nuova'),
       shot(P(home({ saved: HELD })), 'Telefono'),
     ],
     options: [
-      { key: 'A', label: 'A · Resta aperto, con l\'ossigeno che scende', note: 'Si riprende con CONTINUE; se l\'ossigeno finisce si chiude da solo («Time up») ed entra nell\'archivio.' },
-      { key: 'B', label: 'B · Si perde, come oggi', rec: true, note: 'Non entra nell\'archivio; nell\'export resta «Not finished».' },
-    ],
-  },
-  {
-    id: 'svuotare',
-    title: 'Svuotare l\'archivio di una console condivisa',
-    text: `<p>Al festival la stessa console passa da un gruppo all'altro, e l'archivio tiene i casi di tutti. Ogni caso ha un numero suo, quindi rileggere il caso di un altro gruppo non svela il proprio.</p>
-      <p>La mia posizione: B. Chi gioca non vede niente di nuovo; a fine giornata si esporta, poi si svuota.</p>`,
-    screens: dir(INBOX2, 'toggle').frames.slice(1).map((f) => fromFig(f, 'L\'archivio · ')),
-    options: [
-      { key: 'A', label: 'A · Non si svuota', note: 'I casi restano su quel computer finché non si cancellano i dati del browser.' },
-      { key: 'B', label: 'B · Si svuota dagli strumenti di sviluppo', rec: true, note: 'Un pulsante accanto a «Export CSV» (?dev=1), che chi gioca non vede.' },
+      { key: 'A', label: 'A · Entra nell\'archivio, come «Not finished»', note: 'Un esito in più nell\'elenco e nella scheda del caso.' },
+      { key: 'B', label: 'B · Si perde, come oggi, e resta nell\'export', rec: true, note: 'Nell\'archivio solo i casi chiusi da un codice o dal tempo.' },
     ],
   },
 ];
@@ -163,5 +84,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30', problems, onScreen,
+  id: 'kepler-9-2026-11-30b', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (secondo giro)', problems, onScreen,
 }));

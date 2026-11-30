@@ -6,13 +6,18 @@ import { CREW, PEOPLE, ECHO_ROLE, MOD_NAME, HATCH_NAME, HATCH_OF, fmtTime, prng 
 // ---------- NOVA ----------
 
 export const BRIEFING = [
-  'Mission Control, this is NOVA on Kepler-9.',
+  // her station is named by the number of its case (2026-11-30, review «kepler-9»: «A · La prima frase dice la
+  // stazione», after «differenziamo i kepler-9 [...] ma quale dei tanti lol»); {code} is filled in by ui.js
+  'Mission Control, this is station {code}.',
   'At 03:00 the oxygen recycler in Life Support was sabotaged. The station went into lockdown: every module is sealed, and each crew member is locked in where they were.',
   'Whoever was in Life Support is the saboteur. Its reserve tanks will keep them alive. Nobody else will make it.',
   'I asked the crew where they were. One report is false.',
   'The Life Support sensors were cut from inside. I can answer yes/no questions on every other sensor: hatch openings and motion. No sensor records names.',
   // (no refused question since 2026-11-28: Life Support can't be chosen on the map of a question)
-  'The saboteur also damaged our link. It will carry only 2 questions and the lockout code.',
+  // the 2 questions are 2 readings of the damaged sensor logs (2026-11-30, review «sensori»: «A · I registri dei
+  // sensori», with «"I can read them only 2 times". 2 more times implica che prima ci sono state altre letture»;
+  // until then the saboteur had damaged the link, and «nova è troppo talkative per avere una connessione limitata»)
+  'The saboteur tried to destroy the sensor logs. They are failing: I can read them only 2 times.',
   // update 3 (24/11): why she needs the code
   'I can restart the recycler from here, but the saboteur is sealed in Life Support and would shut it down again. I can\'t lock out the whole crew: my safety protocol lets me revoke access for one person only, and only on your order. Send me the lockout code and I will lock them out before the restart.',
   'Lockout code: the number of the false report, followed by the saboteur\'s ID. One attempt.',
@@ -26,7 +31,7 @@ export const BRIEFING_PARTS = [
   { id: 'saboteur', label: 'SABOTEUR_', text: BRIEFING[2], keys: ['Whoever was in Life Support is the saboteur.'] },
   { id: 'reports', label: 'REPORTS_', text: BRIEFING[3], keys: ['One report is false.'] },
   { id: 'sensors', label: 'SENSORS_', text: BRIEFING[4], keys: ['hatch openings', 'motion', 'No sensor records names.'] },
-  { id: 'link', label: 'LINK_', text: BRIEFING[5], keys: ['2 questions'] },
+  { id: 'link', label: 'SENSOR LOGS_', text: BRIEFING[5], keys: ['2 times'] },
   { id: 'lockout', text: BRIEFING[6], keys: [] },
   { id: 'code', label: 'CODE_', text: BRIEFING[7], keys: ['the number of the false report', 'the saboteur\'s ID', 'One attempt.'] },
   { id: 'oxygen', label: 'OXYGEN_', text: BRIEFING[8], keys: ['10 minutes'] },

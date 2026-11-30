@@ -466,6 +466,8 @@ export const mcIcon = () => pixels([
   'a.a.....a...', '.a.......a..', '..a.....a...', '...aaaaa....', '.....a......', '...aaaaa....',
 ], { a: 'var(--amber)' }, 'who-icon');
 
+// her first line, with the station named by its case number (texts.js: {code})
+const hello = (code) => ({ ...BRIEFING_PARTS[0], text: BRIEFING_PARTS[0].text.replace('{code}', code || 'K9-????'), keys: [] });
 const keyed = (part) => {
   // "Kepler-9" never breaks at its hyphen, and the last two words of a part stay together. The words are tied before
   // any tag is written: tied afterwards, the space inside a tag that ends the line was taken for the last one, and
@@ -650,7 +652,7 @@ export function askPanel(state, c, where = 'chips', detail = {}, timeUi = 'selec
     <div class="preview">&gt; ${!d.what ? (where === 'tap' ? 'Tap a hatch or a module.' : `Choose ${d.kind === 'hatch' ? 'a hatch' : 'a module'}.`) : d.b <= d.a ? 'The end of the window must come after the start.' : esc(questionText(q))}</div>
     <div class="actions">${btn(`SEND QUESTION`, 'send-question', { cls: 'btn-primary', disabled: !valid })}
       <span class="note">Uses 1 of ${MAX_QUESTIONS}. ${left} left.</span></div>`
-    : log(['&gt; Link capacity reached. Only the lockout code can still be sent.'], 'nova');
+    : log(['&gt; I can\'t read the sensor logs any more.'], 'nova');
 
   const history = state.log.length ? state.log.map((e, i) => `
       <div class="qa">
@@ -685,7 +687,9 @@ function askTerm(state, mode, detail, intro = null) {
   const place = d.what ? (HATCH_NAME[d.what] ? `${HATCH_NAME[d.what]} hatch` : MOD_NAME[d.what]) : '';
   const model = mapSvg(d.what, { act: 'draft-place', cls: 'map-pick', detail: opens ? { ...detail, noproj: true } : detail });
   const send = `<div class="actions">${btn('SEND QUESTION', 'send-question', { cls: 'btn-primary', disabled: !d.what })}<span class="note">Uses 1 of ${MAX_QUESTIONS}. ${left} left.</span></div>`;
-  let briefing = mode === 'thread' ? ['hello', 'situation', 'saboteur', 'reports'].map((id) => row('nova', keyed(BPARTS[id]))).join('') : '';
+  // (her first line names the station by the number of its case: the one calling, or the one open)
+  const station = intro?.stage < 0 ? intro?.next || intro?.c?.code : intro?.c?.code || intro?.next;
+  let briefing = mode === 'thread' ? ['hello', 'situation', 'saboteur', 'reports'].map((id) => row('nova', keyed(id === 'hello' ? hello(station) : BPARTS[id]))).join('') : '';
   if (intro) {
     const n = Math.min(intro.stage, BRIEFING_PARTS.length - 1);
     // the reports she attaches are lines of text, as a terminal lists files, not boxes
@@ -695,7 +699,7 @@ function askTerm(state, mode, detail, intro = null) {
     // { hold }: she has written the line she is on and waits for it
     const ack = intro.ack && intro.stage >= 0 ? intro.ack : null;
     const last = BRIEFING_PARTS.length - 1;
-    briefing = BRIEFING_PARTS.slice(0, Math.max(0, n) + 1).map((part, i) => row('nova', `${keyed(part)}${i === n && intro.stage < BRIEFING_DONE && intro.stage >= 0 && !ack?.hold ? '<span class="tl-cur"></span>' : ''}`, part.id === 'reports' ? files : '')
+    briefing = BRIEFING_PARTS.slice(0, Math.max(0, n) + 1).map((part, i) => row('nova', `${keyed(part.id === 'hello' ? hello(station) : part)}${i === n && intro.stage < BRIEFING_DONE && intro.stage >= 0 && !ack?.hold ? '<span class="tl-cur"></span>' : ''}`, part.id === 'reports' ? files : '')
       + (ack && i > 0 && i < last && (i < n || intro.stage >= BRIEFING_DONE) ? row('mc', 'Copy.') : '')
       + (ack?.hold && i === n ? row('mc', '<span class="tl-cur"></span>', `<div class="actions">${btn('COPY', 'ack', { cls: 'btn-primary' })}</div>`, 'tl-draft') : '')).join('');
     if (intro.stage < 0) {
@@ -718,7 +722,7 @@ function askTerm(state, mode, detail, intro = null) {
       if (s && homeAlt !== 'row') {
         const call = (tag) => win('NOVA ON KEPLER-9', `<div class="term">${briefing}<div class="tl-accept"><span class="hc-tag">${tag}</span>${btn('ACCEPT', 'accept')}</div></div>`, { cls: 'win-ask win-term' });
         if (homeAlt === 'two') {
-          return `<div class="req-two">${win('NOVA ON KEPLER-9', `<div class="term">${row('nova', esc(s.last || BRIEFING_PARTS[0].text))}<div class="tl-accept">${openTag}${cont}</div></div>`, { cls: 'win-ask win-term' })}
+          return `<div class="req-two">${win('NOVA ON KEPLER-9', `<div class="term">${row('nova', esc(s.last || hello(intro.next).text))}<div class="tl-accept">${openTag}${cont}</div></div>`, { cls: 'win-ask win-term' })}
             ${call(`CASE ${esc(intro.next)} · INCOMING TRANSMISSION`)}</div>`;
         }
         return `${win(`CASE ${esc(s.code)}`, `<div class="held-row"><span class="hc-tag hc-tag-still">OXYGEN&nbsp;<span data-timer>${fmtClock(s.remainingMs)}</span></span>${cont}</div>`, { cls: 'win-held' })}${call('INCOMING TRANSMISSION')}`;
@@ -741,7 +745,9 @@ function askTerm(state, mode, detail, intro = null) {
   const codeBtn = codeNova ? btn('CODE', 'code-step', { cls: 'btn-danger', attrs: 'data-v="1"' }) : '';
   // (an ID never breaks from its number, and the last two words of a line stay together)
   const reply = (intro?.reply || []).map((l) => row('nova', esc(l).replace(/ID (\d+)/g, 'ID&nbsp;$1').replace(/ (\S+)$/, '&nbsp;$1'), '', 'tl-reply')).join('');
-  const quiet = row('nova', `The link will carry ${left} ${left === 1 ? 'question' : 'questions'} and the lockout code.`)
+  // (2026-11-30: «Dopo la prima lettura ci sta dire 1 more time»; the 2 questions are readings of the sensor logs)
+  // (before the first reading there is nothing to add: her briefing has just said «I can read them only 2 times»)
+  const quiet = (left < MAX_QUESTIONS ? row('nova', left === 1 ? 'I can read the sensor logs 1&nbsp;more&nbsp;time.' : `I can read the sensor logs ${left}&nbsp;more&nbsp;times.`) : '')
     + row('mc', '<span class="tl-cur"></span>', `<div class="actions">${btn('NEW QUESTION', 'ask-step', { cls: 'btn-primary', attrs: 'data-v="1"' })}${codeBtn}</div>`, 'tl-draft');
   const hint = 'Tap a hatch to ask if it opened, or a module to ask about motion.';
   let live;
@@ -751,7 +757,8 @@ function askTerm(state, mode, detail, intro = null) {
     live = row('mc', 'Code') + row('nova', 'The number of the false report, followed by the saboteur\'s ID. One attempt.')
       + (state.codeStep >= 3 ? row('mc', `<b class="code-sent">${esc(state.sentCode)}</b>`) + reply : codeLine(state, { cancel: true, out: Boolean(intro.codeAsk) }));
   } else if (intro?.archived || (codeNova && reply)) live = reply; // the oxygen ran out, or a closed case read again: nothing more to send
-  else if (left <= 0) live = row('nova', 'Link capacity reached. Only the lockout code can still be sent.') + (codeNova ? row('mc', '<span class="tl-cur"></span>', `<div class="actions">${codeBtn}</div>`, 'tl-draft') : '');
+  // («"Only the lockout code can still be sent." Non ha senso dirlo, tanto non è più il link il problema»)
+  else if (left <= 0) live = row('nova', 'I can\'t read the sensor logs any&nbsp;more.') + (codeNova ? row('mc', '<span class="tl-cur"></span>', `<div class="actions">${codeBtn}</div>`, 'tl-draft') : '');
   else if (mode === 'cmd') {
     const line = d.what
       ? esc(questionText(q)).replace(esc(place), (m) => `<b class="slot">${m}</b>`)
@@ -1135,10 +1142,20 @@ export function casesPanel(k) {
     const on = tab === 'archive' ? 2 : 1;
     const tabBtn = (n, v, label) => `<button type="button" role="tab" class="win-title tab2 tab2-${n} ${on === n ? 'is-on' : ''}" data-act="home-tab" data-v="${v}" aria-selected="${on === n}">${label}</button>`;
     const rows = `<div class="case-rows">${open ? `<div class="case-row"><span class="case-what">${caseId(open.code)}<span class="hc-tag hc-tag-still">OXYGEN&nbsp;<span data-timer>${fmtClock(open.remainingMs)}</span></span></span>${btn('CONTINUE', 'continue', { cls: 'btn-primary' })}</div>` : ''}${incoming ? `<div class="case-row"><span class="case-what">${caseId(incoming.code)}<span class="hc-tag">INCOMING TRANSMISSION</span></span>${btn('ACCEPT', 'accept', { cls: open ? '' : 'btn-primary' })}</div>
-      <div class="term case-said"><div class="tl tl-nova"><span class="tl-who">NOVA</span><div class="tl-txt">${keyed(BRIEFING_PARTS[0])}</div></div></div>` : ''}</div>`;
+      <div class="term case-said"><div class="tl tl-nova"><span class="tl-who">NOVA</span><div class="tl-txt">${keyed(hello(incoming.code))}</div></div></div>` : ''}</div>`;
     // k.tabs: how the two tabs are drawn. 'norm' (default): each is the tab of every window, with its measures;
     // 'tall': that shape as tall as a name; 'trap', 'cut': the drawings before, for the board's record (css/style.css)
     return `<section class="win win-cases win-tabs2 tabs2-${['tall', 'trap', 'cut'].includes(k.tabs) ? k.tabs : 'norm'} tabs2-on-${on}"><header class="win-bar" role="tablist"><i class="tab2-shade" aria-hidden="true"></i><i class="tab2-line" aria-hidden="true"></i>${tabBtn(1, 'cases', 'CASES')}${tabBtn(2, 'archive', 'ARCHIVE')}</header><div class="win-body">${on === 2 ? list() : rows}</div></section>`;
+  }
+  // 'link' (proposal, review of 2026-11-30, after «ho paura che aggiungere tasti interferisca poi col gioco vero,
+  // perché archivio è una cosa estra, fuori dal gioco»): no key; on the empty console a line at the right of the title
+  // of NOVA's call, «ARCHIVE · 4», opens the archive in place of the call; «CASES» in its window comes back
+  if (style === 'link') {
+    if (tab === 'archive') return win('ARCHIVE', list(), { cls: 'win-archive', bar: '<button type="button" class="win-alt" data-act="home-tab" data-v="cases">CASES</button>' });
+    if (!archive.length) return k.chat;
+    const i = k.chat.lastIndexOf('<h2 class="win-title">NOVA ON KEPLER-9</h2>');
+    const at = i + '<h2 class="win-title">NOVA ON KEPLER-9</h2>'.length;
+    return `${k.chat.slice(0, at)}<button type="button" class="win-alt" data-act="home-tab" data-v="archive">ARCHIVE · ${archive.length}</button>${k.chat.slice(at)}`;
   }
   if (style === 'stack' || style === 'key') {
     // (k.back: the archive window carries the way back to the cases at the right of its title)
@@ -1153,7 +1170,7 @@ export function casesPanel(k) {
   if (tab === 'archive') return win('ARCHIVE', list(), { cls: 'win-cases win-archive', bar: alt('cases', 'CASES') });
   const openRow = open ? `<div class="case-row"><span class="case-what">${caseId(open.code)}<span class="hc-tag hc-tag-still">OXYGEN&nbsp;<span data-timer>${fmtClock(open.remainingMs)}</span></span></span>${btn('CONTINUE', 'continue', { cls: 'btn-primary' })}</div>` : '';
   const inRow = incoming ? `<div class="case-row"><span class="case-what">${caseId(incoming.code)}<span class="hc-tag">INCOMING TRANSMISSION</span></span>${btn('ACCEPT', 'accept', { cls: open ? '' : 'btn-primary' })}</div>
-      <div class="term case-said"><div class="tl tl-nova"><span class="tl-who">NOVA</span><div class="tl-txt">${keyed(BRIEFING_PARTS[0])}</div></div></div>` : '';
+      <div class="term case-said"><div class="tl tl-nova"><span class="tl-who">NOVA</span><div class="tl-txt">${keyed(hello(incoming.code))}</div></div></div>` : '';
   return win('CASES', `<div class="case-rows">${openRow}${inRow}</div>`, { cls: 'win-cases', bar: archive.length ? alt('archive', `ARCHIVE · ${archive.length}`) : '' });
 }
 
@@ -1173,7 +1190,7 @@ const NOTES = [
   ['saboteur', 'SABOTEUR_', 'Whoever was in Life Support', ['saboteur.']],
   ['reports', 'REPORTS_', '4 reports · One is false', ['where they were.', 'false.']],
   ['sensors', 'SENSORS_', 'Hatch openings · Motion · No names recorded', ['hatch openings', 'motion', 'names.']],
-  ['link', 'LINK_', 'Damaged · 2 questions · Lockout code', ['our link.', '2 questions', 'lockout code.']],
+  ['link', 'SENSOR LOGS_', 'Damaged · 2 questions', ['failing', '2 times.']],
   ['code', 'CODE_', 'False report number + saboteur\'s ID · One attempt', ['saboteur\'s ID', 'One attempt.']],
   ['oxygen', 'OXYGEN_', '10 minutes', ['10 minutes']],
 ];
