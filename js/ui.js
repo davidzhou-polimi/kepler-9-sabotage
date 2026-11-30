@@ -1421,8 +1421,12 @@ export function screenLive(view) {
   const meters = !(view.barMeters && wide) && (oxygen || questions) ? `<div class="live-meters">${questions}${oxygen}</div>` : '';
   // the case notes: the name of each note on the left, and on its right one fact per line (2026-11-25: «se riscrivi
   // il testo riformattato, riesci ad allungare la finestra per combaciare più o meno la chat di nova?»)
-  const noteLines = (id, text) => text.split(' · ').map((l, i, all) => `<span data-at="${noteAt(id, i)}">${l.replace(/ (\S+)$/, '&nbsp;$1')}${i === all.length - 1 && at(id) === stage ? '<span class="tl-cur"></span>' : ''}</span>`).join('');
-  const notes = stage >= 1 ? win(`CASE ${esc(c.code)}`, `<dl class="notes">${NOTES.filter(([id]) => has(id)).map(([id, label, text]) => `<div data-note="${id}"><dt>${label}</dt><dd>${noteLines(id, text)}</dd></div>`).join('')}</dl>`, { cls: 'win-notes' }) : '';
+  // view.notesNext (the game): the note after the last one said is there too, its name only, data-pending: the console
+  // writes it as soon as Mission Control has finished the one before (app.js), and the cursor waits there; the cursor
+  // at the end of the last fact is then only the last note's
+  const nextNote = view.notesNext ? NOTES.find(([id]) => !has(id)) : null;
+  const noteLines = (id, text) => text.split(' · ').map((l, i, all) => `<span data-at="${noteAt(id, i)}">${l.replace(/ (\S+)$/, '&nbsp;$1')}${i === all.length - 1 && at(id) === stage && !nextNote ? '<span class="tl-cur"></span>' : ''}</span>`).join('');
+  const notes = stage >= 1 ? win(`CASE ${esc(c.code)}`, `<dl class="notes">${NOTES.filter(([id]) => has(id)).map(([id, label, text]) => `<div data-note="${id}"><dt>${label}</dt><dd>${noteLines(id, text)}</dd></div>`).join('')}${nextNote ? `<div data-note="${nextNote[0]}" data-pending><dt>${nextNote[1]}</dt><dd></dd></div>` : ''}</dl>`, { cls: 'win-notes' }) : '';
   const reports = has('reports') ? reportsPanel(c, view.reportStyle || 'crewtop', { bare: true, open: state.openReports || [], closed: view.repClosed || '' }) : '';
   const model = has('sensors') ? mapPanel(state.mapSel, { detail }) : '';
   const code = has('code') && codeAlt !== 'nova' ? codePanel(state, { ui: codeAlt ? 'term' : '' }) : '';

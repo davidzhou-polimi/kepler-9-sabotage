@@ -130,6 +130,7 @@ function view() {
     ledPanel: 'screen', panelPlace: 'long', panelCells: 'start', keepGrille: 'left', ledsBy: 'power', noLinkLed: true, pwrLast: true,
     barMeters: 'glass', noCritStrip: true, archiveCount: archive.length,
     powerAct: true, // the power key works on the empty console too: off, and on again
+    notesNext: true, // the next note's name, written as soon as the one before is finished
     off: consoleOff, // (the PWR lamp out)
     flow: 'live', endLive: true,
     stage: state.phase === 'play' || state.phase === 'ending' ? state.stage : -1,
@@ -318,6 +319,7 @@ const NOTE_LAG = 800;
 // at each of hers)
 const NOTE_CPS = 7;
 let notesFree = 0; // when Mission Control has finished writing what is already under way in the notes
+const noteNamed = new Map(); // note → when the console has finished writing its name (the cursor waits there after)
 const seen = new Set();       // what has already come in this game
 const arrivals = new Map();   // key → { t0, ms }: what is still arriving, so that drawing the page again takes it up
 const winKey = (w) => (w.matches('.win-term') ? 'nova' : w.matches('.win-held') ? 'held' : w.matches('.win-file') ? 'file' : w.matches('.win-notes') ? 'notes' : w.matches('.win-map') ? 'map'
@@ -372,13 +374,12 @@ function arrive(quiet, resumed = false) {
         const opening = w.getAnimations().filter((a) => a.animationName === 'win-in-a').map((a) => a.finished.catch(() => {}));
         return OPEN_MS + typeNodes(parts, { after: opening, offset: Math.max(0, into - OPEN_MS) }).ms;
       }
-      // (the title of the case notes is the first thing Mission Control writes in them, at a person's pace)
-      const speech = key === 'nova' ? { cps: NOVA_CPS, max: 0, cursor: true } : key === 'notes' ? { cps: NOTE_CPS, max: 0 } : {};
+      const speech = key === 'nova' ? { cps: NOVA_CPS, max: 0, cursor: true } : {};
       // the case notes are Mission Control's: the window opens with its title, each note is written on its own (below)
       return OPEN_MS + typeWindow(w, { ...speech, titleOnly: key === 'notes', offset: Math.max(0, into - OPEN_MS) }).ms;
     }, wait);
     if (key !== 'notes') return;
-    if (took) notesFree = now + wait + took; // (the first note waits for the title)
+    if (took) notesFree = now + wait + took; // (the first name waits for the title)
     // The case notes are taken while NOVA speaks: each fact is written a moment after she has written the words it
     // comes from, and the window grows only then, one line at a time (2026-11-28: «la finestra si allunga prima, e
     // dopo delay appare il testo, secondo me si deve allungare solo quando scrive [...] e deve scrivere con leggero
@@ -390,40 +391,46 @@ function arrive(quiet, resumed = false) {
     let row0 = fresh ? OPEN_MS + 120 : 0;
     w.querySelectorAll('[data-note]').forEach((row) => {
       const id = row.dataset.note;
-      if (said?.id !== id) {
+      const pending = row.hasAttribute('data-pending');
+      if (said?.id !== id && !pending) {
         row.querySelectorAll('dd > span').forEach((f, j) => seen.add(`note-${id}-${j}`));
         row0 += come(`note-${id}`, (into) => typeNodes([...row.children], { offset: into }).ms, row0);
         return;
       }
-      // Mission Control writes as a person does, one thing at a time, at a person's pace (2026-11-30: «la velocità di
-      // scrittura degli appunti più lenta, più umana, tipo prendi un valore di tasti per secondo medio»): the name of
-      // the note when NOVA starts its line, then the cursor blinks beside it until her words give the first fact, and
-      // each fact when she has written its words and the one before is done («si scrive il titolo, poi si scrive
-      // situation_ accanto rimane lampeggiante il cursore, poi così per ogni titolo del blocco appunti»)
+      // The console writes the names (and the title), at its speed; Mission Control writes the facts, at a person's pace,
+      // one thing at a time (2026-11-30: «la velocità di scrittura degli appunti più lenta, più umana» · «CASE K9-TUSK
+      // SITUATION_ lo scrive la console, deve avere battitura classica. il cursore non compare finché la sua riga non è
+      // stata scritta dalla console. la riga es. "code_" non serve aspettare che nova abbia scritto, ma può esserci già
+      // prima, dopo che l'operatore ha finito la sezione precedente»): the name of a note comes as soon as the one before
+      // is finished, the cursor waits beside it, and each fact comes when NOVA has written its words
       const dt = row.querySelector('dt');
       const dd = row.querySelector('dd');
       const facts = [...dd.querySelectorAll(':scope > span')];
       const free = () => Math.max(0, notesFree - now);
-      const start = Math.max(PACE.lead + NOTE_LAG - gone, free());
-      const ms = come(`note-${id}`, (into) => {
+      const named = come(`note-${id}`, (into) => {
         if (into < 0) { row.classList.add('note-wait'); setTimeout(() => row.classList.remove('note-wait'), -into); }
-        return typeNodes([dt], { cps: NOTE_CPS, max: 0, offset: into }).ms;
-      }, start);
-      if (ms) notesFree = now + start + ms;
+        return typeNodes([dt], { offset: into }).ms;
+      }, free());
+      if (named) { notesFree = now + free() + named; noteNamed.set(id, notesFree); }
       facts.forEach((f, j) => {
-        const at = PACE.lead + ((4 + Number(f.dataset.at)) / NOVA_CPS) * 1000 + NOTE_LAG - gone;
-        const begin = Math.max(at, free());
+        const anchor = PACE.lead + ((4 + Number(f.dataset.at)) / NOVA_CPS) * 1000 + NOTE_LAG - gone;
+        const begin = Math.max(0, anchor, free());
         const took = come(`note-${id}-${j}`, (into) => {
-          // (until its turn a fact takes no room; before the first, the cursor waits beside the name)
-          if (into < 0) {
-            f.classList.add('note-wait');
-            const cur = j === 0 ? dd.insertBefore(Object.assign(document.createElement('span'), { className: 'tl-cur note-cur' }), dd.firstChild) : null;
-            setTimeout(() => { f.classList.remove('note-wait'); cur?.remove(); }, -into);
-          }
+          // (until its turn a fact takes no room; the waiting cursor goes when the first one begins)
+          const go = () => { f.classList.remove('note-wait'); if (j === 0) dd.querySelector(':scope > .note-cur')?.remove(); };
+          if (into < 0) { f.classList.add('note-wait'); setTimeout(go, -into); } else go();
           return typeNodes([f], { cps: NOTE_CPS, max: 0, offset: into, cursor: true }).ms;
-        }, Math.max(0, begin));
-        if (took) notesFree = now + Math.max(0, begin) + took;
+        }, begin);
+        if (took) notesFree = now + begin + took;
       });
+      // the cursor beside the name, once the console has written it, until the first fact begins
+      const first = facts.length ? arrivals.get(`note-${id}-0`)?.t0 ?? -Infinity : Infinity;
+      if (first > now) {
+        const cur = Object.assign(document.createElement('span'), { className: 'tl-cur note-cur' });
+        const at = (noteNamed.get(id) ?? 0) + 60 - now; // (a moment after the last letter of the name, never during it)
+        const put = () => { if (row.isConnected && !dd.querySelector(':scope > .note-cur')) dd.prepend(cur); };
+        if (at > 0) setTimeout(put, at); else put();
+      }
     });
   });
 }
@@ -1077,7 +1084,7 @@ function newGame(code) {
   state.askStep = 0;
   state.openReports = [];
   state.draft = freshDraft();
-  seen.clear(); arrivals.clear(); seen.add('nova'); // her window is already there
+  seen.clear(); arrivals.clear(); noteNamed.clear(); seen.add('nova'); // her window is already there
   speech = null;
   render();
 }
