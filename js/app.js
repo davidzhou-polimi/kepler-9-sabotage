@@ -411,10 +411,11 @@ function arrive(quiet, resumed = false) {
         return typeNodes([dt], { offset: into }).ms;
       }, free());
       if (named) { notesFree = now + free() + named; noteNamed.set(id, notesFree); }
-      // (the facts once she has finished her line and the time to read it is over: Mission Control reads her first,
-      // 2026-11-30, «gli appunti devono essere scritti dopo il delay di nova, perché l'operatore deve anche leggere»; they
-      // came 0.8 s after each of her words)
-      const read = said ? lineMs(state.stage) + (PACE.read ? said.text.length * PACE.read : 0) + BEAT - gone : 0;
+      // (the facts as soon as she has finished writing her line: Mission Control reads it while she writes; 2026-11-30,
+      // «l'operatore scrive gli appunti APPENA nova finisce di scrivere il suo messaggio, invece ora c'è un delay oltre il
+      // tempo che ha finito di scrivere»; for a moment they waited for her reading time too, and before that came 0.8 s
+      // after each of her words)
+      const read = said ? lineMs(state.stage) - gone : 0;
       facts.forEach((f, j) => {
         const begin = Math.max(0, read, free());
         const took = come(`note-${id}-${j}`, (into) => {
