@@ -90,6 +90,7 @@ const shutAll = (el, kind) => {
 const shotPlay = (html, caption, play) => ({ html, caption, play });
 const PANEL = { ledPanel: 'screen', barTilt: true, panelPlace: 'left', ledsBy: 'power' };
 const LONG = { ...PANEL, panelPlace: 'long' };
+const TRAP = { ...LONG, panelCells: 'start' };
 
 const problems = [
   {
@@ -111,6 +112,25 @@ const problems = [
       { key: 'B', label: 'B · Le voci a sinistra', rec: true },
       { key: 'D', label: 'D · Le voci a sinistra, e la griglia di ventilazione prima dei LED' },
       { key: 'C', label: 'C · No, come è deciso adesso' },
+    ],
+  },
+  {
+    id: 'barra-trapezio',
+    title: 'La barra a trapezio, vista dall\'alto',
+    text: `<p><q>poi vorrei facessi una prova anche di rendere la barra sotto un trapezoidale, infatti lo schermo ha angoli arrotondati, ha poco senso come la barra si attacca, e la prospettiva, che le cose sono viste dall'alto, ma la barra rimane rettangolare</q></p>
+      <p>Sviluppo la tua idea. Vista dall'alto, la barra è un piano che viene verso di te: il bordo lontano, in alto, è largo quanto la cornice dello schermo e si attacca lì sotto; il bordo vicino, in basso, è largo tutta la pagina. Perché si allarghi, lo schermo si stringe un poco ai lati. Le viti in alto seguono gli angoli. Due inclinazioni: A leggera (18 px per lato sul laptop, 10 sul telefono), B più forte (38 e 18). La mia posizione: A, perché si legge come prospettiva senza rubare schermo. I riquadri sono con il pannello lungo (prova B del problema #1); vale uguale con le altre.</p>`,
+    screens: [
+      shot(L(live({ tab: 'map' }, { ...TRAP, barTrap: 'slight' })), 'A · Leggera'),
+      shot(L(empty(undefined, { ...TRAP, barTrap: 'slight' })), 'A · Console vuota'),
+      shot(P(live({ tab: 'ask' }, { ...TRAP, barTrap: 'slight' })), 'A · Telefono'),
+      shot(L(live({ tab: 'map' }, { ...TRAP, barTrap: 'strong' })), 'B · Più forte'),
+      shot(P(live({ tab: 'ask' }, { ...TRAP, barTrap: 'strong' })), 'B · Telefono'),
+      shot(L(live({ tab: 'map' }, TRAP)), 'Oggi: la barra rettangolare'),
+    ],
+    options: [
+      { key: 'A', label: 'A · Leggera', rec: true },
+      { key: 'B', label: 'B · Più forte' },
+      { key: 'C', label: 'C · No, rettangolare' },
     ],
   },
   {

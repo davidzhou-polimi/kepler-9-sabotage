@@ -256,7 +256,7 @@ function deckShell(view, screenFn) {
   // view.barTilt (proposal, review of 2026-11-30: «il pannello sotto fisico, lo percepisco leggermente inclinato, infatti
   // le lucine sono rivolte verso l'alto e pure il pulsante di accensione, secondo me il display, la targhetta, le viti,
   // che seguono invece una logica 2d, vanno aggiornate»): everything on the bar seen from the same height as the LEDs
-  return `<div class="cs cs-deck deck-${style} bar-${bar} ${view.barTilt ? 'bar-tilt' : ''} ${view.panelPlace ? `panel-${view.panelPlace}` : ''} ${view.ledsBy ? `leds-${view.ledsBy}` : ''} ${view.panelCells ? `cells-${view.panelCells}` : ''} ${view.keepGrille ? 'grille-keep' : ''} ${view.wide ? 'is-wide' : ''} ${fxClass(view)}">
+  return `<div class="cs cs-deck deck-${style} bar-${bar} ${view.barTilt ? 'bar-tilt' : ''} ${view.panelPlace ? `panel-${view.panelPlace}` : ''} ${view.ledsBy ? `leds-${view.ledsBy}` : ''} ${view.panelCells ? `cells-${view.panelCells}` : ''} ${view.keepGrille ? 'grille-keep' : ''} ${view.barTrap ? `bar-trap trap-${view.barTrap}` : ''} ${view.wide ? 'is-wide' : ''} ${fxClass(view)}">
     ${style === 'pixel' ? '<div class="cs-bezel">' : ''}<div class="cs-screen"><div class="cs-scroll">${inner}</div><div class="cs-fx" aria-hidden="true"></div></div>${style === 'pixel' ? '</div>' : ''}
     <div class="cs-bar">
       ${bar === 'min' ? '' : `<div class="cs-instr">${instr}${powerKey(playing)}</div>`}
