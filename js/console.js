@@ -264,9 +264,13 @@ function deckShell(view, screenFn) {
   const bar = view.deckBar || 'gauge';
   const tiles = `<span class="cs-ann" aria-hidden="true"><b class="is-on">PWR</b><b class="is-warn">LINK</b><b class="${critical(view) ? 'is-alarm' : ''}">ALARM</b></span>`;
   const grille = '<span class="cs-grille" aria-hidden="true"></span><span class="cs-brand">MISSION CONTROL</span>';
-  const led = (label, cls) => `<span class="cs-led2 ${cls}"><i></i>${label}</span>`;
+  const led = (label, cls) => `<span class="cs-led2 led-${label.toLowerCase()} ${cls}"><i></i>${label}</span>`;
   // view.ledStyle: 'a' a dome on its collar, seen from above; 'b' pushed out like the keys (proposals)
-  const leds = `<span class="cs-leds led-${view.ledStyle || 'a'}" aria-hidden="true">${led('PWR', 'is-on')}${view.noLinkLed ? '' : led('LINK', 'is-warn')}${led('ALARM', critical(view) ? 'is-alarm' : '')}</span>`;
+  const leds = `<span class="cs-leds led-${view.ledStyle || 'a'}" aria-hidden="true">${view.pwrLast
+    // (view.pwrLast: the power lamp beside its button, as on a real machine; 2026-11-30: «segui come se fosse un
+    // macchinario vero», asked whether PWR or ALARM comes first)
+    ? `${led('ALARM', critical(view) ? 'is-alarm' : '')}${led('PWR', 'is-on')}`
+    : `${led('PWR', 'is-on')}${view.noLinkLed ? '' : led('LINK', 'is-warn')}${led('ALARM', critical(view) ? 'is-alarm' : '')}`}</span>`;
   const instr = {
     // the plate as a real nameplate, screwed on («questa parte della macchina non mi convince», 2026-11-25: it was
     // a line of text floating on the bar)

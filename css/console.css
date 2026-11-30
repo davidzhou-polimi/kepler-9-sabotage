@@ -1114,3 +1114,8 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 /* the buttons keep their colours in the last minute, as the windows do (decided 2026-11-23: «B+C · Non ricolorare tutte
    le finestre»; 2026-11-30: «perché il pulsante new question ha bordi rossi?») */
 .alarm .cs-deck .cs-screen { --accent: var(--cyan); }
+/* each LED keeps its own colour wherever it stands (they were given by place: with ALARM first it would have been
+   cyan) */
+.cs-led2.led-pwr:not(.is-on) i { --led: #1f6f6b; --led-dark: #0f403d; --led-side: #0a2c2a; }
+.cs-led2.led-link:not(.is-warn) i { --led: #7a5512; --led-dark: #46300a; --led-side: #2f2007; }
+.cs-led2.led-alarm:not(.is-alarm) i { --led: #7a1f25; --led-dark: #461114; --led-side: #2f0b0d; }

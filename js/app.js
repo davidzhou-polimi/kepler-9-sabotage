@@ -122,7 +122,7 @@ function view() {
     // LEDs and the power button on its right, so it stands in the middle; no plate, no LINK LED; on a laptop the
     // questions and the oxygen are in it, after the words; on a phone it has its row under the screen and the questions
     // and the oxygen stay on the screen. No strip in the last minute
-    ledPanel: 'screen', panelPlace: 'long', panelCells: 'start', keepGrille: 'left', ledsBy: 'power', noLinkLed: true,
+    ledPanel: 'screen', panelPlace: 'long', panelCells: 'start', keepGrille: 'left', ledsBy: 'power', noLinkLed: true, pwrLast: true,
     barMeters: 'glass', noCritStrip: true, archiveCount: archive.length,
     flow: 'live', endLive: true,
     stage: state.phase === 'play' || state.phase === 'ending' ? state.stage : -1,
