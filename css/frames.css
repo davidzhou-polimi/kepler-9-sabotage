@@ -29,3 +29,7 @@
 .mock-live.is-phone { width: 390px; height: 780px; }
 .mock-live.is-phone iframe { width: 390px; height: 780px; transform: none; }
 .mock-fig { margin: 0; }
+/* the bottom of a laptop frame at its full size: the bar up close */
+.mock-barzoom { width: 1280px; height: 150px; overflow: hidden; position: relative; }
+.mock-barzoom .mock-wide-wrap.is-big { width: 1280px; height: 780px; position: absolute; right: 0; bottom: 0; }
+.mock-barzoom .mock-wide { transform: none !important; }

@@ -16,10 +16,13 @@
 //     options: [{ key, label, note, rec }],      rec: the proposal recommended
 //   }],
 //   onScreen(el),            called for every screen once it is on the page, before after()
+//   story: true              a story, not a review: each step has `side` (HTML) in place of the proposals and the
+//                            comment, and there is no last screen of answers
 // })
 export function mountReview(el, cfg) {
   const { problems } = cfg;
   const N = problems.length;
+  const last = cfg.story ? N - 1 : N; // (the last page: the answers, or in a story its last step)
   const store = `review:${cfg.id}`;
   const load = () => { try { return JSON.parse(localStorage.getItem(store)) || {}; } catch { return {}; } };
   const answers = load();
@@ -54,7 +57,7 @@ export function mountReview(el, cfg) {
     const where = p === N ? 'risposte' : `${problems[p].id}${s ? `/${s + 1}` : ''}`;
     if (decodeURIComponent(location.hash.slice(1)) !== where) history.replaceState(null, '', `#${where}`);
     bar.style.width = `${(Math.min(p + 1, N) / N) * 100}%`;
-    const pager = `<div class="rv-pager"><button type="button" data-rv="up" aria-label="Problema precedente" ${p === 0 ? 'disabled' : ''}>&lsaquo;</button><span>${Math.min(p + 1, N)}/${N}</span><button type="button" data-rv="down" aria-label="Problema successivo" ${p === N ? 'disabled' : ''}>&rsaquo;</button></div>`;
+    const pager = `<div class="rv-pager"><button type="button" data-rv="up" aria-label="Indietro" ${p === 0 ? 'disabled' : ''}>&lsaquo;</button><span>${Math.min(p + 1, N)}/${N}</span><button type="button" data-rv="down" aria-label="Avanti" ${p === last ? 'disabled' : ''}>&rsaquo;</button></div>`;
     if (p === N) {
       main.innerHTML = `<section class="rv-end"><p class="rv-kicker">Fine</p><h1 class="rv-title">Le tue risposte</h1>
         <pre class="rv-sum"></pre>
@@ -68,9 +71,9 @@ export function mountReview(el, cfg) {
     const sc = x.screens[s];
     main.innerHTML = `
       <section class="rv-left">
-        <p class="rv-kicker">Problema #${p + 1}</p>
+        <p class="rv-kicker">${cfg.story ? (x.kicker || `Passo ${p + 1}`) : `Problema #${p + 1}`}</p>
         <h1 class="rv-title">${x.title}</h1>
-        <div class="rv-text">${x.text}</div>
+        ${x.text ? `<div class="rv-text">${x.text}</div>` : ''}
         <div class="rv-stage">
           <div class="rv-view">
             <button type="button" class="rv-arrow rv-prev" data-rv="left" aria-label="Schermata precedente" ${s === 0 ? 'disabled' : ''}>&lsaquo;</button>
@@ -81,13 +84,14 @@ export function mountReview(el, cfg) {
         </div>
       </section>
       <aside class="rv-right">
+        ${cfg.story ? `<div class="rv-side">${x.side || ''}</div>${pager}<p class="rv-keys">← → schermate · ↑ ↓ passi</p></aside>` : ''}${cfg.story ? '' : `
         <h2 class="rv-h">Proposta</h2>
         <div class="rv-opts">${x.options.map((o) => `<label class="rv-opt"><input type="radio" name="rv-${esc(x.id)}" value="${esc(o.key)}" ${a.choice === o.key ? 'checked' : ''}><b>${o.label}${o.rec ? '<span class="rv-rec">Consigliata</span>' : ''}</b>${o.note ? `<small>${o.note}</small>` : ''}</label>`).join('')}</div>
         <h2 class="rv-h">Commenti</h2>
         <textarea class="rv-comment" rows="5" placeholder="Scrivi qui">${esc(a.comment || '')}</textarea>
         ${pager}
         <p class="rv-keys">← → schermate · ↑ ↓ problemi</p>
-      </aside>`;
+      </aside>`}`;
     const shot = main.querySelector('.rv-shot');
     if (sc) {
       cfg.onScreen?.(shot);
@@ -110,7 +114,7 @@ export function mountReview(el, cfg) {
     box.style.marginLeft = `${(-w * k) / 2}px`; box.style.marginTop = `${(-h * k) / 2}px`;
   }
 
-  const go = (np, ns = 0) => { p = Math.max(0, Math.min(N, np)); s = ns; draw(); };
+  const go = (np, ns = 0) => { p = Math.max(0, Math.min(last, np)); s = ns; draw(); };
   const screen = (d) => { const n = problems[p]?.screens.length || 0; const ns = s + d; if (p < N && ns >= 0 && ns < n) { s = ns; draw(); } };
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-rv]');

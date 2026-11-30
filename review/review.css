@@ -68,3 +68,10 @@
   .rv-stage { height: 70vh; flex: none; }
   .rv-right { border-left: 0; border-top: 1px solid var(--rv-line); }
 }
+
+/* a story (cfg.story): the right side tells the step */
+.rv-side { flex: 1 1 auto; min-height: 0; overflow-y: auto; color: var(--rv-dim); font-size: 14px; }
+.rv-side p { margin: 0 0 0.7em; }
+.rv-side q { font-style: italic; color: var(--rv-accent); quotes: '«' '»'; }
+.rv-side b { color: var(--rv-ink); }
+.rv-side .rv-date { font: 600 12px var(--rv-mono); letter-spacing: 0.1em; color: var(--rv-pick); }

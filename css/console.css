@@ -1119,3 +1119,22 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .cs-led2.led-pwr:not(.is-on) i { --led: #1f6f6b; --led-dark: #0f403d; --led-side: #0a2c2a; }
 .cs-led2.led-link:not(.is-warn) i { --led: #7a5512; --led-dark: #46300a; --led-side: #2f2007; }
 .cs-led2.led-alarm:not(.is-alarm) i { --led: #7a1f25; --led-dark: #461114; --led-side: #2f0b0d; }
+/* the lines of the panel as thick as those of the screen's buttons and windows, 2 px, the diagonals too (2026-11-30: «il
+   bordo degli elementi nel secondo pannello non sono un po' sottili rispetto al resto degli elementi?»: they were 1 px) */
+.cs-panel-screen .cs-pi, .cs-panel-screen .cs-pi.is-on {
+  box-shadow: inset 0 0 0 2px var(--bc);
+  background:
+    linear-gradient(135deg, transparent 4.9px, var(--bc) 4.9px 7.3px, transparent 7.3px) top left / 14px 14px no-repeat,
+    linear-gradient(315deg, transparent 4.9px, var(--bc) 4.9px 7.3px, transparent 7.3px) bottom right / 14px 14px no-repeat,
+    var(--bg);
+}
+.cs-panel-screen .cs-pi.is-on { box-shadow: inset 0 0 0 2px var(--bc), 0 0 10px rgba(67, 217, 210, 0.35); }
+.cs-rcell {
+  box-shadow: inset 0 0 0 2px var(--bc);
+  background:
+    linear-gradient(135deg, transparent 4.9px, var(--bc) 4.9px 7.3px, transparent 7.3px) top left / 14px 14px no-repeat,
+    linear-gradient(225deg, transparent 4.9px, var(--bc) 4.9px 7.3px, transparent 7.3px) top right / 14px 14px no-repeat,
+    linear-gradient(315deg, transparent 4.9px, var(--bc) 4.9px 7.3px, transparent 7.3px) bottom right / 14px 14px no-repeat,
+    linear-gradient(45deg, transparent 4.9px, var(--bc) 4.9px 7.3px, transparent 7.3px) bottom left / 14px 14px no-repeat,
+    var(--bg);
+}

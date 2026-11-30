@@ -25,6 +25,7 @@ Then open <http://localhost:8000>. It is `python3 -m http.server` with one diffe
 | `/?touch=swipe`, `off` | The other two ways of the board `maptouch`: a finger turns the model with a swipe, or only taps (the game lays it flat on the first tap); with `&sim=1` the mouse acts as a finger |
 | `/?plan=a` | The station plan alone, without the hull and the solar arrays (direction A of the board `mapplan`; the game draws B) |
 | `/review.html` | What is still to decide, one problem at a time: the problem and the real screens on the left (← →), the proposals and a comment on the right, the problems in a row (↑ ↓), and at the end every answer in one text to copy. `#<problem id>` opens one problem. The layout is `review/` (decided 2026-11-30 for every project of David's) |
+| `/evolution.html` | How the console's bar came to be, from the keys to the panel of light: each step drawn with the game's code and the options of that day, with his words and what changed (← → screens, ↑ ↓ steps) |
 | `/mocks.html` | The archive of the design boards: what is decided, done or sent back, with every round and the answers it got |
 | `/mocks.html?only=codeflow` | One board alone, by its id (several with commas): a page light enough to look at an animation |
 
