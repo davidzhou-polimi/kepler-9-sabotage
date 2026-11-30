@@ -91,13 +91,14 @@ const shotPlay = (html, caption, play) => ({ html, caption, play });
 const PANEL = { ledPanel: 'screen', barTilt: true, panelPlace: 'left', ledsBy: 'power' };
 const LONG = { ...PANEL, panelPlace: 'long' };
 const TRAP = { ...LONG, panelCells: 'start' };
+const E = { ...LONG, panelCells: 'start', keepGrille: 'left' };
 
 const problems = [
   {
     id: 'pannello-lungo',
     title: 'Il pannello lungo tutta la barra, senza la targhetta',
     text: `<p><q>e se il secondo pannello fosse lungo tutta la barra? la targhetta magari la togliamo?</q></p>
-      <p>Primo promemoria: nel giro prima questo problema è rimasto senza risposta. La barra resta rettangolare, come hai scelto. Sviluppo la tua idea, sul laptop: il pannello va dal bordo sinistro fino ai LED, la targhetta non c'è più e nemmeno la griglia, che non avrebbe più posto; a destra restano i LED e l'accensione (B, come hai scelto). Due modi per le voci: A, si dividono tutta la lunghezza; B, restano larghe come oggi, a sinistra, e il resto del vetro è vuoto. La mia posizione: B. Con due sole voci, A le fa lunghe mezzo schermo, e con B il pannello resta uno schermo con il suo menu. Sul telefono non cambia niente.</p>`,
+      <p>Secondo promemoria. Sopra i rapporti non ci sono più CREW REPORTS e «Tap a card for the profile.», come hai detto, e nella console vuota le due finestre sono a 14 px come altrove (erano a 26, il doppio). La barra resta rettangolare. Sviluppo la tua idea, sul laptop: il pannello va dal bordo sinistro fino ai LED, la targhetta non c'è più e nemmeno la griglia, che non avrebbe più posto; a destra restano i LED e l'accensione (B, come hai scelto). Due modi per le voci: A, si dividono tutta la lunghezza; B, restano larghe come oggi, a sinistra, e il resto del vetro è vuoto. La mia posizione: B. Con due sole voci, A le fa lunghe mezzo schermo, e con B il pannello resta uno schermo con il suo menu. Sul telefono non cambia niente.</p>`,
     screens: [
       shot(L(live({ tab: 'map' }, { ...LONG, panelCells: 'fill' })), 'A · Le voci si dividono la lunghezza'),
       shot(L(empty(undefined, { ...LONG, panelCells: 'fill' })), 'A · Console vuota'),
@@ -117,6 +118,23 @@ const problems = [
       { key: 'C', label: 'C · No, come è deciso adesso' },
     ],
   },
+  {
+    id: 'barra-misure',
+    title: 'Domande e ossigeno nel pannello, accanto alle voci',
+    text: `<p><q>farei mock per avere domande e ossigeno nella barra di E</q> · <q>ma cosa hai capito, vanno nella barra accanto alle voci, la barra di ventilazione rimane</q></p>
+      <p>Sulla barra di E, la griglia resta a sinistra. Durante un caso le finestre QUESTIONS e OXYGEN lasciano lo schermo e vanno nel pannello, subito dopo le voci, separate da una riga: le domande rimaste, il tempo e la barra dell'ossigeno. Sullo schermo la mappa e gli appunti prendono il loro posto. Nell'ultimo minuto diventano rosse come sullo schermo. Sul telefono il pannello ha una seconda riga, sotto le voci. A console vuota il pannello ha solo CASES e ARCHIVE.</p>`,
+    screens: [
+      shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass' })), 'Laptop'),
+      shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass', remainingMs: 48000 }), { cls: `${BASE} alarm emergency` }), 'Laptop, ultimo minuto'),
+      shot(P(live({ tab: 'ask' }, { ...E, barMeters: 'glass' })), 'Telefono'),
+      shot(L(live({ tab: 'map' }, E)), 'Oggi, con la barra di E: le misure sullo schermo'),
+    ],
+    options: [
+      { key: 'A', label: 'A · Così', rec: true },
+      { key: 'B', label: 'B · Da correggere (scrivi cosa nei commenti)' },
+      { key: 'C', label: 'C · No, restano sullo schermo' },
+    ],
+  },
 ];
 
 // in the console NOVA's conversation rests at its last line, and a frame starts where its board asked
@@ -129,5 +147,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30j', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (decimo giro)', problems, onScreen,
+  id: 'kepler-9-2026-11-30k', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (undicesimo giro)', problems, onScreen,
 }));

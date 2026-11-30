@@ -166,7 +166,9 @@ const REPORT_HINT = {
 // bare (proposal, mocks): no window around the reports; the cards stand on the screen under the title
 export function reportsPanel(c, style = 'card', { bare = false, open = null, closed = '' } = {}) {
   const block = (p) => (style === 'card' ? reportBlock(c, p) : reportAlt(c, p, style, { open, closed }));
-  if (style === 'crewwin') return `<div class="reports-wins"><h2 class="win-title rw-title">CREW REPORTS</h2><p class="hint">${REPORT_HINT[style]}</p>${c.order.map(block).join('')}</div>`;
+  // (no title and no hint over the reports since 2026-11-30: «CREW REPORTS / Tap a card for the profile. ometterei a sto
+  // punto»; each report says whose it is, and its crew card is a button)
+  if (style === 'crewwin') return `<div class="reports-wins" role="region" aria-label="Crew reports">${c.order.map(block).join('')}</div>`;
   return win('CREW REPORTS', `
     <p class="hint">${REPORT_HINT[style]}</p>
     <div class="reports reports-${style}">${c.order.map(block).join('')}</div>`, { cls: `win-reports ${bare ? 'win-bare' : ''}` });
@@ -1323,7 +1325,8 @@ export function screenLive(view) {
   const questions = has('link') ? win('QUESTIONS', `<div class="status-link"><span class="pips">${Array.from({ length: MAX_QUESTIONS }, (_, i) => `<i class="${i < leftQ ? 'on' : ''}"></i>`).join('')}</span>
       <span class="status-num">${leftQ}/${MAX_QUESTIONS}</span></div>`, { cls: 'win-meter win-questions' }) : '';
   // the questions come first, so they stand on the left
-  const meters = oxygen || questions ? `<div class="live-meters">${questions}${oxygen}</div>` : '';
+  // (view.barMeters, proposal: the questions and the oxygen are on the bar, not on the screen)
+  const meters = !view.barMeters && (oxygen || questions) ? `<div class="live-meters">${questions}${oxygen}</div>` : '';
   // the case notes: the name of each note on the left, and on its right one fact per line (2026-11-25: «se riscrivi
   // il testo riformattato, riesci ad allungare la finestra per combaciare più o meno la chat di nova?»)
   const noteLines = (id, text) => text.split(' · ').map((l, i, all) => `<span data-at="${noteAt(id, i)}">${l.replace(/ (\S+)$/, '&nbsp;$1')}${i === all.length - 1 && at(id) === stage ? '<span class="tl-cur"></span>' : ''}</span>`).join('');

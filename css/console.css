@@ -994,3 +994,47 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
    barra che dovrebbe essere perfettamente centrata»). --rw: the LEDs (138 px) + the gap (18) + the power button (44) */
 .panel-long.grille-left.is-wide { --rw: 200px; }
 .panel-long.grille-left.is-wide .cs-grille { display: block; order: 0; flex: 0 0 var(--rw); max-width: none; }
+
+/* The questions and the oxygen on the bar (proposal, review of 2026-11-30: «farei mock per avere domande e ossigeno nella
+   barra di E»): a readout lit like the panel, on the same ground. slot: where the grille is, as wide as it (200 px, so
+   the panel stays in the middle); glass: at the right end of the panel's glass. Red in the last minute, as on the screen */
+.cs-read {
+  display: grid; grid-template-columns: auto auto; align-items: center; justify-content: space-between; gap: 4px 10px;
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; color: rgba(67, 217, 210, 0.7);
+}
+.cs-read b { font-weight: 600; margin-right: 6px; }
+.cs-read .cs-rq, .cs-read .cs-ro { display: inline-flex; align-items: center; }
+.cs-read .timer { font-family: var(--fd), 'IBM Plex Mono', monospace; font-size: calc(var(--ds) * 20px); line-height: 1; letter-spacing: 0.04em; color: var(--cyan); }
+.cs-read .pips { gap: 3px; }
+.cs-read .pips i { width: 9px; height: 9px; border-width: 1.5px; }
+.cs-read .meter { grid-column: 1 / -1; max-width: none; gap: 1.5px; }
+.cs-read .meter i { height: 5px; }
+.cs-read-slot {
+  order: 0; flex: 0 0 var(--rw, 200px); align-self: stretch; padding: 6px 10px; border-radius: 8px / 10px;
+  background-color: var(--deep);
+  background-image: linear-gradient(rgba(67, 217, 210, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(67, 217, 210, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+  box-shadow: 0 0 0 2px #05080d, 0 -2px 0 2px #1b2330, 0 0 0 5px #2a3444, 0 1px 0 5px #4a586d, 0 2px 0 6px #10151d, inset 0 4px 6px rgba(0, 0, 0, 0.7), inset 0 0 18px rgba(67, 217, 210, 0.12);
+}
+.cs-read-glass { margin-left: auto; padding: 2px 10px; grid-template-columns: auto auto 150px; align-content: center; }
+.cs-read-glass .meter { grid-column: auto; }
+.cs-read { box-sizing: border-box; }
+.cs-deck:not(.is-wide) .cs-read-slot { flex: 1 1 0; min-width: 0; align-self: center; min-height: 44px; padding: 5px 8px; gap: 3px 6px; }
+.cs-deck:not(.is-wide) .cs-read b { margin-right: 4px; letter-spacing: 0.06em; }
+/* (measured 2026-11-30: with its words spaced as the panel's the readout needed 240 px on a laptop and pushed the
+   panel off the middle, and on a phone its oxygen bar ran out of it: the words are set closer, and the readout keeps
+   its width) */
+.cs-read { min-width: 0; letter-spacing: 0.04em; gap: 4px 8px; }
+.cs-read b { margin-right: 5px; }
+.cs-read-slot { width: var(--rw, 200px); overflow: hidden; }
+.cs-deck:not(.is-wide) .cs-read { font-size: 8px; letter-spacing: 0.02em; gap: 3px 6px; }
+.cs-deck:not(.is-wide) .cs-read .timer { font-size: calc(var(--ds) * 17px); }
+.cs-deck:not(.is-wide) .cs-read-slot { width: auto; }
+.cs-deck:not(.is-wide):has(.cs-read) .cs-leds { gap: 10px; }
+/* the readout next to the panel's words, in the same glass, the grille staying where it is (2026-11-30: «vanno nella barra
+   accanto alle voci, la barra di ventilazione rimane»): after the words, a thin line, then the questions and the oxygen.
+   On a phone the glass gets a second row for them, under the words */
+.cs-read-glass { margin-left: 10px; padding: 2px 4px 2px 14px; box-shadow: -1px 0 0 rgba(67, 217, 210, 0.22); grid-template-columns: auto auto 160px; }
+.cs-deck:not(.is-wide) .cs-panel-in:has(.cs-read-glass) { flex-wrap: wrap; row-gap: 6px; }
+.cs-deck:not(.is-wide) .cs-read-glass { flex: 0 0 100%; margin: 0; padding: 4px 6px 0; box-shadow: 0 -1px 0 rgba(67, 217, 210, 0.22); grid-template-columns: auto auto minmax(0, 1fr); }
+.cs-read-glass { justify-content: start; column-gap: 14px; }

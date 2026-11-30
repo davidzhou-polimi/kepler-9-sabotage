@@ -6,7 +6,7 @@
 // view.fx: whole-screen video effects, a list: 'crt' (glass, always), 'boot' (power-on), 'static' (channel change),
 //          'link' (NOVA's damaged link). In mocks a frame can be frozen on a moment with view.fxFreeze.
 import { BRIEFING_DONE, briefingAt } from './texts.js';
-import { esc, fmtClock, warningIcon, statusBar, reportsPanel, mapPanel, askPanel, briefingPanel, codePanel, profileModal, quitModal, liveSide, MAX_QUESTIONS, OXYGEN_MS } from './ui.js';
+import { esc, fmtClock, warningIcon, MAX_QUESTIONS as MAXQ, statusBar, reportsPanel, mapPanel, askPanel, briefingPanel, codePanel, profileModal, quitModal, liveSide, MAX_QUESTIONS, OXYGEN_MS } from './ui.js';
 
 const lamp = (label, cls = '') => `<span class="cs-lamp ${cls}"><i></i>${label}</span>`;
 const sysLine = (c) => `<div class="cs-sys"><span>MC-OS // MISSION CONTROL</span><span>KEPLER-9 LINK${c ? ` · CASE ${esc(c.code)}` : ''}</span></div>`;
@@ -232,7 +232,19 @@ function deckShell(view, screenFn) {
     const panel = `<div class="cs-panel cs-panel-${view.ledPanel}" role="group" aria-label="Console menu"><div class="cs-panel-in">${menu}</div></div>`;
     return deckShell({ ...view, ledPanel: null, panelHtml: panel }, screenFn);
   }
-  const keysHtml = view.panelHtml || `${keys}${archiveKey}${code}`;
+  // view.barMeters (proposal, review of 2026-11-30: «farei mock per avere domande e ossigeno nella barra di E»): the
+  // questions and the oxygen as a small readout on the bar while a case is open. 'slot': in the place of the grille, as
+  // wide as it (the panel stays in the middle); 'glass': at the right end of the panel's glass
+  const meterRead = (() => {
+    if (!view.barMeters || !playing || !filling || stage < briefingAt('oxygen')) return '';
+    const left = MAXQ - state.log.length;
+    const on = Math.ceil(Math.max(0, view.remainingMs / OXYGEN_MS) * 20);
+    return `<div class="cs-read cs-read-${view.barMeters}" role="group" aria-label="Questions and oxygen">
+      <span class="cs-rq"><b>QUESTIONS</b><span class="pips">${Array.from({ length: MAXQ }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span></span>
+      <span class="cs-ro"><b>OXYGEN</b><span class="timer" data-timer>${fmtClock(view.remainingMs)}</span></span>
+      <span class="meter" data-meter>${Array.from({ length: 20 }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</span></div>`;
+  })();
+  const keysHtml = view.panelHtml ? (view.barMeters === 'glass' && meterRead ? view.panelHtml.replace(/<\/div><\/div>$/, `${meterRead}</div></div>`) : view.panelHtml) : `${keys}${archiveKey}${code}`;
   // on a phone the keys share one row, however many they are; from six on, two rows
   const nKeys = view.panelHtml ? 1 : (`${keys}${archiveKey}${code}`.match(/cs-key2/g) || []).length;
   const link = style === 'scifi'
@@ -259,7 +271,7 @@ function deckShell(view, screenFn) {
   return `<div class="cs cs-deck deck-${style} bar-${bar} ${view.barTilt ? 'bar-tilt' : ''} ${view.panelPlace ? `panel-${view.panelPlace}` : ''} ${view.ledsBy ? `leds-${view.ledsBy}` : ''} ${view.panelCells ? `cells-${view.panelCells}` : ''} ${view.keepGrille ? `grille-${view.keepGrille === 'left' ? 'left' : 'keep'}` : ''} ${view.barTrap ? `bar-trap trap-${view.barTrap}` : ''} ${view.wide ? 'is-wide' : ''} ${fxClass(view)}">
     ${style === 'pixel' ? '<div class="cs-bezel">' : ''}<div class="cs-screen"><div class="cs-scroll">${inner}</div><div class="cs-fx" aria-hidden="true"></div></div>${style === 'pixel' ? '</div>' : ''}
     <div class="cs-bar">
-      ${bar === 'min' ? '' : `<div class="cs-instr">${instr}${powerKey(playing)}</div>`}
+      ${bar === 'min' ? '' : `<div class="cs-instr">${view.barMeters === 'slot' && meterRead ? instr.replace('<span class="cs-grille" aria-hidden="true"></span>', meterRead) : instr}${powerKey(playing)}</div>`}
       <div class="cs-keyrow" style="--keys:${nKeys > 5 ? Math.ceil(nKeys / 2) : nKeys}">${keysHtml}${bar === 'min' ? powerKey(playing) : ''}</div>
     </div>
   </div>`;

@@ -1624,7 +1624,10 @@ select:focus-visible { outline: 2px solid var(--cyan); }
    accept, il titolo fades away (coerentemente con uno schermo)». The title of the endings above NOVA's request; calm,
    so its fringe is cyan and not red.
      ht-one: one line where it fits, two lines on a phone; ht-two: always two lines */
-.live-request.has-title .live-col { width: min(1100px, 100%); justify-items: center; gap: 26px; }
+.live-request.has-title .live-col { width: min(1100px, 100%); justify-items: center; gap: 14px; }
+/* (the windows under the title as far apart as everywhere on the console, 14 px; the title keeps its 26 px: 2026-11-30,
+   «nella console vuota, tra le due finestre, c'è troppo spazio, credo che sia il doppio di quella che abbiamo normalmente») */
+.live-request.has-title .live-col > .home-title { margin-bottom: 12px; }
 .live-request.has-title .live-col > .win { width: min(560px, 100%); }
 .home-title {
   /* (2026-11-26: «va ridotta l'interlinea di Mission Control»: 0.72, it was 0.95) */
