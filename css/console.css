@@ -988,3 +988,9 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), transparent 3px, transparent calc(100% - 3px), rgba(255, 255, 255, 0.08));
   clip-path: polygon(var(--tx) 0, calc(var(--tx) + 2px) 0, 2px 100%, 0 100%, 0 100%, calc(100% - 2px) 100%, 100% 100%, calc(100% - var(--tx)) 0, calc(100% - var(--tx) - 2px) 0, calc(100% - 2px) 100%, 2px 100%);
 }
+/* the long panel with the ventilation grille on the left, as wide as the LEDs and the power button together (their gap
+   included, the bar's margins not), so the panel stands exactly in the middle of the bar («la barra di ventilazione è a
+   sinistra ed è larga quanto i LED e il pulsante di accensione [...] esclusi i margini, così poi c'è il margine e c'è la
+   barra che dovrebbe essere perfettamente centrata»). --rw: the LEDs (138 px) + the gap (18) + the power button (44) */
+.panel-long.grille-left.is-wide { --rw: 200px; }
+.panel-long.grille-left.is-wide .cs-grille { display: block; order: 0; flex: 0 0 var(--rw); max-width: none; }
