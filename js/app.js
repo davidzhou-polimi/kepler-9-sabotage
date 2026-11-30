@@ -445,15 +445,28 @@ function growCase() {
 // al centro e rimane un fantasma dei pulsanti» corrected). Touched again, the console lights up as when the page opens.
 let consoleOff = false;
 let switching = false;
+// The dark of the switched-off glass, over the screen and over the panel: a layer each, so that it can come in while the
+// line closes and go when the console lights up again («lo schermo si scurisce di botto, non sembra connesso alla linea
+// che si restringe. idem all'accensione si illumina di botto»)
 function paintOff() {
   const scr = root.querySelector('.cs-screen');
-  if (!scr || scr.querySelector(':scope > .cs-off')) return null;
-  const off = Object.assign(document.createElement('div'), { className: 'cs-off' });
-  off.setAttribute('aria-hidden', 'true');
-  off.innerHTML = '<i class="cs-off-line"></i>';
-  scr.append(off);
-  return off;
+  const pane = root.querySelector('.cs-panel-screen');
+  let off = scr?.querySelector(':scope > .cs-off');
+  if (scr && !off) {
+    off = Object.assign(document.createElement('div'), { className: 'cs-off' });
+    off.setAttribute('aria-hidden', 'true');
+    off.innerHTML = '<i class="cs-off-glass"></i><i class="cs-off-line"></i>';
+    scr.append(off);
+  }
+  let dim = pane?.querySelector(':scope > .cs-panel-off');
+  if (pane && !dim) {
+    dim = Object.assign(document.createElement('i'), { className: 'cs-panel-off' });
+    dim.setAttribute('aria-hidden', 'true');
+    pane.append(dim);
+  }
+  return { off, darks: [off?.querySelector('.cs-off-glass'), dim].filter(Boolean) };
 }
+const DARK_MS = 550; // the dark comes in as long as the line takes to close and go out
 async function togglePower() {
   if (switching || (state.phase !== 'home' && state.phase !== 'closed')) return;
   if (consoleOff) {
@@ -461,6 +474,13 @@ async function togglePower() {
     document.body.classList.remove('console-off');
     seen.clear(); arrivals.clear(); lastMenu = null; // (everything comes again, as at the page's opening)
     render();
+    // the dark goes as the panel's glass flashes on and the windows open
+    if (!still()) {
+      const { off, darks } = paintOff();
+      off?.classList.add('is-waking');
+      darks.forEach((d) => d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OPEN_MS, easing: 'ease-out', fill: 'forwards' }).finished.then(() => d.remove(), () => d.remove()));
+      setTimeout(() => off?.remove(), OPEN_MS);
+    }
     return;
   }
   switching = true;
@@ -470,12 +490,13 @@ async function togglePower() {
   if (!still()) {
     const wins = liveWins().map(([, w]) => w);
     await Promise.all(wins.map((w, i) => new Promise((r) => setTimeout(r, i * OUT_GAP)).then(() => shutWindow(w))));
-    const off = paintOff();
+    const { off, darks } = paintOff();
     if (off) {
       off.classList.add('is-going');
-      // what is on the glass closes in from above and below to the middle; the glass stays, with its grid, off as the
-      // panel's («i due schermi sono uguali quindi se il pannello sotto è con griglia ma spento, anche sopra deve avere
-      // griglia ma spento»)
+      // the dark comes in over the screen and the panel for as long as the line closes and goes out
+      darks.forEach((d) => d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DARK_MS, easing: 'ease-in', fill: 'forwards' }));
+      // what is on the glass closes in from above and below to the middle («i due schermi sono uguali quindi se il
+      // pannello sotto è con griglia ma spento, anche sopra deve avere griglia ma spento»)
       const content = root.querySelector('.cs-screen > .cs-scroll');
       if (content) await content.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(50% 0 50% 0)' }], { duration: 170, easing: 'ease-in', fill: 'forwards' }).finished;
       const line = off.querySelector('.cs-off-line');

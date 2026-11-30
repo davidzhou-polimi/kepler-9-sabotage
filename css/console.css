@@ -1211,27 +1211,31 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 /* the toast shows for two seconds and goes */
 .cs-toast.is-going { opacity: 0; transition: opacity 0.2s; }
 
-/* The console switched off on the empty console (js/app.js, togglePower): nothing on the glass but its grid, as the panel
-   keeps its grid with its words out; the panel's words out, the power lamp off. While it goes out, what is on the glass
-   closes in to a bright line, and the line to a point. The layer over the glass only keeps the taps off it. */
+/* The console switched off on the empty console (js/app.js, togglePower): over the screen and over the panel a layer of
+   their glass off, darker, the grid only just there (2026-11-30: «lo sfondo rimane esattamente della stessa luminosità,
+   idem il pannello piccolo»); it comes in while what is on the screen closes to a bright line and the line to a point,
+   and goes when the console lights up. What was on the screen is not shown under it, not even what NOVA was writing
+   («se spengo lo schermo mentre sta scrivendo nova [...] mi compare sullo schermo spento»: her letters made themselves
+   visible inside a hidden screen). The power lamp out, the panel's words out. */
 .cs-off { position: absolute; inset: 0; z-index: 5; }
-.cs-off.is-going { pointer-events: none; }
+.cs-off:is(.is-going, .is-waking) { pointer-events: none; }
+.cs-off-glass, .cs-panel-off {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background-color: #03060a;
+  background-image: linear-gradient(rgba(67, 217, 210, 0.022) 1px, transparent 1px), linear-gradient(90deg, rgba(67, 217, 210, 0.022) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.cs-panel-screen { position: relative; }
+.cs-panel-off { z-index: 3; background-position: -1px -1px; }
+.cs-off.is-going .cs-off-glass { opacity: 0; }
 .cs-off-line { position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: #dffcff; box-shadow: 0 0 10px 2px rgba(67, 217, 210, 0.8); opacity: 0; }
-.cs-off:not(.is-going) > * { display: none; }
-.console-off .cs-screen > .cs-scroll { visibility: hidden; }
+.cs-off:not(.is-going) > .cs-off-line { display: none; }
+.console-off .cs-screen > .cs-scroll { opacity: 0; }
 .console-off .cs-pi { opacity: 0; pointer-events: none; }
 .console-off .cs-led, .console-off .cs-power svg { filter: grayscale(1) brightness(0.35); }
 /* (off, the key does not light up red under the mouse: redrawn under it, it flashed once; 2026-11-30, «il pulsante
    power dopo averlo spento lampeggia una volta») */
 .console-off .cs-power:hover svg, .console-off .cs-power:focus-visible svg { stroke: var(--cyan); filter: grayscale(1) brightness(0.35); }
-/* the glass of the screen and of the panel, off: darker, the grid only just there (2026-11-30: «dopo lo spegnimento c'è
-   la linea, però lo sfondo rimane esattamente della stessa luminosità, idem il pannello piccolo») */
-.console-off .cs-screen, .console-off .cs-panel-screen {
-  background-color: #03060a;
-  background-image: linear-gradient(rgba(67, 217, 210, 0.022) 1px, transparent 1px), linear-gradient(90deg, rgba(67, 217, 210, 0.022) 1px, transparent 1px);
-}
-.console-off .cs-panel-screen { box-shadow: 0 0 0 2px #05080d, 0 0 0 5px #2a3444, 0 0 0 6px #4a586d, inset 0 0 18px rgba(0, 0, 0, 0.5); }
-.console-off .bar-tilt .cs-panel-screen { box-shadow: 0 0 0 2px #05080d, 0 -2px 0 2px #1b2330, 0 0 0 5px #2a3444, 0 1px 0 5px #4a586d, 0 2px 0 6px #10151d, inset 0 4px 6px rgba(0, 0, 0, 0.7); }
 
 /* Narrow laptops (1000 to 1140 px): the bar did not fit and the power button went out of the screen on the right (at
    1024 px by 76 px; fixed 2026-11-30, «Yes, fix it»). The grille keeps its width, so the panel stays in the middle (its
