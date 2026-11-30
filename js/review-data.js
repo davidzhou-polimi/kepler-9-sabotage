@@ -106,6 +106,7 @@ const buzz = (el, v, text) => {
   const k = [...el.querySelectorAll('.cs-pi')].find((p) => p.dataset.v === v || p.textContent.trim().toLowerCase() === v);
   if (!k) return;
   k.classList.remove('is-buzz'); void k.offsetWidth; k.classList.add('is-buzz');
+  k.addEventListener('animationend', () => k.classList.remove('is-buzz'), { once: true });
   const scr = el.querySelector('.cs-screen');
   scr.querySelector('.cs-toast')?.remove();
   const t = document.createElement('div'); t.className = 'cs-toast'; t.setAttribute('role', 'status'); t.textContent = text;
@@ -114,32 +115,10 @@ const buzz = (el, v, text) => {
 };
 const problems = [
   {
-    id: 'domanda',
-    title: 'Costruire una domanda su una riga sola',
-    text: `<p><q>nella costruzione della domanda non ha senso questa roba orrenda, come semplifichiamo, certo vorrei poter tornare indietro, ma non così</q></p>
-      <p>Il cursore ora sta dentro la parte da riempire, accesa in ambra: prima il luogo (riempito toccando la mappa), poi i 10 minuti (<q>il cursore sta fuori dalla domanda, non capisco per quale campo compila selezionando dalla mappa</q>).</p>
-      <p>Rifatta con le tue note (<q>terrei già prima di selezionare sulla mappa la frase da completare. e sotto l'indicazione tap a hatch or a module</q>): in A la frase da completare c'è già prima di toccare la mappa, con sotto «Tap a hatch or a module.»; «Uses 1 of 2. 2 left.» non c'è più; le caselle dei 10 minuti tengono la larghezza del loro testo e vanno a capo, mai schiacciate (verificato a 1280, 1000, 390 e 320 px, anche nel gioco), e il terminale non scorre più di lato.</p>
-      <p>Oggi ogni scelta lascia una riga «MC>» con una linea di separazione, e la domanda si legge solo alla fine. Qui c'è una riga sola di Mission Control che diventa la domanda mentre la costruisci; per tornare indietro si tocca la parte da cambiare (il luogo o i 10 minuti), sottolineata. Le caselle dei 10 minuti sono più basse. A: la riga è già la frase dall'inizio, con le parti vuote in grigio. B: la riga mostra prima il luogo, poi i 10 minuti, e la frase solo quando sono scelti tutti e due. La mia posizione: A, perché si vede subito cosa si sta chiedendo.</p>`,
-    screens: [
-      shot(L(live({ tab: 'map', askStep: 1 }, { ...G, askForm: 'line' })), 'A · 1 · Toccato QUESTION'),
-      shot(L(live({ tab: 'map', askStep: 2, draft: { kind: 'hatch', what: 'N-K', a: null, b: null } }, { ...G, askForm: 'line' })), 'A · 2 · Scelto il portello: la frase, i 10 minuti da scegliere'),
-      shot(L(live({ tab: 'map', askStep: 3, draft: { kind: 'hatch', what: 'N-K', a: 15, b: 25 } }, { ...G, askForm: 'line' })), 'A · 3 · Scelti i 10 minuti: SEND QUESTION; luogo e orario si toccano per cambiarli'),
-      shot(P(live({ tab: 'ask', askStep: 2, draft: { kind: 'motion', what: 'B', a: null, b: null } }, { ...G, askForm: 'line' }), { scroll: 'bottom' }), 'A · Telefono, passo 2'),
-      shot(L(live({ tab: 'map', askStep: 2, draft: { kind: 'hatch', what: 'N-K', a: null, b: null } }, { ...G, askForm: 'compact' })), 'B · 2 · Il luogo, poi «Which 10 minutes?»'),
-      shot(L(live({ tab: 'map', askStep: 3, draft: { kind: 'hatch', what: 'N-K', a: 15, b: 25 } }, { ...G, askForm: 'compact' })), 'B · 3 · La frase'),
-      shot(L(live({ tab: 'map', askStep: 3, draft: { kind: 'hatch', what: 'N-K', a: 15, b: 25 } }, G)), 'Oggi'),
-    ],
-    options: [
-      { key: 'A', label: 'A · La frase dall\'inizio', rec: true },
-      { key: 'B', label: 'B · Prima il luogo e i 10 minuti, poi la frase' },
-      { key: 'C', label: 'C · Come oggi' },
-    ],
-  },
-  {
     id: 'toast',
     title: 'Un tasto spento, toccato: vibra, e un messaggio dice quale',
-    text: `<p><q>Map not available yet > specificherei a cosa si riferisce. se premo su un pulsante disattivato, un piccolo buzz visivo.</q> · prima: <q>io lo farei squadrato</q></p>
-      <p>Il tasto spento, toccato, vibra: una scossa breve a destra e a sinistra, con il contorno rosso per un attimo. In basso al centro dello schermo un messaggio squadrato dice di quale tasto si tratta, con il nome del tasto davanti: <b>«MAP: not available yet.»</b> (vale per ogni canale non ancora nominato da NOVA) e <b>«ARCHIVE: no closed cases yet.»</b>. Sparisce dopo due secondi. Guardalo con «Guarda».</p>`,
+    text: `<p><q>Map not available yet > specificherei a cosa si riferisce. se premo su un pulsante disattivato, un piccolo buzz visivo.</q> · <q>per i pulsanti disattivati non farei il bordo rosso</q></p>
+      <p>Il tasto spento, toccato, fa una scossa breve e resta com'è. In basso un messaggio squadrato dice quale tasto: <b>«MAP: not available yet.»</b> o <b>«ARCHIVE: no closed cases yet.»</b>, e sparisce dopo due secondi. Guardalo con «Guarda».</p>`,
     screens: [
       shotPlay(L(home({ ...G, archiveCount: 0 })), 'Console vuota: toccato ARCHIVE', (el) => buzz(el, 'archive', 'ARCHIVE: no closed cases yet.')),
       shotPlay(L(game({ flow: 'live', stage: 3, state: liveState(3), ...G })), 'Durante il briefing: toccato MAP', (el) => buzz(el, 'map', 'MAP: not available yet.')),
@@ -162,5 +141,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30t', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (note da Preziosina, terzo giro)', problems, onScreen, archive: 'mocks.html',
+  id: 'kepler-9-2026-11-30u', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (note da Preziosina, quarto giro)', problems, onScreen, archive: 'mocks.html',
 }));

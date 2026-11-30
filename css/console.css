@@ -1203,7 +1203,8 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 /* (square: the cut corners were cut through its border and looked empty; «io lo farei squadrato») */
 /* a key that is off, touched: it buzzes, a short shake left and right with its line red for an instant (proposal,
    2026-11-30: «se premo su un pulsante disattivato, un piccolo buzz visivo») */
+/* (only the shake: no red line, the key stays drawn as an off key; 2026-11-30: «per i pulsanti disattivati non farei il
+   bordo rosso») */
 .cs-pi.is-buzz { animation: pi-buzz 0.32s linear; }
-.cs-pi.is-buzz::before { background: var(--red) !important; }
 @keyframes pi-buzz { 0%, 100% { transform: none; } 15% { transform: translateX(-3px); } 35% { transform: translateX(3px); } 55% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
 @media (prefers-reduced-motion: reduce) { .cs-pi.is-buzz { animation: none; } }

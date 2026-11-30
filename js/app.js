@@ -130,6 +130,9 @@ function view() {
     reportStyle: 'crewwin', askUi: 'thread', mapDetail: { holo: 4, info: 'fields', plan: PLAN },
     codeAlt: 'nova', noCodeKey: true, codeAsk: 'modal',
     reply: state.phase === 'ending' ? replyLines() : null,
+    // a question is built on one line of Mission Control's, the sentence from the start, the part being filled lit
+    // (decided 2026-11-30, «A · La frase dall'inizio»)
+    askForm: 'line',
     endKey: state.phase === 'ending' && !(state.ending === 'wrong' && state.endBeat === 1) ? 'close' : null,
     // the file of the case that has just closed, alone; then NOVA's next call under it
     cases: onArchive ? {

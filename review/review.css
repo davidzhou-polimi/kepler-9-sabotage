@@ -75,3 +75,9 @@
 .rv-side q { font-style: italic; color: var(--rv-accent); quotes: '«' '»'; }
 .rv-side b { color: var(--rv-ink); }
 .rv-side .rv-date { font: 600 12px var(--rv-mono); letter-spacing: 0.1em; color: var(--rv-pick); }
+
+/* the text of a problem is read whole, never cut in the middle of a line: the left side scrolls if it has to, and the
+   screens keep most of the height (2026-11-30: «si è rotto un po' il layout del mock», the text cut under a scrollbar) */
+.rv-left { overflow-y: auto; }
+.rv-text { max-height: none; overflow: visible; }
+.rv-stage { flex: 1 0 auto; min-height: 58vh; }

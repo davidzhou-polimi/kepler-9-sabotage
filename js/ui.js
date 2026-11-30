@@ -856,7 +856,8 @@ function askTerm(state, mode, detail, intro = null) {
       // (2026-11-30: «terrei già prima di selezionare sulla mappa la frase da completare. e sotto l'indicazione tap a hatch
       // or a module»: the empty parts dim, the instruction under the line, then the model)
       if (step === 1) line = form === 'line'
-        ? row('mc', `<span class="tl-slot is-active"><span class="tl-cur"></span>________</span> between <span class="tl-slot">__:__ and __:__</span>?`, `<p class="tl-ph tl-under">Tap a hatch or a module.</p>${model}`, 'tl-draft')
+        // (going back to the place keeps the 10 minutes already chosen, and shows the place being changed)
+        ? row('mc', `<span class="tl-slot is-active"><span class="tl-cur"></span>${d.what ? esc(place) : '________'}</span> between ${d.a != null ? `${fmtTime(d.a)} and ${fmtTime(d.b)}` : '<span class="tl-slot">__:__ and __:__</span>'}?`, `<p class="tl-ph tl-under">Tap a hatch or a module.</p>${model}`, 'tl-draft')
         : row('mc', `<span class="tl-ph">${hint}</span><span class="tl-cur"></span>`, model, 'tl-draft');
       else if (step === 2) line = form === 'line'
         ? row('mc', `${sentence(true)}`, `<p class="tl-ph tl-under">Which 10 minutes?</p>${keysT}`, 'tl-draft')
