@@ -314,6 +314,10 @@ const OPEN_MS = 380;
 // Mission Control writes a fact this long after NOVA has written it (350 ms until 2026-11-30: «Il briefing appunta
 // troppo velocemente, secondo me. Serve un po' più di delay.»)
 const NOTE_LAG = 800;
+// Mission Control's typing: a fast typist's, about 85 words a minute (an average one, 40, would fall a line behind NOVA
+// at each of hers)
+const NOTE_CPS = 7;
+let notesFree = 0; // when Mission Control has finished writing what is already under way in the notes
 const seen = new Set();       // what has already come in this game
 const arrivals = new Map();   // key → { t0, ms }: what is still arriving, so that drawing the page again takes it up
 const winKey = (w) => (w.matches('.win-term') ? 'nova' : w.matches('.win-held') ? 'held' : w.matches('.win-file') ? 'file' : w.matches('.win-notes') ? 'notes' : w.matches('.win-map') ? 'map'
@@ -356,7 +360,7 @@ function arrive(quiet, resumed = false) {
       wait = said?.id === 'reports' && writing ? PACE.lead + ((4 + said.text.length + nth * 20) / NOVA_CPS) * 1000 : nth * 240;
       nth += 1;
     }
-    come(key, (into) => {
+    const took = come(key, (into) => {
       w.classList.add('win-arrive');
       w.style.animationDelay = `${-Math.round(into)}ms`;
       // her request is written at the speed of her writing, not filled in like a file
@@ -368,11 +372,13 @@ function arrive(quiet, resumed = false) {
         const opening = w.getAnimations().filter((a) => a.animationName === 'win-in-a').map((a) => a.finished.catch(() => {}));
         return OPEN_MS + typeNodes(parts, { after: opening, offset: Math.max(0, into - OPEN_MS) }).ms;
       }
-      const speech = key === 'nova' ? { cps: NOVA_CPS, max: 0, cursor: true } : {};
+      // (the title of the case notes is the first thing Mission Control writes in them, at a person's pace)
+      const speech = key === 'nova' ? { cps: NOVA_CPS, max: 0, cursor: true } : key === 'notes' ? { cps: NOTE_CPS, max: 0 } : {};
       // the case notes are Mission Control's: the window opens with its title, each note is written on its own (below)
       return OPEN_MS + typeWindow(w, { ...speech, titleOnly: key === 'notes', offset: Math.max(0, into - OPEN_MS) }).ms;
     }, wait);
     if (key !== 'notes') return;
+    if (took) notesFree = now + wait + took; // (the first note waits for the title)
     // The case notes are taken while NOVA speaks: each fact is written a moment after she has written the words it
     // comes from, and the window grows only then, one line at a time (2026-11-28: «la finestra si allunga prima, e
     // dopo delay appare il testo, secondo me si deve allungare solo quando scrive [...] e deve scrivere con leggero
@@ -389,15 +395,34 @@ function arrive(quiet, resumed = false) {
         row0 += come(`note-${id}`, (into) => typeNodes([...row.children], { offset: into }).ms, row0);
         return;
       }
-      seen.add(`note-${id}`);
-      row.querySelectorAll('dd > span').forEach((f, j) => {
-        const at = PACE.lead + ((4 + Number(f.dataset.at)) / NOVA_CPS) * 1000 + NOTE_LAG;
-        come(`note-${id}-${j}`, (into) => {
-          // until its turn a fact takes no room: the first one hides its whole note, name included
-          const held = j === 0 ? row : f;
-          if (into < 0) { held.classList.add('note-wait'); setTimeout(() => held.classList.remove('note-wait'), -into); }
-          return typeNodes(j === 0 ? [row.querySelector('dt'), f] : [f], { offset: into }).ms;
-        }, Math.max(0, at - gone));
+      // Mission Control writes as a person does, one thing at a time, at a person's pace (2026-11-30: «la velocità di
+      // scrittura degli appunti più lenta, più umana, tipo prendi un valore di tasti per secondo medio»): the name of
+      // the note when NOVA starts its line, then the cursor blinks beside it until her words give the first fact, and
+      // each fact when she has written its words and the one before is done («si scrive il titolo, poi si scrive
+      // situation_ accanto rimane lampeggiante il cursore, poi così per ogni titolo del blocco appunti»)
+      const dt = row.querySelector('dt');
+      const dd = row.querySelector('dd');
+      const facts = [...dd.querySelectorAll(':scope > span')];
+      const free = () => Math.max(0, notesFree - now);
+      const start = Math.max(PACE.lead + NOTE_LAG - gone, free());
+      const ms = come(`note-${id}`, (into) => {
+        if (into < 0) { row.classList.add('note-wait'); setTimeout(() => row.classList.remove('note-wait'), -into); }
+        return typeNodes([dt], { cps: NOTE_CPS, max: 0, offset: into }).ms;
+      }, start);
+      if (ms) notesFree = now + start + ms;
+      facts.forEach((f, j) => {
+        const at = PACE.lead + ((4 + Number(f.dataset.at)) / NOVA_CPS) * 1000 + NOTE_LAG - gone;
+        const begin = Math.max(at, free());
+        const took = come(`note-${id}-${j}`, (into) => {
+          // (until its turn a fact takes no room; before the first, the cursor waits beside the name)
+          if (into < 0) {
+            f.classList.add('note-wait');
+            const cur = j === 0 ? dd.insertBefore(Object.assign(document.createElement('span'), { className: 'tl-cur note-cur' }), dd.firstChild) : null;
+            setTimeout(() => { f.classList.remove('note-wait'); cur?.remove(); }, -into);
+          }
+          return typeNodes([f], { cps: NOTE_CPS, max: 0, offset: into, cursor: true }).ms;
+        }, Math.max(0, begin));
+        if (took) notesFree = now + Math.max(0, begin) + took;
       });
     });
   });
