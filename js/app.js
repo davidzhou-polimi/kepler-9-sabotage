@@ -225,6 +225,7 @@ function render() {
   void root.offsetHeight; // (the styles with the fade in place, before transitions are allowed again)
   root.classList.remove('is-drawing');
   arrive(quiet);
+  reopen(before, quiet);
   lightPanel(quiet);
   leaveTitle(title0, titleBox, before);
   glide(before);
@@ -334,6 +335,18 @@ function arrive(quiet) {
       });
     });
   });
+}
+
+// A window that comes back on the screen (a key of the panel changed the channel: on a laptop the map or the case
+// notes under the meters, on a phone the whole channel) opens again from its line, as when it first came, without
+// typing its text again (2026-11-30: «quando cambio schermata almeno su pc, non c'è effetto di animazione, su mobile non
+// ho controllato, ma dovrebbe esserci anche lì»)
+function reopen(before, quiet) {
+  if (quiet || still() || !before.size) return;
+  for (const [k, w] of liveWins()) {
+    if (before.has(k) || !seen.has(k) || arrivals.has(k) || w.classList.contains('win-arrive')) continue;
+    w.classList.add('win-arrive');
+  }
 }
 
 // ---------- the panel of the bar ----------
@@ -593,7 +606,10 @@ function speak(quiet) {
   const lastQ = rows.findLastIndex((r) => r.matches('.tl-mc:not(.tl-draft)'));
   const mine = lastQ >= 0 ? rows.slice(lastQ + 1) : rows.slice(-2);
   // (the line the code is typed on is Mission Control's: it is there at once, with the focus, and is not typed in)
-  typeNodes(state.codeStep ? mine.filter((r) => r.matches('.tl-nova')) : mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: now - speech.t0 });
+  // (CODE: what is typed is the new line of the code, its rule, not her last line again; 2026-11-30: «quando premo code,
+  // mi riscrive l'ultimo messaggio di nova anziché mettere l'effetto di scrittura a quello che sto per scrivere»)
+  if (state.codeStep) { const rule = term?.querySelector('.code-rule'); if (rule) typeNodes([rule], { cps: NOVA_CPS * 2, max: 0, offset: now - speech.t0 }); return; }
+  typeNodes(mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: now - speech.t0 });
 }
 
 // ---------- NOVA closes the case ----------

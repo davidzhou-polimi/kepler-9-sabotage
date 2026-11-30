@@ -4,7 +4,7 @@
 // text, the screen of today is drawn and that text is changed on it (fix()).
 import { mountReview } from '../review/review.js';
 import { generateCase } from './generator.js';
-import { BRIEFING_DONE } from './texts.js';
+import { BRIEFING_DONE, endingBeats } from './texts.js';
 import { phone, laptop, chosen, liveState, BASE, HELD, ARCH2, LOG1, LOG2 } from './mocks.js';
 import { shutWindow } from './winfx.js';
 
@@ -93,7 +93,67 @@ const LONG = { ...PANEL, panelPlace: 'long' };
 const TRAP = { ...LONG, panelCells: 'start' };
 const E = { ...LONG, panelCells: 'start', keepGrille: 'left' };
 
+// the console as js/app.js draws it today
+const G = { ...E, barMeters: 'glass', noLinkLed: true, pwrLast: true, noCritStrip: true };
+// NOVA has said her last line about the code (or the oxygen); proposal endKey: the key that closes the case
+const endV = (ending, endKey, wide = true) => {
+  const sent = ending === 'right' ? '171' : '214';
+  const [a, b] = endingBeats(ending, sent);
+  return game({ flow: 'live', endLive: true, stage: BRIEFING_DONE, state: { ...liveState(BRIEFING_DONE, { tab: wide ? 'map' : 'ask', log: LOG1, openReports: [] }), phase: 'ending', ending, endBeat: 2, codeStep: ending === 'timeout' ? 0 : 3, sentCode: sent, codeInput: sent }, reply: [...a, ...b], ...G, endKey });
+};
 const problems = [
+  {
+    id: 'domanda',
+    title: 'Costruire una domanda su una riga sola',
+    text: `<p><q>nella costruzione della domanda non ha senso questa roba orrenda, come semplifichiamo, certo vorrei poter tornare indietro, ma non così</q></p>
+      <p>Oggi ogni scelta lascia una riga «MC>» con una linea di separazione, e la domanda si legge solo alla fine. Qui c'è una riga sola di Mission Control che diventa la domanda mentre la costruisci; per tornare indietro si tocca la parte da cambiare (il luogo o i 10 minuti), sottolineata. Le caselle dei 10 minuti sono più basse. A: la riga è già la frase dall'inizio, con le parti vuote in grigio. B: la riga mostra prima il luogo, poi i 10 minuti, e la frase solo quando sono scelti tutti e due. La mia posizione: A, perché si vede subito cosa si sta chiedendo.</p>`,
+    screens: [
+      shot(L(live({ tab: 'map', askStep: 1 }, { ...G, askForm: 'line' })), 'A · 1 · Toccato QUESTION'),
+      shot(L(live({ tab: 'map', askStep: 2, draft: { kind: 'hatch', what: 'N-K', a: null, b: null } }, { ...G, askForm: 'line' })), 'A · 2 · Scelto il portello: la frase, i 10 minuti da scegliere'),
+      shot(L(live({ tab: 'map', askStep: 3, draft: { kind: 'hatch', what: 'N-K', a: 15, b: 25 } }, { ...G, askForm: 'line' })), 'A · 3 · Scelti i 10 minuti: SEND QUESTION; luogo e orario si toccano per cambiarli'),
+      shot(P(live({ tab: 'ask', askStep: 2, draft: { kind: 'motion', what: 'B', a: null, b: null } }, { ...G, askForm: 'line' }), { scroll: 'bottom' }), 'A · Telefono, passo 2'),
+      shot(L(live({ tab: 'map', askStep: 2, draft: { kind: 'hatch', what: 'N-K', a: null, b: null } }, { ...G, askForm: 'compact' })), 'B · 2 · Il luogo, poi «Which 10 minutes?»'),
+      shot(L(live({ tab: 'map', askStep: 3, draft: { kind: 'hatch', what: 'N-K', a: 15, b: 25 } }, { ...G, askForm: 'compact' })), 'B · 3 · La frase'),
+      shot(L(live({ tab: 'map', askStep: 3, draft: { kind: 'hatch', what: 'N-K', a: 15, b: 25 } }, G)), 'Oggi'),
+    ],
+    options: [
+      { key: 'A', label: 'A · La frase dall\'inizio', rec: true },
+      { key: 'B', label: 'B · Prima il luogo e i 10 minuti, poi la frase' },
+      { key: 'C', label: 'C · Come oggi' },
+    ],
+  },
+  {
+    id: 'fine-caso',
+    title: 'Dopo l\'ultima riga di NOVA: un tasto, poi si chiude',
+    text: `<p><q>dopo che nova dice che il recycler è stato spento di nuovo, vorrei un pulsante al posto di question e code, tipo incident report, altrimenti non faccio in tempo a leggere che va alla schermata mission failed? ok però in quella finestra c'è incident report, cosa mettiamo nel terminale? come sistemiamo sto user flow? tipo un press any key to conitnue, ma a livello di console di mission control non ha senso</q></p>
+      <p>Oggi la console si chiude da sola due secondi dopo l'ultima riga di NOVA. Qui aspetta: al posto di QUESTION e CODE c'è un tasto, e solo premendolo le finestre si chiudono e arriva il fascicolo del caso. A: <b>CLOSE CASE</b>, la parola che c'era sul rapporto finché i finali avevano la loro schermata; il fascicolo arriva chiuso, con INCIDENT REPORT dentro. B: <b>INCIDENT REPORT</b>, come dici tu; il fascicolo arriva con il rapporto già aperto, e dentro non serve più il tasto. Vale per tutti i finali; rosso se la missione è fallita. La mia posizione: A, perché la console chiude il caso, e il rapporto è dentro il fascicolo, dove si rilegge anche dall'archivio.</p>`,
+    screens: [
+      shot(L(endV('wrong', 'close'), { cls: `${BASE} emergency` }), 'A · Codice sbagliato: CLOSE CASE'),
+      shot(L(endV('right', 'close')), 'A · Codice giusto'),
+      shot(L(endV('wrong', 'report'), { cls: `${BASE} emergency` }), 'B · INCIDENT REPORT'),
+      shot(P(endV('wrong', 'close', false), { cls: `${BASE} emergency`, scroll: 'bottom' }), 'A · Telefono'),
+    ],
+    options: [
+      { key: 'A', label: 'A · CLOSE CASE', rec: true },
+      { key: 'B', label: 'B · INCIDENT REPORT' },
+      { key: 'C', label: 'C · Come oggi, si chiude da sola' },
+    ],
+  },
+  {
+    id: 'toast',
+    title: 'Un tasto spento, toccato: un messaggio breve',
+    text: `<p><q>se clicco sul pulsante mi aspetto un popup molto minimal, tipo toast, che dice che la funzione non è disponibile</q></p>
+      <p>Leggo che parli dei tasti spenti del pannello: ARCHIVE quando non c'è ancora un caso chiuso, e i canali prima che NOVA li nomini nel briefing. Toccandoli compare in basso al centro dello schermo un messaggio della console, piccolo, con gli angoli smussati, che dopo due secondi sparisce. Le frasi sono nuove: <b>«No closed cases yet.»</b> per ARCHIVE, <b>«Not available yet.»</b> per un canale. Se intendevi un altro tasto, dimmelo nei commenti.</p>`,
+    screens: [
+      shot(L(home({ toast: 'No closed cases yet.', ...G, archiveCount: 0 })), 'Console vuota: toccato ARCHIVE'),
+      shot(L(game({ flow: 'live', stage: 3, state: liveState(3), ...G, toast: 'Not available yet.' })), 'Durante il briefing: toccato MAP'),
+      shot(P(home({ toast: 'No closed cases yet.', ...G, archiveCount: 0 })), 'Telefono'),
+    ],
+    options: [
+      { key: 'A', label: 'A · Così, con queste frasi', rec: true },
+      { key: 'B', label: 'B · Altre frasi (scrivile nei commenti)' },
+    ],
+  },
 ];
 
 // in the console NOVA's conversation rests at its last line, and a frame starts where its board asked
@@ -106,5 +166,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30q', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30', problems, onScreen, archive: 'mocks.html',
+  id: 'kepler-9-2026-11-30r', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (note da Preziosina)', problems, onScreen, archive: 'mocks.html',
 }));

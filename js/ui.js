@@ -759,7 +759,9 @@ function askTerm(state, mode, detail, intro = null) {
   const codeNova = Boolean(intro?.codeNova);
   const codeBtn = codeNova ? btn('CODE', 'code-step', { cls: 'btn-danger', attrs: 'data-v="1"' }) : '';
   // (an ID never breaks from its number, and the last two words of a line stay together)
-  const reply = (intro?.reply || []).map((l) => row('nova', esc(l).replace(/ID (\d+)/g, 'ID&nbsp;$1').replace(/ (\S+)$/, '&nbsp;$1'), '', 'tl-reply')).join('');
+  // (her warning in red, so that it stands out among her lines after the code; 2026-11-30: «warning di nova, lo metterei
+  // colorato, così salta all'occhio»)
+  const reply = (intro?.reply || []).map((l) => row('nova', esc(l).replace(/ID (\d+)/g, 'ID&nbsp;$1').replace(/ (\S+)$/, '&nbsp;$1'), '', `tl-reply${/^WARNING/.test(l) ? ' tl-warn' : ''}`)).join('');
   // (2026-11-30: «Dopo la prima lettura ci sta dire 1 more time»; the 2 questions are readings of the sensor logs)
   // (before the first reading there is nothing to add: her briefing has just said «I can read them only 2 times»)
   // (QUESTION, decided 2026-11-30, review: «A · QUESTION, e «Question» nella conversazione»; it was NEW QUESTION)
@@ -806,8 +808,15 @@ function askTerm(state, mode, detail, intro = null) {
   if (intro?.codeHere) live = row('nova', 'The number of the false report, followed by the saboteur\'s ID. One attempt.') + codeLine(state);
   else if (codeNova && state.codeStep) {
     // (no «MC> Code» row and no line of NOVA's: the rule of the code is the console's, dim under the line it is typed on)
-    live = (state.codeStep >= 3 ? row('mc', `<b class="code-sent">${esc(state.sentCode)}</b>`) + reply : codeLine(state, { cancel: true, out: Boolean(intro.codeAsk) }));
-  } else if (intro?.archived || (codeNova && reply)) live = reply; // the oxygen ran out, or a closed case read again: nothing more to send
+    const endKey0 = intro?.endKey && reply ? keysRow(btn(intro.endKey === 'report' ? 'INCIDENT REPORT' : 'CLOSE CASE', 'close-case', { cls: intro.failed ? 'btn-danger' : 'btn-primary' })) : '';
+    live = (state.codeStep >= 3 ? row('mc', `<b class="code-sent">${esc(state.sentCode)}</b>`) + reply + endKey0 : codeLine(state, { cancel: true, out: Boolean(intro.codeAsk) }));
+  } else if (intro?.archived || (codeNova && reply)) {
+    // intro.endKey (proposal, 2026-11-30: «dopo che nova dice che il recycler è stato spento di nuovo, vorrei un pulsante al
+    // posto di question e code, tipo incident report, altrimenti non faccio in tempo a leggere»): once she has said her
+    // last line the console waits for a key, in the place of QUESTION and CODE
+    const endKey = intro?.endKey ? keysRow(btn(intro.endKey === 'report' ? 'INCIDENT REPORT' : 'CLOSE CASE', 'close-case', { cls: intro.failed ? 'btn-danger' : 'btn-primary' })) : '';
+    live = reply + endKey; // the oxygen ran out, or a closed case read again: nothing more to send
+  }
   // («"Only the lockout code can still be sent." Non ha senso dirlo, tanto non è più il link il problema»)
   else if (left <= 0) live = row('nova', 'I can\'t read the sensor logs any&nbsp;more.') + (codeNova && !intro?.keysOnBar ? sendRow(false) : '');
   else if (mode === 'cmd') {
@@ -825,6 +834,30 @@ function askTerm(state, mode, detail, intro = null) {
     const offline = state.offTap ? (hintAs === 'draft' && step === 1 ? '' : guide(hint)) + row('nova', 'Life Support cannot be selected: its sensors are offline.', step === 1 ? model : '', 'tl-off') + (hintAs === 'draft' && step === 1 ? guide(hint) : '') : '';
     // (no «MC> Question» row: it read as if Mission Control had sent NOVA the word «question»; 2026-11-30, «non va
     // comunque bene perché mc> question sembra che abbia mandato a nova "question"»)
+    // intro.askForm (proposals, 2026-11-30: «nella costruzione della domanda non ha senso questa roba orrenda, come
+    // semplifichiamo, certo vorrei poter tornare indietro, ma non così»): one line of Mission Control's that becomes the
+    // question as it is built; what is chosen is a part of it to tap to change it.
+    //   'line':    from the start the line is the sentence, its empty parts dim until chosen
+    //   'compact': the place, then the 10 minutes, on one line; the sentence once both are chosen
+    const form = intro?.askForm;
+    if (form && step > 0) {
+      const placeBtn = d.what ? `<button type="button" class="tl-edit" data-act="ask-step" data-v="1">${esc(place)}</button>` : '';
+      const timeBtn = d.a != null ? `<button type="button" class="tl-edit" data-act="ask-step" data-v="2">${fmtTime(d.a)}&ndash;${fmtTime(d.b)}</button>` : '';
+      const keysT = `<div class="tw-keys tw-keys-compact">${times}</div>`;
+      const sentence = (withBtns) => {
+        const s = esc(questionText({ ...q, a: d.a ?? 0, b: d.b ?? 10 }));
+        const span = `between ${fmtTime(d.a ?? 0)} and ${fmtTime(d.b ?? 10)}`;
+        const t = d.a != null ? `between ${timeBtn.replace('&ndash;', ' and ')}` : 'between <span class="tl-ph">__:__ and __:__</span>';
+        return withBtns ? s.replace(esc(place), placeBtn).replace(span, t) : s;
+      };
+      let line;
+      if (step === 1) line = row('mc', `<span class="tl-ph">${form === 'line' ? 'Tap a hatch or a module.' : hint}</span><span class="tl-cur"></span>`, model, 'tl-draft');
+      else if (step === 2) line = form === 'line'
+        ? row('mc', `${sentence(true)}<span class="tl-cur"></span>`, keysT, 'tl-draft')
+        : row('mc', `${placeBtn} <span class="tl-dot">·</span> <span class="tl-ph">Which 10 minutes?</span><span class="tl-cur"></span>`, keysT, 'tl-draft');
+      else line = row('mc', `${sentence(true)}<span class="tl-cur"></span>`, send, 'tl-draft');
+      live = (state.offTap ? row('nova', 'Life Support cannot be selected: its sensors are offline.', '', 'tl-off') : '') + line;
+    } else
     live = step === 0 ? quiet : (offline || guide(hint, step === 1 ? model : ''))
       + (step > 1 ? row('mc', edit(1, esc(place))) + guide('Which 10 minutes?', step === 2 ? `<div class="tw-keys">${times}</div>` : '') : '')
       + (step > 2 ? row('mc', edit(2, `${fmtTime(d.a)}&ndash;${fmtTime(d.b)}`)) + row('mc', `${esc(questionText(q))}<span class="tl-cur"></span>`, send, 'tl-draft') : '');
@@ -1315,7 +1348,7 @@ export function screenLive(view) {
   //   'nova': there is no CODE key: CODE stands beside NEW QUESTION in her conversation, and she answers the code there
   //           (view.reply: her lines; 2026-11-26)
   const codeAlt = stage >= BRIEFING_DONE ? view.codeAlt || '' : '';
-  const chat = askTerm(state, 'thread', detail, { stage, c, saved: view.saved, ack: view.ack, homeAlt: view.homeAlt, heldBelow: Boolean(view.heldBelow), heldRow: Boolean(view.heldRow), next: view.nextCode, codeHere: codeAlt === 'chat' && state.tab === 'code', codeNova: codeAlt === 'nova', codeAsk: view.codeAsk, reply: view.reply, archived: Boolean(view.archived), hintAs: view.hintAs, sendStyle: view.sendStyle, keysOnBar: Boolean(view.panelKeys && wide) });
+  const chat = askTerm(state, 'thread', detail, { stage, c, saved: view.saved, ack: view.ack, homeAlt: view.homeAlt, heldBelow: Boolean(view.heldBelow), heldRow: Boolean(view.heldRow), next: view.nextCode, codeHere: codeAlt === 'chat' && state.tab === 'code', codeNova: codeAlt === 'nova', codeAsk: view.codeAsk, reply: view.reply, archived: Boolean(view.archived), hintAs: view.hintAs, sendStyle: view.sendStyle, askForm: view.askForm, endKey: view.endKey, failed: state.ending && state.ending !== 'right', keysOnBar: Boolean(view.panelKeys && wide) });
   // at the start NOVA's terminal stands alone in the middle of the empty console
   if (stage < 0) {
     // view.archive (proposal, mocks only until chosen): the cases closed on this console, beside her request

@@ -2002,3 +2002,24 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .btns-d .actions.tl-mini { justify-content: flex-start; margin-top: 2px; }
 .tl-keys { margin-top: 4px; }
 .tl-keys .tl-wide { margin-top: 0; }
+
+/* Fixes of 2026-11-30 (his notes relayed from another session) */
+/* NOVA's warning in red */
+.tl-warn .tl-txt { color: var(--red); }
+/* the cursor of the code stands on the first slot while nothing is typed, where the first digit will go */
+.code-line:placeholder-shown + .tl-cur { margin-left: calc(-3ch); }
+/* a window that is not red keeps its buttons' colours on a red screen («nuova missione colori sballati nel pulsante») */
+.emergency .win:not(.win-red) { --accent: var(--cyan); }
+/* in a red window the − that closes the report is red («la finestra del report tutta rossa ma pulsante blu») */
+.win-red .rep-toggle { border-color: var(--red); background: rgba(228, 91, 97, 0.1); color: var(--red); }
+.win-red .rep-toggle:hover, .win-red .rep-toggle:focus-visible { background: rgba(228, 91, 97, 0.3); }
+/* the incident report in the file of a case that has just closed opens short and scrolls, so that the new call under it
+   is seen at once («il report dovrebbe aprirsi non così lungo, ma con scroll, così a schermo si vede subito anche il
+   nuovo caso da accettare») */
+.win-file .file-report { max-height: min(42vh, 380px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; padding-right: 8px; }
+.tl-wide:has(> .code-rule) { grid-column: 2; }
+/* the question built on one line (proposals) */
+.tw-keys-compact { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.btns-d .tw-keys-compact .chip { min-height: 0; padding: 4px 0; font-size: 12px; }
+.tl-draft .tl-wide:has(> .tw-keys-compact) { grid-column: 2; }
+.tl-dot { color: rgba(231, 237, 244, 0.4); }
