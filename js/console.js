@@ -239,6 +239,13 @@ function deckShell(view, screenFn) {
     if (!view.barMeters || !playing || !filling || stage < briefingAt('oxygen')) return '';
     const left = MAXQ - state.log.length;
     const on = Math.ceil(Math.max(0, view.remainingMs / OXYGEN_MS) * 20);
+    // in the glass, two cells drawn as the panel's words are (the cut corners, the outline), each with the name of the
+    // window it takes the place of and what that window shows (2026-11-30: «devi adattare il design però»)
+    if (view.barMeters === 'glass') {
+      return `<div class="cs-read cs-read-glass" role="group" aria-label="Questions and oxygen">
+        <span class="cs-rcell cs-rcell-o2"><b>OXYGEN</b><span class="timer" data-timer>${fmtClock(view.remainingMs)}</span><span class="meter" data-meter>${Array.from({ length: 20 }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</span></span>
+        <span class="cs-rcell"><b>QUESTIONS</b><span class="pips">${Array.from({ length: MAXQ }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span><span class="status-num">${left}/${MAXQ}</span></span></div>`;
+    }
     return `<div class="cs-read cs-read-${view.barMeters}" role="group" aria-label="Questions and oxygen">
       <span class="cs-rq"><b>QUESTIONS</b><span class="pips">${Array.from({ length: MAXQ }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span></span>
       <span class="cs-ro"><b>OXYGEN</b><span class="timer" data-timer>${fmtClock(view.remainingMs)}</span></span>

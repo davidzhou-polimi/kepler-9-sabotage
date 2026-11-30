@@ -1038,3 +1038,57 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .cs-deck:not(.is-wide) .cs-panel-in:has(.cs-read-glass) { flex-wrap: wrap; row-gap: 6px; }
 .cs-deck:not(.is-wide) .cs-read-glass { flex: 0 0 100%; margin: 0; padding: 4px 6px 0; box-shadow: 0 -1px 0 rgba(67, 217, 210, 0.22); grid-template-columns: auto auto minmax(0, 1fr); }
 .cs-read-glass { justify-content: start; column-gap: 14px; }
+
+/* The questions and the oxygen in the glass, in the panel's own design (2026-11-30: «devi adattare il design però»): two
+   cells cut and outlined as its words, but not lit (they are not keys), each with the name of the window it replaces in
+   the font of the windows' titles, then what that window shows: the amber marks and their count, the clock and its bar */
+.cs-read.cs-read-glass { display: flex; align-items: stretch; gap: 4px; margin-left: 4px; padding: 0; box-shadow: none; font: inherit; letter-spacing: 0; color: inherit; }
+.cs-rcell {
+  --bc: rgba(67, 217, 210, 0.3); --cut: 8px; --bg: rgba(4, 7, 12, 0.6);
+  display: flex; align-items: center; gap: 10px; padding: 0 14px;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  background:
+    linear-gradient(135deg, transparent 5.3px, var(--bc) 5.3px 6.8px, transparent 6.8px) top left / 14px 14px no-repeat,
+    linear-gradient(315deg, transparent 5.3px, var(--bc) 5.3px 6.8px, transparent 6.8px) bottom right / 14px 14px no-repeat,
+    var(--bg);
+  box-shadow: inset 0 0 0 1px var(--bc);
+}
+.cs-rcell b { margin: 0; font-family: var(--fd), 'IBM Plex Mono', monospace; font-weight: 400; font-size: calc(var(--ds) * 14px); letter-spacing: 0.04em; color: var(--star); }
+.cs-rcell .pips { gap: 4px; }
+.cs-rcell .pips i { width: 11px; height: 11px; border-width: 2px; }
+.cs-rcell .status-num { font-size: 12px; }
+.cs-rcell .timer { font-family: var(--fd), 'IBM Plex Mono', monospace; font-size: calc(var(--ds) * 22px); line-height: 1; color: var(--cyan); }
+.cs-rcell-o2 { flex: 1 1 auto; min-width: 0; }
+.cs-rcell .meter { flex: 1 1 120px; max-width: 200px; min-width: 60px; gap: 2px; }
+.cs-rcell .meter i { height: 10px; }
+.emergency .cs-rcell-o2 { --bc: rgba(228, 91, 97, 0.6); }
+.cs-deck:not(.is-wide) .cs-read.cs-read-glass { flex: 0 0 100%; margin: 0; padding: 0; box-shadow: none; }
+.cs-deck:not(.is-wide) .cs-rcell { padding: 6px 10px; gap: 8px; }
+.cs-deck:not(.is-wide) .cs-rcell b { font-size: calc(var(--ds) * 12px); }
+.cs-deck:not(.is-wide) .cs-rcell .timer { font-size: calc(var(--ds) * 18px); }
+.cs-deck:not(.is-wide) .cs-rcell .status-num { display: none; }
+/* (measured: on a phone the row of the panel was shrunk to 52 px by the bar, and its second row ran over the LEDs) */
+.cs-deck:not(.is-wide) .cs-keyrow { flex: none; }
+.cs-rcell-o2 .meter { flex: 1 1 auto; max-width: none; }
+.emergency .cs-rcell .timer { color: var(--red); }
+/* (measured: the clock kept the minimum width it has in a window, so the bar of the oxygen stayed short; and on a phone a
+   wrapping row is measured unwrapped by the bar's grid, so the panel stayed one row tall: its words and the readout are
+   laid out as a grid instead) */
+.cs-rcell .timer { min-width: 0; }
+.cs-deck:not(.is-wide) .cs-panel-in:has(.cs-read-glass) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.cs-deck:not(.is-wide) .cs-panel-in:has(.cs-read-glass) .cs-read-glass { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); }
+/* (the panel's class is also the name of an older piece, the monitor's bottom panel, 46 px tall: the menu panel grows
+   with what it holds) */
+.cs-deck .cs-panel { height: auto; }
+/* the oxygen takes all the room left in the glass after the words, its bar large; the questions at the right end
+   (2026-11-30: «quella barra di ossigeno la voglio più imponente, visibile, che occupa tutto lo spazio rimanente, a destra
+   le domande») */
+.cs-read.cs-read-glass { flex: 1 1 auto; min-width: 0; }
+.cs-read-glass .cs-rcell-o2 { flex: 1 1 auto; }
+.cs-read-glass .cs-rcell-o2 .meter { flex: 1 1 auto; max-width: none; gap: 3px; }
+.cs-read-glass .cs-rcell-o2 .meter i { height: 22px; border-width: 1px; }
+.cs-read-glass .cs-rcell-o2 .timer { font-size: calc(var(--ds) * 26px); }
+.cs-deck:not(.is-wide) .cs-panel-in:has(.cs-read-glass) .cs-read-glass { grid-template-columns: minmax(0, 1fr) auto; }
+.cs-deck:not(.is-wide) .cs-read-glass .cs-rcell-o2 .meter i { height: 16px; }
+.cs-deck:not(.is-wide) .cs-read-glass .cs-rcell-o2 .timer { font-size: calc(var(--ds) * 19px); }
+.cs-deck:not(.is-wide) .cs-read-glass .cs-rcell-o2 .meter { gap: 2px; }

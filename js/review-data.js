@@ -121,8 +121,8 @@ const problems = [
   {
     id: 'barra-misure',
     title: 'Domande e ossigeno nel pannello, accanto alle voci',
-    text: `<p><q>farei mock per avere domande e ossigeno nella barra di E</q> · <q>ma cosa hai capito, vanno nella barra accanto alle voci, la barra di ventilazione rimane</q></p>
-      <p>Sulla barra di E, la griglia resta a sinistra. Durante un caso le finestre QUESTIONS e OXYGEN lasciano lo schermo e vanno nel pannello, subito dopo le voci, separate da una riga: le domande rimaste, il tempo e la barra dell'ossigeno. Sullo schermo la mappa e gli appunti prendono il loro posto. Nell'ultimo minuto diventano rosse come sullo schermo. Sul telefono il pannello ha una seconda riga, sotto le voci. A console vuota il pannello ha solo CASES e ARCHIVE.</p>`,
+    text: `<p><q>farei mock per avere domande e ossigeno nella barra di E</q> · <q>ma cosa hai capito, vanno nella barra accanto alle voci, la barra di ventilazione rimane</q> · <q>devi adattare il design però</q> · <q>quella barra di ossigeno la voglio più imponente, visibile, che occupa tutto lo spazio rimanente, a destra le domande</q></p>
+      <p>Sulla barra di E la griglia resta a sinistra. Durante un caso le finestre QUESTIONS e OXYGEN lasciano lo schermo e vanno nel pannello, dopo le voci, come due celle disegnate come le voci (angoli smussati, contorno), ma spente, perché non sono tasti: in ciascuna il nome della finestra che sostituisce, nel font dei titoli. L'ossigeno prende tutto lo spazio che resta, con il tempo grande e una barra alta; le domande stanno in fondo a destra. Nell'ultimo minuto l'ossigeno diventa rosso, come sullo schermo. Sul telefono le due celle sono una seconda riga del pannello, sotto le voci. A console vuota il pannello ha solo CASES e ARCHIVE.</p>`,
     screens: [
       shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass' })), 'Laptop'),
       shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass', remainingMs: 48000 }), { cls: `${BASE} alarm emergency` }), 'Laptop, ultimo minuto'),
