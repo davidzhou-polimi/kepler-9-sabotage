@@ -1267,6 +1267,11 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 /* NOVA's window keeps its frame in view: the conversation scrolls inside it */
 /* (nothing is cut at the edge of her column: her window crosses it when it slides from the middle of the screen) */
 .live-pair > .live-chat { align-self: stretch; display: flex; flex-direction: column; overflow: visible; min-height: 0; max-height: none; padding-bottom: 0; }
+/* (her column never taller than the screen, measured on the screen itself, the size container .cs-screen, less the
+   padding of .screen: in Chrome, once the report windows had slid to their places, the grid gave her column the height
+   of her whole conversation, and her window went out of the screen without scrolling; 2026-11-30, «ho aperto il report e
+   non riesco più a scrollare») */
+.cs-deck .live-wide .live-pair > .live-chat { max-height: calc(100cqh - max(16px, env(safe-area-inset-top)) - 32px - env(safe-area-inset-bottom, 0px)); }
 /* (accepted, her window goes straight to the top of her column, in one movement: it used to stop in the middle of
    the screen for the half second of her first line, and rise again) */
 .screen-live .win-term { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
