@@ -312,9 +312,6 @@ function focusCode() {
 // on a phone when their key first shows them. The windows opened over the screen (a profile, the confirmation of
 // the power button) are not part of it: they are asked for, and are there at once.
 const OPEN_MS = 380;
-// Mission Control writes a fact this long after NOVA has written it (350 ms until 2026-11-30: «Il briefing appunta
-// troppo velocemente, secondo me. Serve un po' più di delay.»)
-const NOTE_LAG = 800;
 // Mission Control's typing: a fast typist's, about 85 words a minute (an average one, 40, would fall a line behind NOVA
 // at each of hers)
 const NOTE_CPS = 7;
@@ -392,7 +389,9 @@ function arrive(quiet, resumed = false) {
     w.querySelectorAll('[data-note]').forEach((row) => {
       const id = row.dataset.note;
       const pending = row.hasAttribute('data-pending');
-      if (said?.id !== id && !pending) {
+      // (written fast, all at once, only a note not begun that is not the one she is on: the window opening late, after
+      // SKIP BRIEFING; a note under way, even if she has gone on, goes on being written as it was)
+      if (said?.id !== id && !pending && !seen.has(`note-${id}`)) {
         row.querySelectorAll('dd > span').forEach((f, j) => seen.add(`note-${id}-${j}`));
         row0 += come(`note-${id}`, (into) => typeNodes([...row.children], { offset: into }).ms, row0);
         return;
@@ -412,14 +411,17 @@ function arrive(quiet, resumed = false) {
         return typeNodes([dt], { offset: into }).ms;
       }, free());
       if (named) { notesFree = now + free() + named; noteNamed.set(id, notesFree); }
+      // (the facts once she has finished her line and the time to read it is over: Mission Control reads her first,
+      // 2026-11-30, «gli appunti devono essere scritti dopo il delay di nova, perché l'operatore deve anche leggere»; they
+      // came 0.8 s after each of her words)
+      const read = said ? lineMs(state.stage) + (PACE.read ? said.text.length * PACE.read : 0) + BEAT - gone : 0;
       facts.forEach((f, j) => {
-        const anchor = PACE.lead + ((4 + Number(f.dataset.at)) / NOVA_CPS) * 1000 + NOTE_LAG - gone;
-        const begin = Math.max(0, anchor, free());
+        const begin = Math.max(0, read, free());
         const took = come(`note-${id}-${j}`, (into) => {
           // (until its turn a fact takes no room; the waiting cursor goes when the first one begins)
           const go = () => { f.classList.remove('note-wait'); if (j === 0) dd.querySelector(':scope > .note-cur')?.remove(); };
           if (into < 0) { f.classList.add('note-wait'); setTimeout(go, -into); } else go();
-          return typeNodes([f], { cps: NOTE_CPS, max: 0, offset: into, cursor: true }).ms;
+          return typeNodes([f], { cps: NOTE_CPS, max: 0, offset: into, cursor: true, human: true }).ms;
         }, begin);
         if (took) notesFree = now + begin + took;
       });
@@ -427,8 +429,9 @@ function arrive(quiet, resumed = false) {
       const first = facts.length ? arrivals.get(`note-${id}-0`)?.t0 ?? -Infinity : Infinity;
       if (first > now) {
         const cur = Object.assign(document.createElement('span'), { className: 'tl-cur note-cur' });
-        const at = (noteNamed.get(id) ?? 0) + 60 - now; // (a moment after the last letter of the name, never during it)
-        const put = () => { if (row.isConnected && !dd.querySelector(':scope > .note-cur')) dd.prepend(cur); };
+        const at = Math.min((noteNamed.get(id) ?? 0) + 60, first - 1) - now; // (a moment after the last letter of the name, never during it)
+        // (not if the first fact has begun meanwhile: two cursors would stand in the note)
+        const put = () => { if (row.isConnected && performance.now() < first && !dd.querySelector(':scope > .note-cur')) dd.prepend(cur); };
         if (at > 0) setTimeout(put, at); else put();
       }
     });
@@ -910,7 +913,9 @@ function speak(quiet) {
     if (state.hold) return; // her line is written and she waits for COPY
     const go = () => {
       if (state.phase !== 'play' || state.stage !== stage) return;
-      const busy = PACE.wait ? Math.max(0, ...[...arrivals.values()].map((a) => a.t0 + a.ms - performance.now())) : 0;
+      // (she waits for the windows she has named to arrive, not for Mission Control's notes: written at a person's pace,
+      // they would hold her back at each line)
+      const busy = PACE.wait ? Math.max(0, ...[...arrivals.entries()].filter(([k]) => !k.startsWith('note-')).map(([, a]) => a.t0 + a.ms - performance.now())) : 0;
       if (busy > 0) { nextTimer = setTimeout(go, busy + BEAT); return; }
       // (the request and the oxygen line are not answered: the first is, with ACCEPT, and after the last the clock runs)
       if (PACE.ack && stage > 0 && stage < OXYGEN_STAGE) state.hold = true; else state.stage = stage + 1;

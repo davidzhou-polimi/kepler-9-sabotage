@@ -46,18 +46,38 @@ function stepsOf(root, out = []) {
 //   cursor: the cursor stands after the last letter typed
 //   onDone: called once, when everything is in place (also when there is nothing to animate)
 // Returns { ms, stop }: the time the whole takes, and the function that ends it at once.
+// When each key of a text is struck, typed by a person at about cps keys a second: each word at its own speed (from
+// 0.6 to 1.6 times the average), each key a little apart from the next, a short breath after a space or a stop. The
+// draw is seeded by the text, so a page drawn again goes on with the same typing.
+function keyTimes(text, cps) {
+  let h = 2166136261;
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rand = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+  const key = 1000 / cps;
+  let word = 0.6 + rand();
+  let t = 0;
+  return [...text].map((ch, i) => {
+    if (ch === ' ' || i === 0) word = 0.6 + rand();
+    t += key * word * (0.7 + rand() * 0.6) * (/[\s.,:;·+]/.test(ch) ? 1.6 : 1);
+    return t;
+  });
+}
 const HOLO_MS = 1700; // the hologram goes on building while the text after it is typed
 //   grow: what is not written yet takes no room, so that what holds it gets longer as it is written (NOVA's conversation:
 //         2026-11-30, «si dovrebbe allungare lo scroll man mano che scrive, invece ora prepara subito lo spazio in cui ci
 //         andrà il testo»); follow: the scroller kept at its last line while it grows, if it was there
 //   pause: ms to wait after a root before the next one is written (her lines: the time to read the one just written)
-export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0, cursor = false, onDone = null, grow = false, follow = null, pause = null } = {}) {
+//   human: a person's typing, never even: some words come quicker, some slower, each key a little apart from the next,
+//          and a breath after a space; the same text is always typed the same way (2026-11-30: «riesci ad aggiungere un
+//          range per la velocità di battitura? così non esce monotono? [...] ci sono parti che ci metto di più mentre altre
+//          le scrivo più veloci»)
+export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0, cursor = false, onDone = null, grow = false, follow = null, pause = null, human = false } = {}) {
   roots = roots.filter(Boolean);
   if (!roots.length) { onDone?.(); return { ms: 0, stop() {} }; }
   running.get(roots[0])?.();
   const steps = roots.flatMap((r, i) => stepsOf(r).map((s) => ({ ...s, root: i })));
   for (const s of steps) {
-    if (s.text) s.ms = (s.text.nodeValue.length / cps) * 1000;
+    if (s.text) { if (human) { s.times = keyTimes(s.text.nodeValue, cps); s.ms = s.times[s.times.length - 1] || 0; } else s.ms = (s.text.nodeValue.length / cps) * 1000; }
     if (s.atom) s.ms = s.atom.matches(BAR) ? 90 + barShare(s.atom) * 440 : s.atom.matches('.holo') ? 260 : s.atom.matches('img, svg') ? 70 : s.atom.matches(KEY) ? keyMs(s.atom) : 0;
   }
   const total = steps.reduce((a, s) => a + (s.ms || 0), 0);
@@ -111,7 +131,7 @@ export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0
   let at = null; // the text the cursor stands on
   const progress = (s, f) => {
     if (s.text) {
-      const n = Math.round(s.full.length * f);
+      const n = s.times ? s.times.filter((x) => x <= f * s.times[s.times.length - 1]).length : Math.round(s.full.length * f);
       if (n !== s.n) { s.n = n; s.done.textContent = s.full.slice(0, n); s.rest.textContent = s.full.slice(n); }
       if (cursor && at !== s) { at?.done.classList.remove('fx-cur'); s.done.classList.add('fx-cur'); at = s; }
     }
