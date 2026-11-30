@@ -255,6 +255,9 @@ function render() {
   // the words of the panel as they were, to fade out if its menu changes (lightPanel)
   const words0 = [...root.querySelectorAll('.cs-panel .cs-pi')].filter((p) => getComputedStyle(p).visibility !== 'hidden' && getComputedStyle(p).opacity !== '0')
     .map((p) => ({ copy: p.cloneNode(true), box: p.getBoundingClientRect() }));
+  // the readout of the questions and the oxygen in the panel, as it was (lightReadout)
+  const read0 = root.querySelector('.cs-panel .cs-read');
+  const readGone = read0 && getComputedStyle(read0).visibility !== 'hidden' ? { copy: read0.cloneNode(true), box: read0.getBoundingClientRect() } : null;
   const titleBox = title0?.getBoundingClientRect();
   startClock();
   // the case that is calling has its number before ACCEPT: NOVA names her station with it (2026-11-30)
@@ -280,6 +283,7 @@ function render() {
   arrive(quiet, resumed);
   reopen(before, quiet);
   lightPanel(quiet, words0);
+  lightReadout(quiet, readGone);
   leaveTitle(title0, titleBox, before);
   openModal();
   slideTitle(titleBox);
@@ -682,6 +686,36 @@ function closeModal(then) {
 // (decided 2026-11-30: «il flash che ha lo schermo [...] ce lo vedo al caricamento della pagina, come di accensione [...]
 // quando cambiano i pulsanti invece non lo metterei» · «B · Tutte insieme»)
 let lastMenu = null;
+// The readout of the questions and the oxygen in the panel (a laptop) comes as the panel's words do, fading in, and its
+// bars fill from left to right as the bars do; it goes fading out (2026-12-01: «la barra dell'ossigeno scompare e compare
+// all'improvviso»)
+function lightReadout(quiet, gone) {
+  const panel = root.querySelector('.cs-panel');
+  const read = panel?.querySelector('.cs-read');
+  if (!panel || consoleOff || still()) return;
+  if (read && !gone && !quiet) {
+    read.animate([{ opacity: 0 }, { opacity: 1 }], { duration: WORDS_IN, easing: 'ease-out', fill: 'backwards' });
+    // (the lit notches light up from left to right, in the time a bar takes to fill as a window comes: js/winfx.js)
+    read.querySelectorAll('[data-meter], .pips').forEach((bar) => {
+      const lit = [...bar.children].filter((c) => c.classList.contains('on'));
+      if (!lit.length) return;
+      bar.dataset.filling = '1';
+      lit.forEach((c) => c.classList.remove('on'));
+      const ms = 90 + (lit.length / bar.children.length) * 440;
+      lit.forEach((c, i) => setTimeout(() => c.classList.add('on'), WORDS_IN * 0.5 + (i / lit.length) * ms));
+      setTimeout(() => { delete bar.dataset.filling; }, WORDS_IN * 0.5 + ms + 20);
+    });
+  }
+  if (gone && !read) {
+    const pb = panel.getBoundingClientRect();
+    const { copy, box } = gone;
+    Object.assign(copy.style, { position: 'absolute', left: `${box.left - pb.left}px`, top: `${box.top - pb.top}px`, width: `${box.width}px`, height: `${box.height}px`, margin: '0', pointerEvents: 'none' });
+    copy.setAttribute('aria-hidden', 'true');
+    copy.querySelectorAll('[data-timer], [data-meter]').forEach((n) => { n.removeAttribute('data-timer'); n.removeAttribute('data-meter'); });
+    panel.append(copy);
+    copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: WORDS_OUT, fill: 'forwards' }).finished.then(() => copy.remove(), () => copy.remove());
+  }
+}
 // A menu that changes (a case is accepted, a case closes) no longer flickers in: the words that were there fade out, then
 // the new ones fade in (2026-11-30: «quando si accetta un caso, i pulsanti nella barra secondaria, transizionano
 // glitchando, io vorrei che scompaiano e poi ricompaiano»). gone: the words that were lit, with their places.
@@ -1061,7 +1095,7 @@ function tick() {
     const el = root.querySelector('[data-timer]');
     if (el && !el.closest('.fx-root')) el.textContent = fmtClock(ms);
     const bar = root.querySelector('[data-meter]');
-    if (bar && !bar.closest('.fx-root')) {
+    if (bar && !bar.closest('.fx-root') && !bar.dataset.filling) {
       const cells = bar.querySelectorAll('i');
       const on = Math.ceil((ms / OXYGEN_MS) * cells.length);
       cells.forEach((m, i) => m.classList.toggle('on', i < on));
