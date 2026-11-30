@@ -237,11 +237,11 @@ test('update 3: NOVA says why she needs the code; the endings name the ID locked
     const c = generateCase(randomCode(rand));
     const S = PEOPLE[c.sab].short;
     const [right] = endingBeats('right', c.emergencyCode);
-    assert.ok(right.includes(`Access revoked: crew ID ${PEOPLE[c.sab].id}.`));
+    assert.ok(right.includes(`Revoked crew ID ${PEOPLE[c.sab].id}'s access.`));
     const p = c.order.find((q) => q !== c.sab);
     const wrong = `${c.order.indexOf(p) + 1}${PEOPLE[p].id}`;
     const [w1, w2] = endingBeats('wrong', wrong);
-    assert.ok(w1.includes(`Access revoked: crew ID ${PEOPLE[p].id}.`) && w2[0].startsWith('WARNING:'));
+    assert.ok(w1.includes(`Revoked crew ID ${PEOPLE[p].id}'s access.`) && w2[0].startsWith('WARNING:'));
     const why = `Locking out ${S} was the only way to keep the recycler running.`;
     for (const sent of [null, c.emergencyCode]) {
       const h = solutionText(c, { sent }).happened;

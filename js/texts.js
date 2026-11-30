@@ -48,12 +48,16 @@ export const BRIEFING_DONE = BRIEFING_PARTS.length;
 export const ENDINGS = {
   right: {
     title: 'Code accepted',
-    lines: ['LOCKOUT CODE ACCEPTED.', 'Access revoked: crew ID {id}.', 'Restarting the oxygen recycler…', 'Restart holding.', 'Oxygen levels rising.', 'The crew will make it, Mission Control.', 'MISSION STATUS: SUCCESS.'],
+    lines: ['LOCKOUT CODE RECEIVED.', 'Revoked crew ID {id}\'s access.', 'Restarting the oxygen recycler…', 'Restart holding.', 'Oxygen levels rising.', 'The crew will make it, Mission Control.', 'MISSION STATUS: SUCCESS.'],
   },
   wrong: {
     title: 'Wrong code',
-    lines: ['LOCKOUT CODE ACCEPTED.', 'Access revoked: crew ID {id}.', 'Restarting the oxygen recycler…'],
-    then: ['WARNING: recycler shut down again from inside Life Support.', 'Life Support is now the only module with breathable air.', 'MISSION STATUS: FAILED.'],
+    // (2026-11-30: «più che accepted lockout code, è received» · «Access revoked: crew ID > lo ribalterei» · after the
+    // WARNING one line in the briefing's words, in place of «Life Support is now the only module with breathable air»:
+    // the tanks, the sealed modules and the one lockout are already in her briefing, and «se rimane tempo non puoi
+    // scrivere "...now the only module..."» («Senza now»))
+    lines: ['LOCKOUT CODE RECEIVED.', 'Revoked crew ID {id}\'s access.', 'Restarting the oxygen recycler…'],
+    then: ['WARNING: recycler shut down again from inside Life Support.', 'Only Life Support has reserve tanks. Nobody else will make it.', 'MISSION STATUS: FAILED.'],
   },
   timeout: {
     title: 'Oxygen depleted',
