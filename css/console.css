@@ -941,3 +941,6 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .panel-long.is-wide .cs-power { order: 6; }
 .panel-long.cells-fill .cs-pi { flex: 1; }
 .panel-long.cells-start.is-wide .cs-pi { flex: none; min-width: 140px; }
+/* the long panel with the ventilation grille kept, between it and the LEDs («magari fai anche prova in cui rimane la cosa
+   a righe, ventilazione credo») */
+.panel-long.grille-keep.is-wide .cs-grille { display: block; order: 4; flex: 0 1 170px; }
