@@ -157,3 +157,5 @@ His notes from another session, after playing the published game. Fixed in the g
 Decided and in the game: after NOVA's last line the console waits for CLOSE CASE, in the place of QUESTION and CODE, lit when she has finished writing («A · CLOSE CASE»); only «WARNING:» and «FAILED» are red in her lines. Open: the question on one line with the cursor in the part being filled; a key that is off buzzes and a square toast names it.
 
 Decided and in the game: a question is built on one line of Mission Control's, the sentence to complete from the start, the part being filled lit with the cursor in it, the instruction dim under the line, the time cells never squashed («A · La frase dall'inizio»). Open: the off key that shakes, without the red line («per i pulsanti disattivati non farei il bordo rosso»), and the toast naming it.
+
+Decided and in the game: a key of the panel that is off, touched, shakes and a square toast low on the screen says which and why, «MAP: not available yet.» or «ARCHIVE: no closed cases yet.», for two seconds («A · Così, con queste frasi»).

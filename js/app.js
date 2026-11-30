@@ -628,6 +628,7 @@ const CALL_AFTER = 60000; // NOVA's next call comes by itself if the incident re
 let endSpeech = null;    // { key, t0 }: the beat she is writing and when she started
 let endTimer = 0;
 let endKeyTimer = 0;
+let toastTimer = 0;
 let closing = false;
 function speakEnd() {
   clearTimeout(endTimer);
@@ -858,6 +859,19 @@ const ACTIONS = {
   'home-tab': (el) => { state.homeTab = el.dataset.v; state.archOpen = null; state.archDocs = []; render(); },
   'archive-case': (el) => { const k = el.dataset.code; state.archOpen = state.archOpen === k ? null : k; state.archDocs = []; render.keepScroll = true; render(); },
   'file-doc': (el) => { const p = el.dataset.p; const d = state.archDocs || []; state.archDocs = d.includes(p) ? d.filter((x) => x !== p) : [...d, p]; again(); },
+  // a key of the panel that is off, touched: it shakes, and a short message low on the screen says which and why
+  'off-key': (el) => {
+    el.classList.remove('is-buzz'); void el.offsetWidth; el.classList.add('is-buzz');
+    el.addEventListener('animationend', () => el.classList.remove('is-buzz'), { once: true });
+    const scr = root.querySelector('.cs-screen');
+    if (!scr) return;
+    scr.querySelector('.cs-toast')?.remove();
+    clearTimeout(toastTimer);
+    const t = Object.assign(document.createElement('div'), { className: 'cs-toast', textContent: el.dataset.say });
+    t.setAttribute('role', 'status');
+    scr.append(t);
+    toastTimer = setTimeout(() => { t.classList.add('is-going'); setTimeout(() => t.remove(), 220); }, 2000);
+  },
   'close-case': () => { if (state.phase === 'ending' && !(state.ending === 'wrong' && state.endBeat === 1)) closeConsole(); },
   // INCIDENT REPORT in the file of the closed case, and the − that closes it again; NOVA's next call comes once it
   // has been opened (2026-11-28: «e se il nuovo caso apparisse dopo aver aperto l'incident report?»)

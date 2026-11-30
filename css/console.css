@@ -791,7 +791,7 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
   color: rgba(67, 217, 210, 0.42);
 }
 .cs-pi:hover, .cs-pi:focus-visible { color: var(--star); outline: none; }
-.cs-pi:disabled { color: rgba(67, 217, 210, 0.14); cursor: default; }
+.cs-pi:disabled, .cs-pi.is-off { color: rgba(67, 217, 210, 0.14); cursor: default; }
 /* row: the words in one line, the one chosen lit in full */
 .cs-panel-row .cs-pi.is-on { color: var(--deep); background: var(--cyan); box-shadow: 0 0 12px rgba(67, 217, 210, 0.55); }
 .cs-panel-row .cs-pi + .cs-pi { box-shadow: -1px 0 0 rgba(67, 217, 210, 0.12); }
@@ -1146,7 +1146,7 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .cs-pi-pips { display: inline-flex; gap: 3px; margin-left: 8px; vertical-align: 2px; }
 .cs-pi-pips i { width: 7px; height: 7px; border: 1.5px solid var(--amber); }
 .cs-pi-pips i.on { background: var(--amber); }
-.cs-panel-screen .cs-pi:disabled { opacity: 0.45; }
+.cs-panel-screen .cs-pi:disabled, .cs-panel-screen .cs-pi.is-off { opacity: 0.45; }
 .cs-panel-screen .cs-pi:has(.cs-pi-pips) { display: flex; align-items: center; justify-content: center; white-space: nowrap; }
 .cs-pi-pips { vertical-align: 0; }
 /* The outline of the panel's words and cells drawn as the windows draw theirs: the shape filled with the line's colour,
@@ -1208,3 +1208,5 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .cs-pi.is-buzz { animation: pi-buzz 0.32s linear; }
 @keyframes pi-buzz { 0%, 100% { transform: none; } 15% { transform: translateX(-3px); } 35% { transform: translateX(3px); } 55% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
 @media (prefers-reduced-motion: reduce) { .cs-pi.is-buzz { animation: none; } }
+/* the toast shows for two seconds and goes */
+.cs-toast.is-going { opacity: 0; transition: opacity 0.2s; }

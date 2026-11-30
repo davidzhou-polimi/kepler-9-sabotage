@@ -223,7 +223,10 @@ function deckShell(view, screenFn) {
   // during a case the channels, on the empty console CASES and ARCHIVE. 'row': one line of words, the one chosen
   // lit in full; 'cells': each word in a lit cell of its own
   if (view.ledPanel) {
-    const item = (label, act, v, on, live = true) => `<button type="button" class="cs-pi ${on ? 'is-on' : ''}" ${live ? `data-act="${act}" data-v="${v}"` : 'disabled'} aria-pressed="${on}">${label}</button>`;
+    // a key that is off can still be touched: it shakes, and the console says which key and why (decided 2026-11-30,
+    // «A · Così, con queste frasi»: «MAP: not available yet.», «ARCHIVE: no closed cases yet.»)
+    const offSay = (label) => (label === 'ARCHIVE' ? 'ARCHIVE: no closed cases yet.' : `${label.replace(/<[^>]*>/g, '')}: not available yet.`);
+    const item = (label, act, v, on, live = true) => `<button type="button" class="cs-pi ${on ? 'is-on' : ''} ${live ? '' : 'is-off'}" ${live ? `data-act="${act}" data-v="${v}"` : `data-act="off-key" aria-disabled="true" data-say="${offSay(label)}"`} aria-pressed="${on}">${label}</button>`;
     // (the menu of a case stays while NOVA closes it; the one of the empty console comes with the file of the case.
     // ARCHIVE is off while there is nothing in it: view.archiveCount)
     const inCase = playing || state.phase === 'ending';

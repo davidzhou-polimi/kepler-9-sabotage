@@ -114,21 +114,6 @@ const buzz = (el, v, text) => {
   setTimeout(() => t.remove(), 2000);
 };
 const problems = [
-  {
-    id: 'toast',
-    title: 'Un tasto spento, toccato: vibra, e un messaggio dice quale',
-    text: `<p><q>Map not available yet > specificherei a cosa si riferisce. se premo su un pulsante disattivato, un piccolo buzz visivo.</q> · <q>per i pulsanti disattivati non farei il bordo rosso</q></p>
-      <p>Il tasto spento, toccato, fa una scossa breve e resta com'è. In basso un messaggio squadrato dice quale tasto: <b>«MAP: not available yet.»</b> o <b>«ARCHIVE: no closed cases yet.»</b>, e sparisce dopo due secondi. Guardalo con «Guarda».</p>`,
-    screens: [
-      shotPlay(L(home({ ...G, archiveCount: 0 })), 'Console vuota: toccato ARCHIVE', (el) => buzz(el, 'archive', 'ARCHIVE: no closed cases yet.')),
-      shotPlay(L(game({ flow: 'live', stage: 3, state: liveState(3), ...G })), 'Durante il briefing: toccato MAP', (el) => buzz(el, 'map', 'MAP: not available yet.')),
-      shotPlay(P(home({ ...G, archiveCount: 0 })), 'Telefono: toccato ARCHIVE', (el) => buzz(el, 'archive', 'ARCHIVE: no closed cases yet.')),
-    ],
-    options: [
-      { key: 'A', label: 'A · Così, con queste frasi', rec: true },
-      { key: 'B', label: 'B · Altre frasi (scrivile nei commenti)' },
-    ],
-  },
 ];
 
 // in the console NOVA's conversation rests at its last line, and a frame starts where its board asked
@@ -141,5 +126,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30u', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (note da Preziosina, quarto giro)', problems, onScreen, archive: 'mocks.html',
+  id: 'kepler-9-2026-11-30v', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30', problems, onScreen, archive: 'mocks.html',
 }));
