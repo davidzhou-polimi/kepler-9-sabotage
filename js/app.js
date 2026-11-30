@@ -360,8 +360,15 @@ function arrive(quiet, resumed = false) {
       w.classList.add('win-arrive');
       w.style.animationDelay = `${-Math.round(into)}ms`;
       // her request is written at the speed of her writing, not filled in like a file
-      // (a case taken up again: her conversation is there already, written fast with the rest)
-      const speech = key === 'nova' && !resumed ? { cps: NOVA_CPS, max: 0, cursor: true } : {};
+      // (a case taken up again: her conversation is there already, written fast with the rest; the line she is on, if
+      // she is in her briefing, is left to her, who writes it at her pace: written twice at once, it stayed empty)
+      if (key === 'nova' && resumed) {
+        const own = said ? [...w.querySelectorAll('.term > .tl-nova')].pop() : null;
+        const parts = [w.querySelector(':scope > .win-bar .win-title'), ...w.querySelectorAll(':scope > .win-body .term > *, :scope > .win-body > :not(.term)')].filter((n) => n && n !== own && !own?.contains(n));
+        const opening = w.getAnimations().filter((a) => a.animationName === 'win-in-a').map((a) => a.finished.catch(() => {}));
+        return OPEN_MS + typeNodes(parts, { after: opening, offset: Math.max(0, into - OPEN_MS) }).ms;
+      }
+      const speech = key === 'nova' ? { cps: NOVA_CPS, max: 0, cursor: true } : {};
       // the case notes are Mission Control's: the window opens with its title, each note is written on its own (below)
       return OPEN_MS + typeWindow(w, { ...speech, titleOnly: key === 'notes', offset: Math.max(0, into - OPEN_MS) }).ms;
     }, wait);
@@ -1062,7 +1069,16 @@ const ACTIONS = {
   // CONTINUE: the case comes back as a case that starts, its windows opening one after the other and written, her
   // conversation written fast, not again at her pace (2026-11-30: «se riprendo un caso aperto, le finestre esistono già, non
   // compaiono come quando avvio un caso nuovo»; until then it was there at once)
-  continue: () => { state.phase = state.resume; state.resume = null; seen.clear(); arrivals.clear(); render.resumed = true; render(); },
+  // (the windows of the empty console, the new call among them, shut as windows do before the case comes: «la
+  // finestra del caso nuovo vola via verso l'alto, penso sia meglio farla sparire come le finestre normali»)
+  continue: () => {
+    if (swapping) return;
+    const go = () => { swapping = false; state.phase = state.resume; state.resume = null; seen.clear(); arrivals.clear(); render.resumed = true; render(); };
+    const wins = liveWins().map(([, w]) => w);
+    if (still() || !wins.length) { go(); return; }
+    swapping = true;
+    Promise.all(wins.map((w, i) => new Promise((r) => setTimeout(r, i * OUT_GAP)).then(() => shutWindow(w)))).then(go);
+  },
   quit: () => { state.quitOpen = true; again(); },
   'cancel-quit': () => closeModal(() => { state.quitOpen = false; again(); }),
   'confirm-quit': () => closeModal(() => { state.quitOpen = false; togglePower(); }),
