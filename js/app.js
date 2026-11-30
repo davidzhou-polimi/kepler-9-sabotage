@@ -262,11 +262,13 @@ function focusCode() {
 // on a phone when their key first shows them. The windows opened over the screen (a profile, the confirmation of
 // the power button) are not part of it: they are asked for, and are there at once.
 const OPEN_MS = 380;
-const NOTE_LAG = 350; // Mission Control writes a fact this long after NOVA has written it
+// Mission Control writes a fact this long after NOVA has written it (350 ms until 2026-11-30: «Il briefing appunta
+// troppo velocemente, secondo me. Serve un po' più di delay.»)
+const NOTE_LAG = 800;
 const seen = new Set();       // what has already come in this game
 const arrivals = new Map();   // key → { t0, ms }: what is still arriving, so that drawing the page again takes it up
 const winKey = (w) => (w.matches('.win-term') ? 'nova' : w.matches('.win-held') ? 'held' : w.matches('.win-file') ? 'file' : w.matches('.win-notes') ? 'notes' : w.matches('.win-map') ? 'map'
-  : w.matches('.win-code') ? 'code' : w.matches('.win-questions') ? 'questions' : w.matches('.win-oxygen') ? 'oxygen'
+  : w.matches('.win-cases, .win-archive') ? 'cases' : w.matches('.win-code') ? 'code' : w.matches('.win-questions') ? 'questions' : w.matches('.win-oxygen') ? 'oxygen'
     : w.matches('.win-report') ? `report-${w.querySelector('[data-p]')?.dataset.p}` : null);
 
 function arrive(quiet) {
@@ -351,6 +353,26 @@ function reopen(before, quiet) {
     if (before.has(k) || !seen.has(k) || arrivals.has(k) || w.classList.contains('win-arrive')) continue;
     w.classList.add('win-arrive');
   }
+}
+
+// A key of the panel changes what is on the screen: the windows that are not on the next screen shut first (as a
+// closing case shuts them), then the new ones open (2026-11-30: «Quando io cambio una finestra tramite le voci del
+// menu, deve esserci l'effetto di uscita di una e l'effetto di entrata dell'altra finestra»; until then only the new
+// one opened). change: what the key does to the state; then: what to set just before the page is drawn again.
+let swapping = false;
+function swapTo(change, then = () => {}) {
+  if (swapping) return;
+  const now = liveWins();
+  change();
+  const draw = () => { then(); render(); };
+  if (still() || !now.length) { draw(); return; }
+  const next = document.createElement('template');
+  next.innerHTML = screen(view());
+  const keys = new Set([...next.content.querySelectorAll('.screen-live .win')].map((w) => (w.closest('.modal') ? null : winKey(w))).filter(Boolean));
+  const out = now.filter(([k]) => !keys.has(k)).map(([, w]) => w);
+  if (!out.length) { draw(); return; }
+  swapping = true;
+  Promise.all(out.map((w) => shutWindow(w))).then(() => { swapping = false; draw(); });
 }
 
 // ---------- the panel of the bar ----------
@@ -780,10 +802,10 @@ const ACTIONS = {
   tab: (el) => {
     const v = el.dataset.v;
     const wide = wideQuery.matches;
-    state.tab = wide && liveSide(state.tab, state.stage) === v ? 'ask' : v;
-    state.confirming = false;
-    render.keepScroll = wide;
-    render();
+    swapTo(() => {
+      state.tab = wide && liveSide(state.tab, state.stage) === v ? 'ask' : v;
+      state.confirming = false;
+    }, () => { render.keepScroll = wide; });
   },
   'toggle-report': (el) => {
     const p = el.dataset.p;
@@ -794,7 +816,7 @@ const ACTIONS = {
   'open-report': (el) => {
     const p = el.dataset.p;
     if (!state.openReports.includes(p)) state.openReports.push(p);
-    if (!wideQuery.matches) { state.tab = 'reports'; render(); } else again();
+    if (!wideQuery.matches) swapTo(() => { state.tab = 'reports'; }); else again();
   },
   profile: (el) => { state.profile = el.dataset.p; again(); },
   'close-modal': () => { state.profile = null; again(); },
@@ -856,7 +878,7 @@ const ACTIONS = {
     endGame(r.right ? 'right' : 'wrong');
   },
   // CASES and ARCHIVE on the panel of the empty console; a row of the archive opens and closes; a report inside it too
-  'home-tab': (el) => { state.homeTab = el.dataset.v; state.archOpen = null; state.archDocs = []; render(); },
+  'home-tab': (el) => swapTo(() => { state.homeTab = el.dataset.v; state.archOpen = null; state.archDocs = []; }),
   'archive-case': (el) => { const k = el.dataset.code; state.archOpen = state.archOpen === k ? null : k; state.archDocs = []; render.keepScroll = true; render(); },
   'file-doc': (el) => { const p = el.dataset.p; const d = state.archDocs || []; state.archDocs = d.includes(p) ? d.filter((x) => x !== p) : [...d, p]; again(); },
   // a key of the panel that is off, touched: it shakes, and a short message low on the screen says which and why
