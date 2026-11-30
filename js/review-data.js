@@ -106,6 +106,7 @@ const problems = [
     id: 'domanda',
     title: 'Costruire una domanda su una riga sola',
     text: `<p><q>nella costruzione della domanda non ha senso questa roba orrenda, come semplifichiamo, certo vorrei poter tornare indietro, ma non così</q></p>
+      <p>Rifatta con le tue note (<q>terrei già prima di selezionare sulla mappa la frase da completare. e sotto l'indicazione tap a hatch or a module</q>): in A la frase da completare c'è già prima di toccare la mappa, con sotto «Tap a hatch or a module.»; «Uses 1 of 2. 2 left.» non c'è più; le caselle dei 10 minuti tengono la larghezza del loro testo e vanno a capo, mai schiacciate (verificato a 1280, 1000, 390 e 320 px, anche nel gioco), e il terminale non scorre più di lato.</p>
       <p>Oggi ogni scelta lascia una riga «MC>» con una linea di separazione, e la domanda si legge solo alla fine. Qui c'è una riga sola di Mission Control che diventa la domanda mentre la costruisci; per tornare indietro si tocca la parte da cambiare (il luogo o i 10 minuti), sottolineata. Le caselle dei 10 minuti sono più basse. A: la riga è già la frase dall'inizio, con le parti vuote in grigio. B: la riga mostra prima il luogo, poi i 10 minuti, e la frase solo quando sono scelti tutti e due. La mia posizione: A, perché si vede subito cosa si sta chiedendo.</p>`,
     screens: [
       shot(L(live({ tab: 'map', askStep: 1 }, { ...G, askForm: 'line' })), 'A · 1 · Toccato QUESTION'),
@@ -143,6 +144,7 @@ const problems = [
     id: 'toast',
     title: 'Un tasto spento, toccato: un messaggio breve',
     text: `<p><q>se clicco sul pulsante mi aspetto un popup molto minimal, tipo toast, che dice che la funzione non è disponibile</q></p>
+      <p>Ora squadrato (<q>io lo farei squadrato</q>).</p>
       <p>Leggo che parli dei tasti spenti del pannello: ARCHIVE quando non c'è ancora un caso chiuso, e i canali prima che NOVA li nomini nel briefing. Toccandoli compare in basso al centro dello schermo un messaggio della console, piccolo, con gli angoli smussati, che dopo due secondi sparisce. Le frasi sono nuove: <b>«No closed cases yet.»</b> per ARCHIVE, <b>«Not available yet.»</b> per un canale. Se intendevi un altro tasto, dimmelo nei commenti.</p>`,
     screens: [
       shot(L(home({ toast: 'No closed cases yet.', ...G, archiveCount: 0 })), 'Console vuota: toccato ARCHIVE'),
@@ -166,5 +168,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30r', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (note da Preziosina)', problems, onScreen, archive: 'mocks.html',
+  id: 'kepler-9-2026-11-30s', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (note da Preziosina, secondo giro)', problems, onScreen, archive: 'mocks.html',
 }));

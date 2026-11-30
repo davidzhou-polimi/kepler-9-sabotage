@@ -1094,9 +1094,9 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .slot { font-weight: 600; color: var(--amber); border-bottom: 1px dashed var(--amber); }
 .slot-time { display: inline-flex; align-items: center; gap: 6px; border-bottom: 0; white-space: nowrap; }
 .slot-time button { width: 34px; height: 34px; padding: 0; cursor: pointer; border: 2px solid var(--amber); background: rgba(242, 184, 75, 0.1); color: var(--amber); font-size: 12px; }
-.tw-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tw-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(11ch + 16px), 1fr)); gap: 6px; }
 .tw-keys .chip { min-height: 40px; padding: 4px 0; text-align: center; white-space: nowrap; }
-@container (max-width: 520px) { .tw-keys { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tw-keys .chip { font-size: 12px; } }
+@container (max-width: 520px) { .tw-keys .chip { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .tl-cur::after { animation: none; } }
 
 /* ---------- the home as the home of a console (proposals, mocks) ---------- */
@@ -1122,7 +1122,7 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 :is(.home-console, .home-terminal) .home-top { white-space: nowrap; }
 @container (max-width: 460px) { :is(.home-console, .home-terminal) .home-top { font-size: 10px; letter-spacing: 0.05em; } }
 @container (max-width: 340px) { :is(.home-console, .home-terminal) .home-top { font-size: 9px; letter-spacing: 0; } }
-@container (max-width: 340px) { .tw-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* the model without its projector (inside NOVA's conversation): no ring, no beam */
 .holo-noproj::after { content: none; }
 .holo-noproj { margin-bottom: -30px; }
@@ -2005,7 +2005,9 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 
 /* Fixes of 2026-11-30 (his notes relayed from another session) */
 /* NOVA's warning in red */
-.tl-warn .tl-txt { color: var(--red); }
+/* only the word WARNING: and the word FAILED in red, the rest of her lines white («solo warning e forse due punti, in
+   rosso, il resto in bianco. e anche FAILED in rosso») */
+.tl-reply .t-red { color: var(--red); }
 /* the cursor of the code stands on the first slot while nothing is typed, where the first digit will go */
 .code-line:placeholder-shown + .tl-cur { margin-left: calc(-3ch); }
 /* a window that is not red keeps its buttons' colours on a red screen («nuova missione colori sballati nel pulsante») */
@@ -2019,7 +2021,13 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .win-file .file-report { max-height: min(42vh, 380px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; padding-right: 8px; }
 .tl-wide:has(> .code-rule) { grid-column: 2; }
 /* the question built on one line (proposals) */
-.tw-keys-compact { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+/* (the cells of the 10 minutes keep the width of their text and wrap, never squashed; nothing in the terminal scrolls
+   sideways: «attenzione agli orari, sono tutti schiacciati [...] non voglio scorrimento orizzontale nel terminale») */
+.tw-keys-compact { grid-template-columns: repeat(auto-fill, minmax(calc(11ch + 12px), 1fr)); gap: 4px; }
 .btns-d .tw-keys-compact .chip { min-height: 0; padding: 4px 0; font-size: 12px; }
 .tl-draft .tl-wide:has(> .tw-keys-compact) { grid-column: 2; }
 .tl-dot { color: rgba(231, 237, 244, 0.4); }
+.tl-under { margin: 0 0 4px; }
+.tl-draft .tl-wide:has(> .tl-under) { grid-column: 2; }
+.win-term .term { overflow-x: hidden; }
+.win-term .tl-txt, .win-term .tl-wide { min-width: 0; overflow-wrap: anywhere; }

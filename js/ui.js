@@ -761,7 +761,7 @@ function askTerm(state, mode, detail, intro = null) {
   // (an ID never breaks from its number, and the last two words of a line stay together)
   // (her warning in red, so that it stands out among her lines after the code; 2026-11-30: «warning di nova, lo metterei
   // colorato, così salta all'occhio»)
-  const reply = (intro?.reply || []).map((l) => row('nova', esc(l).replace(/ID (\d+)/g, 'ID&nbsp;$1').replace(/ (\S+)$/, '&nbsp;$1'), '', `tl-reply${/^WARNING/.test(l) ? ' tl-warn' : ''}`)).join('');
+  const reply = (intro?.reply || []).map((l) => row('nova', esc(l).replace(/ID (\d+)/g, 'ID&nbsp;$1').replace(/ (\S+)$/, '&nbsp;$1').replace(/^WARNING:/, '<span class="t-red">WARNING:</span>').replace(/FAILED\./, '<span class="t-red">FAILED</span>.'), '', 'tl-reply')).join('');
   // (2026-11-30: «Dopo la prima lettura ci sta dire 1 more time»; the 2 questions are readings of the sensor logs)
   // (before the first reading there is nothing to add: her briefing has just said «I can read them only 2 times»)
   // (QUESTION, decided 2026-11-30, review: «A · QUESTION, e «Question» nella conversazione»; it was NEW QUESTION)
@@ -851,11 +851,16 @@ function askTerm(state, mode, detail, intro = null) {
         return withBtns ? s.replace(esc(place), placeBtn).replace(span, t) : s;
       };
       let line;
-      if (step === 1) line = row('mc', `<span class="tl-ph">${form === 'line' ? 'Tap a hatch or a module.' : hint}</span><span class="tl-cur"></span>`, model, 'tl-draft');
+      // (2026-11-30: «terrei già prima di selezionare sulla mappa la frase da completare. e sotto l'indicazione tap a hatch
+      // or a module»: the empty parts dim, the instruction under the line, then the model)
+      if (step === 1) line = form === 'line'
+        ? row('mc', `<span class="tl-ph">________</span> between <span class="tl-ph">__:__ and __:__</span>?<span class="tl-cur"></span>`, `<p class="tl-ph tl-under">Tap a hatch or a module.</p>${model}`, 'tl-draft')
+        : row('mc', `<span class="tl-ph">${hint}</span><span class="tl-cur"></span>`, model, 'tl-draft');
       else if (step === 2) line = form === 'line'
         ? row('mc', `${sentence(true)}<span class="tl-cur"></span>`, keysT, 'tl-draft')
         : row('mc', `${placeBtn} <span class="tl-dot">·</span> <span class="tl-ph">Which 10 minutes?</span><span class="tl-cur"></span>`, keysT, 'tl-draft');
-      else line = row('mc', `${sentence(true)}<span class="tl-cur"></span>`, send, 'tl-draft');
+      // (without «Uses 1 of 2. 2 left.»: «lo metterei sotto il pulsante? per ora omettiamo?»)
+      else line = row('mc', `${sentence(true)}<span class="tl-cur"></span>`, `<div class="actions">${btn('SEND QUESTION', 'send-question', { cls: 'btn-primary', disabled: !d.what })}</div>`, 'tl-draft');
       live = (state.offTap ? row('nova', 'Life Support cannot be selected: its sensors are offline.', '', 'tl-off') : '') + line;
     } else
     live = step === 0 ? quiet : (offline || guide(hint, step === 1 ? model : ''))

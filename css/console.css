@@ -1199,5 +1199,5 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
   position: absolute; left: 50%; bottom: 18px; z-index: 14; transform: translateX(-50%);
   padding: 8px 16px; font: 500 13px var(--font-mono); letter-spacing: 0.04em; color: var(--star); white-space: nowrap;
   background: #070c13; border: 2px solid rgba(67, 217, 210, 0.55);
-  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
 }
+/* (square: the cut corners were cut through its border and looked empty; «io lo farei squadrato») */
