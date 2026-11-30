@@ -747,7 +747,8 @@ function askTerm(state, mode, detail, intro = null) {
     }
     // While she writes, Mission Control's line offers to cut the briefing short (2026-11-28: «permettere di skippare
     // nova che scrive»; a tap on her conversation already did it, but nothing said so). The row of NEW QUESTION.
-    const skip = ack ? '' : row('mc', '', `<div class="actions">${btn('SKIP BRIEFING', 'skip')}</div>`, 'tl-draft tl-skip');
+    // (no «MC>» before it either: it is a button, not a line to write on)
+    const skip = ack ? '' : `<div class="tl tl-keys tl-skip"><div class="tl-wide"><div class="actions">${btn('SKIP BRIEFING', 'skip')}</div></div></div>`;
     if (intro.stage < BRIEFING_DONE) return win('NOVA ON KEPLER-9', `<div class="term">${briefing}${skip}</div>`, { cls: 'win-ask win-term' });
   }
   // intro.codeNova (proposal, mocks only until chosen; 2026-11-26: «per il codice, propongo che sia un'opzione vicino a
@@ -767,9 +768,13 @@ function askTerm(state, mode, detail, intro = null) {
   // che si aprono ma funzioni, rimangono nel terminale, ma non con quell'aspetto da pulsanti»): how QUESTION and CODE
   // stand in her conversation. 'cmd': two words on Mission Control's line, as commands; 'menu': a terminal menu under it,
   // numbered; 'att': two lines as the ones that attach the reports. Otherwise the buttons of today
+  const keysRow = (html) => `<div class="tl tl-keys"><div class="tl-wide"><div class="actions">${html}</div></div></div>`;
   const sendRow = (q) => {
     const st = intro?.sendStyle;
-    if (!st) return row('mc', '<span class="tl-cur"></span>', `<div class="actions">${q ? btn('QUESTION', 'ask-step', { cls: 'btn-primary', attrs: 'data-v="1"' }) : ''}${codeBtn}</div>`, 'tl-draft');
+    // the buttons of today, without Mission Control's prompt: «MC>» and the cursor come only once a button is chosen,
+    // to write the question or the code (decided 2026-11-30: «tenere i pulsanti che avevamo all'inizio, però non c'è
+    // subito MC e il segno di maggiore, perché altrimenti mi sembra che io possa digitare»)
+    if (!st) return keysRow(`${q ? btn('QUESTION', 'ask-step', { cls: 'btn-primary', attrs: 'data-v="1"' }) : ''}${codeBtn}`);
     const items = [q && ['question', 'ask-step', 'QUESTION'], codeNova && ['code', 'code-step', 'CODE']].filter(Boolean);
     if (st === 'cmd') return row('mc', `<span class="tl-cmds">${items.map(([k, a, l]) => `<button type="button" class="tl-cmd tl-cmd-${k}" data-act="${a}" data-v="1">${l.toLowerCase()}</button>`).join('<span class="tl-cmd-sep">/</span>')}</span><span class="tl-cur"></span>`, '', 'tl-draft');
     if (st === 'menu') return row('mc', '<span class="tl-cur"></span>', `<div class="tl-menu">${items.map(([k, a, l], i) => `<button type="button" class="tl-cmd tl-cmd-${k}" data-act="${a}" data-v="1"><b>[${i + 1}]</b> ${l}</button>`).join('')}</div>`, 'tl-draft');

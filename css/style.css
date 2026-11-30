@@ -2000,3 +2000,5 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .tl-keyitem-code { color: var(--red); }
 .tl-keyitem-code:hover { background: rgba(228, 91, 97, 0.14); }
 .btns-d .actions.tl-mini { justify-content: flex-start; margin-top: 2px; }
+.tl-keys { margin-top: 4px; }
+.tl-keys .tl-wide { margin-top: 0; }

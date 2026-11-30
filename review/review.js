@@ -54,6 +54,12 @@ export function mountReview(el, cfg) {
   }
 
   function draw() {
+    // nothing to decide: say so, and where the decided things are (cfg.archive: its address)
+    if (!N) {
+      bar.style.width = '100%';
+      main.innerHTML = `<section class="rv-end"><p class="rv-kicker">Revisione</p><h1 class="rv-title">Niente da decidere</h1>${cfg.archive ? `<p class="rv-text">Le cose decise sono nell'<a href="${cfg.archive}">archivio delle tavole</a>.</p>` : ''}</section>`;
+      return;
+    }
     const where = p === N ? 'risposte' : `${problems[p].id}${s ? `/${s + 1}` : ''}`;
     if (decodeURIComponent(location.hash.slice(1)) !== where) history.replaceState(null, '', `#${where}`);
     bar.style.width = `${(Math.min(p + 1, N) / N) * 100}%`;

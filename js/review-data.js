@@ -94,26 +94,6 @@ const TRAP = { ...LONG, panelCells: 'start' };
 const E = { ...LONG, panelCells: 'start', keepGrille: 'left' };
 
 const problems = [
-  {
-    id: 'question-code',
-    title: 'QUESTION e CODE: piccoli, nel terminale',
-    text: `<p><q>sono troppo grossi, e stanno in un terminale, stona</q> · <q>2 si possiamo vedere</q></p>
-      <p>Il brief, dalle tue risposte: restano tasti, perché si deve capire che si toccano, ma piccoli, nella misura delle righe del terminale; stanno nella conversazione, sotto l'ultima riga di NOVA, CODE rosso. A: i pulsanti di oggi, alti quanto una riga. B: le stesse caselle dei 10 minuti, che sono già i tasti della conversazione. C: due parole incorniciate sulla riga di Mission Control, come l'ID nelle carte dell'equipaggio. D, quella che volevi vedere: un menu da terminale che si usa con la tastiera, premendo 1 o 2; i numeri sono disegnati come tasti di una tastiera, e sul telefono le righe si toccano. Ogni direzione: in attesa, poi toccato question. La mia posizione: B, perché nel terminale ci sarebbe un solo tipo di tasto, quello che già si usa per i 10 minuti.</p>`,
-    screens: [
-      ...[['mini', 'A · Pulsanti alti una riga'], ['chip', 'B · Le caselle dei 10 minuti'], ['tag', 'C · Parole incorniciate sulla riga'], ['keys', 'D · Menu da tastiera, 1 e 2']].flatMap(([k, cap]) => [
-        shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: k })), cap),
-        shot(P(live({ tab: 'ask', log: LOG1 }, { ...E, noLinkLed: true, sendStyle: k }), { scroll: 'bottom' }), `${cap}, telefono`),
-      ]),
-      shot(L(live({ tab: 'map', log: LOG1, askStep: 1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'chip' })), 'In tutte: toccato QUESTION, la riga diventa la domanda'),
-      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true })), 'Oggi'),
-    ],
-    options: [
-      { key: 'A', label: 'A · Pulsanti alti una riga' },
-      { key: 'B', label: 'B · Le caselle dei 10 minuti', rec: true },
-      { key: 'C', label: 'C · Parole incorniciate sulla riga' },
-      { key: 'D', label: 'D · Menu da tastiera, 1 e 2' },
-    ],
-  },
 ];
 
 // in the console NOVA's conversation rests at its last line, and a frame starts where its board asked
@@ -126,5 +106,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30p', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (sedicesimo giro)', problems, onScreen,
+  id: 'kepler-9-2026-11-30q', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30', problems, onScreen, archive: 'mocks.html',
 }));
