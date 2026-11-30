@@ -2038,6 +2038,21 @@ const R1130_ROUND4 = {
   ],
 };
 
+
+const shot5 = (name, caption) => cap(caption, `<img src="docs/design/2026-11-30-review5/${name}.webp" alt="" width="720" loading="lazy" style="display:block;border:1px solid var(--line)">`);
+const R1130_ROUND5 = {
+  id: 'r1130-giro-5', title: 'Revisione, quinto giro: il pannello come piccolo schermo, la barra, la scheda, NOVA e i sensori',
+  over: '«il flash che ha lo schermo, lo schermo grande non ce l\'ha, e ce lo vedo al caricamento della pagina, come di accensione, quindi lo possiamo fare per quello, poi quando cambiano i pulsanti invece non lo metterei [...]» · «dov\'è mission outcome? in cima? io prima intendevo che sulla riga case, c\'è l\'outcome del caso, dentro, mission outcome, riferito alla missione in sé» · «1. come era scritto andava bene [...] anche il 2 è giusto. allora mi sa che non hai capito cosa intendevo» (continua nella revisione, sesto giro)',
+  quote: '',
+  context: 'Il quinto giro com\'era, schermata per schermata. Le due frasi con «check» non servono: le frasi di prima vanno bene. La frase che intendeva («Refused. The Life Support sensors are offline. The question was still sent and counts as one of your 2.») c\'è solo nella versione pubblicata: in locale è tolta dal 2026-11-28, da quando Life Support non si può scegliere.',
+  dirs: [
+    { key: 'pannello', title: 'Il pannello come piccolo schermo', note: '', frames: [1, 2, 4].map((n) => shot5(`pannello-${n}`, `Schermata ${n}`)) },
+    { key: 'barra', title: 'La barra vista dall\'alto (senza risposta)', note: '', frames: [1, 2].map((n) => shot5(`barra-${n}`, `Schermata ${n}`)) },
+    { key: 'scheda', title: 'La scheda senza OUTCOME_', note: '', frames: [1, 3].map((n) => shot5(`scheda-${n}`, `Schermata ${n}`)) },
+    { key: 'interroga', title: 'Le frasi con «check» (non servono)', note: '', frames: [2, 4].map((n) => shot5(`interroga-${n}`, `Schermata ${n}`)) },
+  ],
+};
+
 // ---------- page ----------
 
 // mocks.html is the archive: what is decided, done or sent back, with every round (2026-11-30: «Do not show old cases,
@@ -2047,7 +2062,7 @@ const R1130_ROUND4 = {
 const ONLY = new URLSearchParams(location.search).get('only');
 const only = (list) => (ONLY ? list.filter((b) => ONLY.split(',').includes(b.id)) : list);
 const NOTES = only([BTN2, MAPTEXT, PORTRAITS]);
-const DECIDED = only([R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
+const DECIDED = only([R1130_ROUND5, R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
 const root = document.getElementById('mocks');
 if (root) {
 root.innerHTML = `

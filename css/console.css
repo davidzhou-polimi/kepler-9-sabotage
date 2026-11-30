@@ -843,3 +843,40 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .bar-tilt .cs-grille { box-shadow: inset 0 4px 0 #04060a, inset 0 5px 4px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.12); }
 .bar-tilt .cs-panel { box-shadow: inset 0 4px 0 #010204, inset 0 5px 6px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 1px #0b1119; }
 .bar-tilt .cs-panel-screen { box-shadow: 0 0 0 2px #05080d, 0 -2px 0 2px #1b2330, 0 0 0 5px #2a3444, 0 1px 0 5px #4a586d, 0 2px 0 6px #10151d, inset 0 4px 6px rgba(0, 0, 0, 0.7), inset 0 0 18px rgba(67, 217, 210, 0.12); }
+
+/* Sixth round (review of 2026-11-30): the cells of the panel with the corners of the screen's buttons («per gli angoli
+   dei pulsanti, e se aggiungessi quello smusso?»), its squares as large as the screen's («i quadretti dello schermo
+   piccolo dovrebbero essere grandi come quelli dello schermo grande»), and the panel on its own row right under the
+   screen («poi proverei a spostare los chermo sopra le altre cose, quindi appena sotto lo schermo»): panel-wide across the
+   bar, panel-mid in the middle */
+.cs-panel-screen { background-size: 32px 32px; background-position: -1px -1px; }
+.cs-panel-screen .cs-pi {
+  --bc: rgba(67, 217, 210, 0.45); --cut: 8px; --bg: rgba(8, 18, 27, 0.85);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  background:
+    linear-gradient(135deg, transparent 5.66px, var(--bc) 5.66px 6.66px, transparent 6.66px) top left / 14px 14px no-repeat,
+    linear-gradient(315deg, transparent 5.66px, var(--bc) 5.66px 6.66px, transparent 6.66px) bottom right / 14px 14px no-repeat,
+    var(--bg);
+  box-shadow: inset 0 0 0 1px var(--bc);
+}
+.cs-panel-screen .cs-pi.is-on { --bc: var(--cyan); --bg: rgba(67, 217, 210, 0.16); box-shadow: inset 0 0 0 1px var(--bc), 0 0 10px rgba(67, 217, 210, 0.35); }
+:is(.panel-wide, .panel-mid).is-wide .cs-bar { flex-wrap: wrap; row-gap: 14px; }
+:is(.panel-wide, .panel-mid) .cs-keyrow { display: flex; order: -1; flex: 0 0 100%; }
+.panel-mid .cs-keyrow { justify-content: center; }
+.panel-wide .cs-keyrow .cs-panel { flex: 1; }
+.panel-wide .cs-pi { flex: 1; }
+.panel-mid.is-wide .cs-pi { min-width: 140px; }
+:is(.panel-wide, .panel-mid):not(.is-wide) .cs-keyrow { order: -1; }
+
+/* How a window leaves, and how the words of the panel go out when its menu changes, without the flash of light the
+   opening has (proposals, review of 2026-11-30: «quando cambiano i pulsanti invece non lo metterei, quindi per la
+   chiusura delle finestre devi trovare un altro modo: il che mi ricorda che non abbiamo più deciso l'animazione di
+   chiusura delle finestre»): a, it folds into its line, dark; b, it goes out as a tube does, down to a line and then to a
+   point; c, it goes off as a button lights up, backwards */
+.leave-a { animation: leave-a 0.32s cubic-bezier(0.4, 0, 0.8, 0.4) both; }
+@keyframes leave-a { 0% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(50% 0 50% 0); } }
+.leave-b { animation: leave-b 0.42s cubic-bezier(0.4, 0, 0.8, 0.4) both; }
+@keyframes leave-b { 0% { transform: none; opacity: 1; } 55% { transform: scale(1, 0.015); opacity: 1; } 100% { transform: scale(0, 0.015); opacity: 0.6; } }
+.leave-c { animation: leave-c 0.3s steps(1) both; }
+@keyframes leave-c { 0% { opacity: 1; } 22% { opacity: 0.35; } 44% { opacity: 1; } 66% { opacity: 0.2; } 88%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .leave-a, .leave-b, .leave-c { animation: none !important; opacity: 0; } }

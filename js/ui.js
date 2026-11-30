@@ -1100,11 +1100,15 @@ const SHEET_OUTCOME = { right: 'Right code', wrong: 'Wrong code', timeout: 'Time
 // anche perché sono casi, non missioni [...] per la console, è caso chiuso con successo o fallito»)
 const CASE_STATE = { right: 'Closed · Successful', wrong: 'Closed · Failed', timeout: 'Closed · Failed', abandoned: 'Abandoned' };
 const CASE_SHORT = { right: 'SUCCESSFUL', wrong: 'FAILED', timeout: 'FAILED', abandoned: 'ABANDONED' };
+// the outcome of the mission itself, inside the sheet, when the row outside says the case's (2026-11-30: «sulla riga case,
+// c'è l'outcome del caso, dentro, mission outcome, riferito alla missione in sé»; Unknown: a case left, whose crew the
+// console never heard of again: a proposal)
+const MISSION_OUTCOME = { right: 'Successful', wrong: 'Failed', timeout: 'Failed', abandoned: 'Unknown' };
 //   status: the sheet starts with STATUS_ (the archive's row then says nothing)
 //   outcome: false when the archive's row already says it (2026-11-30, «l'outcome del caso è già fuori, non serve ripetere»)
 const fileSum = (e, { status = false, outcome = true } = {}) => `<dl class="notes file-sum">
     ${status ? `<div><dt>STATUS_</dt><dd class="arch-${e.ending}">${CASE_STATE[e.ending]}</dd></div>` : ''}
-    ${!outcome || (status && e.ending === 'abandoned') ? '' : `<div><dt>OUTCOME_</dt><dd>${SHEET_OUTCOME[e.ending]}</dd></div>`}
+    ${outcome === 'mission' ? `<div><dt>MISSION OUTCOME_</dt><dd>${MISSION_OUTCOME[e.ending]}</dd></div>` : !outcome || (status && e.ending === 'abandoned') ? '' : `<div><dt>OUTCOME_</dt><dd>${SHEET_OUTCOME[e.ending]}</dd></div>`}
     ${e.ending === 'timeout' || e.ending === 'abandoned' ? '' : `<div><dt>CODE SENT_</dt><dd>${esc(e.sent)}</dd></div>`}
     <div><dt>QUESTIONS SENT_</dt><dd>${e.asked} of ${MAX_QUESTIONS}</dd></div>
     ${e.ending === 'timeout' ? '' : `<div><dt>OXYGEN LEFT_</dt><dd>${fmtClock(e.left)}</dd></div>`}</dl>`;
@@ -1143,8 +1147,8 @@ export function casesPanel(k) {
   const caseId = (code) => `<b class="case-id">CASE ${esc(code)}</b>`;
   const list = () => `<div class="term arch">${archive.map((e) => {
     const isOpen = expand === e.code;
-    const line = `<button type="button" class="att arch-row" data-act="archive-case" data-code="${esc(e.code)}" aria-expanded="${isOpen}"><span>${isOpen ? '&minus;' : '+'} CASE ${esc(e.code)}</span>${k.status === 'inside' ? '' : k.status === 'short' ? `<span class="arch-${e.ending}">${CASE_SHORT[e.ending]}</span>` : outcome(e)}</button>`;
-    const sum = fileSum(e, { status: k.status === 'inside', outcome: k.status !== 'short' });
+    const line = `<button type="button" class="att arch-row" data-act="archive-case" data-code="${esc(e.code)}" aria-expanded="${isOpen}"><span>${isOpen ? '&minus;' : '+'} CASE ${esc(e.code)}</span>${k.status === 'inside' ? '' : k.status === 'short' || k.status === 'mission' ? `<span class="arch-${e.ending}">${CASE_SHORT[e.ending]}</span>` : outcome(e)}</button>`;
+    const sum = fileSum(e, { status: k.status === 'inside', outcome: k.status === 'mission' ? 'mission' : k.status !== 'short' });
     if (!isOpen) return line;
     // k.docs (second round): under the row, what the file of the case holds: the sheet, the four reports as lines,
     // and the incident report, which opens there too (before, in a window over the screen)
