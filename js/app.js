@@ -488,8 +488,31 @@ const DARK_MS = 550; // the dark comes in as long as the line takes to close and
 // off dovrebbe fare power off e quando riaccendo sono nella schermata iniziale. idem se faccio poweroff in altre
 // schermate, si deve riaccendere nella home»): a case being played, or closing, or the file of one just closed, is left
 // when the console goes off; on the empty console a case left open stays as it was, to take up again
+// A case being played is kept, as when the page is closed: on the empty console with CONTINUE, its oxygen running
+// (2026-11-30: «power off forse dovrebbe tenere il caso finché non scade?», then «piuttosto mostra conferma, tipo guarda
+// sei nel mezzo di un caso aperto, sei sicuro di voler spegnere?»); a case closing, or the file of one closed, is left
+function expireHeld() {
+  state.ending = 'timeout';
+  save();
+  const keepFont = state.font;
+  state = newState();
+  state.font = keepFont;
+  theCase = null;
+  save();
+  if (!consoleOff) again();
+}
 function toStart() {
   if (state.phase === 'home') return;
+  if (state.phase === 'play') {
+    state.resume = 'play';
+    state.phase = 'home';
+    state.quitOpen = false;
+    state.profile = null;
+    seen.clear(); arrivals.clear();
+    speech = null;
+    save();
+    return;
+  }
   const keepFont = state.font;
   state = newState();
   state.font = keepFont;
@@ -998,6 +1021,9 @@ function tick() {
   }
   // the next call, a moment after the file
   if (state.phase === 'closed' && !state.callNext && Date.now() - (state.closedAt || 0) > CALL_AFTER) { state.callNext = true; again(); }
+  // a case left open whose oxygen runs out closes as the time up, into the archive (2026-11-30: «tenere il caso finché non
+  // scade»)
+  if (state.phase === 'home' && state.resume === 'play' && remaining() <= 0) { expireHeld(); return; }
   if (state.phase === 'home' && state.resume === 'play') {
     // the request shows the oxygen of the case left open: it keeps running
     const el = root.querySelector('[data-timer]');
