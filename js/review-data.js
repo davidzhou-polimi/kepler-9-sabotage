@@ -96,25 +96,22 @@ const E = { ...LONG, panelCells: 'start', keepGrille: 'left' };
 const problems = [
   {
     id: 'question-code',
-    title: 'QUESTION e CODE nel terminale, senza aspetto di pulsanti',
-    text: `<p><q>allora sicuro question e code non vanno nel pannello sotto, non sono pannelli che si aprono ma funzioni, rimangono nel terminale, ma non con quell'aspetto da pulsanti</q> · <q>interessanti, ma non capisco come funzionano</q></p>
-      <p>Funzionano come i pulsanti di oggi: si toccano. Quando NOVA aspetta, la riga di Mission Control offre le due cose che puoi mandarle, <b>question</b> e <b>code</b>; sotto il puntatore la parola si sottolinea. Toccando <b>question</b>, la stessa riga diventa la domanda da comporre: dice in grigio «Tap a hatch…» e sotto compare la mappa; poi i 10 minuti, poi SEND QUESTION. Toccando <b>code</b>, la riga diventa quella del codice, con le tre cifre da scrivere e SEND CODE. Le due parole non vengono mandate a NOVA e non restano nella conversazione: scompaiono appena ne scegli una. Ogni direzione ha tre schermate: in attesa, toccato question, toccato code. Cambia solo come sono scritte le due parole: A sulla riga, dopo «MC>»; B in un menu numerato sotto; C come le righe dei rapporti allegati. La mia posizione: A.</p>`,
+    title: 'QUESTION e CODE: piccoli, nel terminale',
+    text: `<p><q>sono troppo grossi, e stanno in un terminale, stona</q> · <q>2 si possiamo vedere</q></p>
+      <p>Il brief, dalle tue risposte: restano tasti, perché si deve capire che si toccano, ma piccoli, nella misura delle righe del terminale; stanno nella conversazione, sotto l'ultima riga di NOVA, CODE rosso. A: i pulsanti di oggi, alti quanto una riga. B: le stesse caselle dei 10 minuti, che sono già i tasti della conversazione. C: due parole incorniciate sulla riga di Mission Control, come l'ID nelle carte dell'equipaggio. D, quella che volevi vedere: un menu da terminale che si usa con la tastiera, premendo 1 o 2; i numeri sono disegnati come tasti di una tastiera, e sul telefono le righe si toccano. Ogni direzione: in attesa, poi toccato question. La mia posizione: B, perché nel terminale ci sarebbe un solo tipo di tasto, quello che già si usa per i 10 minuti.</p>`,
     screens: [
-      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'cmd' })), 'A · 1 · NOVA aspetta: «question / code» sulla riga'),
-      shot(L(live({ tab: 'map', log: LOG1, askStep: 1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'cmd' })), 'A · 2 · Toccato «question»: la riga diventa la domanda'),
-      shot(L(live({ tab: 'map', log: LOG1, codeStep: 1, codeInput: '' }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'cmd' })), 'A · 3 · Toccato «code»: la riga diventa il codice'),
-      shot(P(live({ tab: 'ask', log: LOG1 }, { ...E, noLinkLed: true, sendStyle: 'cmd' }), { scroll: 'bottom' }), 'A · Telefono, in attesa'),
-      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'menu' })), 'B · 1 · NOVA aspetta: il menu'),
-      shot(L(live({ tab: 'map', log: LOG1, askStep: 1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'menu' })), 'B · 2 · Toccato «[1] QUESTION»'),
-      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'att' })), 'C · 1 · NOVA aspetta: le due righe'),
-      shot(L(live({ tab: 'map', log: LOG1, askStep: 1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'att' })), 'C · 2 · Toccato «> QUESTION»'),
-      shot(L(live({ tab: 'map', log: LOG2 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'cmd' })), 'A · Domande finite: resta solo «code»'),
-      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true })), 'Oggi: i pulsanti'),
+      ...[['mini', 'A · Pulsanti alti una riga'], ['chip', 'B · Le caselle dei 10 minuti'], ['tag', 'C · Parole incorniciate sulla riga'], ['keys', 'D · Menu da tastiera, 1 e 2']].flatMap(([k, cap]) => [
+        shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: k })), cap),
+        shot(P(live({ tab: 'ask', log: LOG1 }, { ...E, noLinkLed: true, sendStyle: k }), { scroll: 'bottom' }), `${cap}, telefono`),
+      ]),
+      shot(L(live({ tab: 'map', log: LOG1, askStep: 1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'chip' })), 'In tutte: toccato QUESTION, la riga diventa la domanda'),
+      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true })), 'Oggi'),
     ],
     options: [
-      { key: 'A', label: 'A · Comandi sulla riga di MC', rec: true },
-      { key: 'B', label: 'B · Menu numerato' },
-      { key: 'C', label: 'C · Come le righe dei rapporti' },
+      { key: 'A', label: 'A · Pulsanti alti una riga' },
+      { key: 'B', label: 'B · Le caselle dei 10 minuti', rec: true },
+      { key: 'C', label: 'C · Parole incorniciate sulla riga' },
+      { key: 'D', label: 'D · Menu da tastiera, 1 e 2' },
     ],
   },
 ];
@@ -129,5 +126,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30o', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (quindicesimo giro)', problems, onScreen,
+  id: 'kepler-9-2026-11-30p', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (sedicesimo giro)', problems, onScreen,
 }));

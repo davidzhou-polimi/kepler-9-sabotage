@@ -1980,3 +1980,23 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .tl-menu .tl-cmd b { font-weight: 600; color: rgba(231, 237, 244, 0.55); margin-right: 4px; }
 .atts .att.tl-cmd-code { color: var(--red); }
 .tl-draft .tl-wide:has(> .tl-menu, > .atts) { grid-column: 2; margin-top: 2px; }
+/* QUESTION and CODE, second round: small, in the terminal's size (proposals) */
+.btns-d .btn.btn-mini { --cut: 6px; min-height: 0; padding: 3px 12px; font-size: calc(var(--ds) * 14px); }
+.tl-mini { margin-top: 2px; gap: 6px; justify-content: flex-start; }
+.tl-draft .tl-wide:has(> .tl-mini, > .tl-chips, > .tl-keysmenu) { grid-column: 2; margin-top: 4px; }
+.tl-chips { display: flex; gap: 6px; }
+.btns-d .tl-chips .chip { min-height: 0; padding: 4px 12px; font-size: 12px; letter-spacing: 0.08em; color: var(--cyan); --cc: rgba(67, 217, 210, 0.55); }
+.btns-d .tl-chips .chip.tl-chip-code { color: var(--red); --cc: rgba(228, 91, 97, 0.6); }
+.btns-d .tl-chips .chip.tl-chip-code:hover { --bg: rgba(228, 91, 97, 0.2); color: #ffd9db; }
+.tl-tags { display: inline-flex; gap: 6px; vertical-align: 1px; }
+.tl-tag { padding: 0 7px; border: 2px solid var(--cyan); border-radius: 4px; background: none; font: 600 12px/1.5 var(--font-mono); letter-spacing: 0.08em; color: var(--cyan); cursor: pointer; }
+.tl-tag:hover, .tl-tag:focus-visible { background: rgba(67, 217, 210, 0.18); color: var(--star); outline: none; }
+.tl-tag-code { border-color: var(--red); color: var(--red); }
+.tl-tag-code:hover, .tl-tag-code:focus-visible { background: rgba(228, 91, 97, 0.2); color: #ffd9db; }
+.tl-keysmenu { display: grid; gap: 4px; justify-items: start; }
+.tl-keyitem { display: inline-flex; align-items: center; gap: 8px; padding: 2px 6px 2px 2px; border: 0; background: none; font: 500 13px var(--font-mono); letter-spacing: 0.06em; color: var(--cyan); cursor: pointer; }
+.tl-keyitem kbd { display: inline-grid; place-items: center; width: 20px; height: 20px; font: 600 11px var(--font-mono); color: var(--star); background: #1c2532; border-radius: 3px; box-shadow: 0 2px 0 #0a0e14, inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.tl-keyitem:hover, .tl-keyitem:focus-visible { background: rgba(67, 217, 210, 0.12); outline: none; }
+.tl-keyitem-code { color: var(--red); }
+.tl-keyitem-code:hover { background: rgba(228, 91, 97, 0.14); }
+.btns-d .actions.tl-mini { justify-content: flex-start; margin-top: 2px; }

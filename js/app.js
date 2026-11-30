@@ -865,6 +865,8 @@ root.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && state.quitOpen) ACTIONS['cancel-quit']();
   if (e.key === 'Escape' && (state.confirming || state.codeFlag)) ACTIONS['cancel-code']();
   if (e.key === 'Enter' && e.target.matches('[data-field="code"]')) ACTIONS['send-code']();
+  // the terminal menu of QUESTION and CODE answered with the keyboard (proposal 'keys'): 1, 2
+  if (/^[12]$/.test(e.key) && !e.target.matches('input, textarea')) { const k = root.querySelector(`.tl-keysmenu [data-key="${e.key}"]`); if (k) { e.preventDefault(); ACTIONS[k.dataset.act](k); } }
 });
 root.addEventListener('input', (e) => {
   if (e.target.dataset.field !== 'code') return;

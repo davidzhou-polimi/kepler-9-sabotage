@@ -773,7 +773,15 @@ function askTerm(state, mode, detail, intro = null) {
     const items = [q && ['question', 'ask-step', 'QUESTION'], codeNova && ['code', 'code-step', 'CODE']].filter(Boolean);
     if (st === 'cmd') return row('mc', `<span class="tl-cmds">${items.map(([k, a, l]) => `<button type="button" class="tl-cmd tl-cmd-${k}" data-act="${a}" data-v="1">${l.toLowerCase()}</button>`).join('<span class="tl-cmd-sep">/</span>')}</span><span class="tl-cur"></span>`, '', 'tl-draft');
     if (st === 'menu') return row('mc', '<span class="tl-cur"></span>', `<div class="tl-menu">${items.map(([k, a, l], i) => `<button type="button" class="tl-cmd tl-cmd-${k}" data-act="${a}" data-v="1"><b>[${i + 1}]</b> ${l}</button>`).join('')}</div>`, 'tl-draft');
-    return row('mc', '<span class="tl-cur"></span>', `<div class="atts">${items.map(([k, a, l]) => `<button type="button" class="att tl-cmd-${k}" data-act="${a}" data-v="1">&gt; ${l}</button>`).join('')}</div>`, 'tl-draft');
+    if (st === 'att') return row('mc', '<span class="tl-cur"></span>', `<div class="atts">${items.map(([k, a, l]) => `<button type="button" class="att tl-cmd-${k}" data-act="${a}" data-v="1">&gt; ${l}</button>`).join('')}</div>`, 'tl-draft');
+    // (second round, after «sono troppo grossi, e stanno in un terminale, stona»: still keys, small, in the terminal's size)
+    //   'mini': today's buttons, as high as a line of the terminal; 'chip': the keys of the 10 minutes; 'tag': two small
+    //   framed words on Mission Control's line; 'keys': a terminal menu answered with the keyboard (1, 2), whose numbers
+    //   are drawn as keycaps, and which can also be tapped («2 si possiamo vedere»)
+    if (st === 'mini') return row('mc', '<span class="tl-cur"></span>', `<div class="actions tl-mini">${items.map(([k, a, l]) => btn(l, a, { cls: `btn-mini ${k === 'code' ? 'btn-danger' : 'btn-primary'}`, attrs: 'data-v="1"' })).join('')}</div>`, 'tl-draft');
+    if (st === 'chip') return row('mc', '<span class="tl-cur"></span>', `<div class="tl-chips">${items.map(([k, a, l]) => `<button type="button" class="chip tl-chip-${k}" data-act="${a}" data-v="1">${l}</button>`).join('')}</div>`, 'tl-draft');
+    if (st === 'tag') return row('mc', `<span class="tl-tags">${items.map(([k, a, l]) => `<button type="button" class="tl-tag tl-tag-${k}" data-act="${a}" data-v="1">${l}</button>`).join('')}</span><span class="tl-cur"></span>`, '', 'tl-draft');
+    return row('mc', '<span class="tl-cur"></span>', `<div class="tl-keysmenu">${items.map(([k, a, l], i) => `<button type="button" class="tl-keyitem tl-keyitem-${k}" data-act="${a}" data-v="1" data-key="${i + 1}"><kbd>${i + 1}</kbd>${l}</button>`).join('')}</div>`, 'tl-draft');
   };
   const keys = intro?.keysOnBar ? '' : null;
   const quiet = (left < MAX_QUESTIONS ? row('nova', left === 1 ? 'I can read the sensor logs 1&nbsp;more&nbsp;time.' : `I can read the sensor logs ${left}&nbsp;more&nbsp;times.`) : '')
