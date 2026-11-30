@@ -1969,3 +1969,14 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .tl-sys .tl-txt, .tl-ph { color: rgba(231, 237, 244, 0.5); font-style: italic; }
 .tl-ph { margin-right: 2px; }
 .code-rule { margin: 2px 0 6px; }
+/* QUESTION and CODE in the conversation, not drawn as buttons (proposals, review of 2026-11-30) */
+.tl-cmd { padding: 0; border: 0; background: none; font: inherit; color: var(--cyan); cursor: pointer; border-bottom: 1px dashed transparent; }
+.tl-cmd:hover, .tl-cmd:focus-visible { color: var(--star); border-bottom-color: var(--cyan); outline: none; }
+.tl-cmd-code { color: var(--red); }
+.tl-cmd-code:hover, .tl-cmd-code:focus-visible { border-bottom-color: var(--red); }
+.tl-cmds { display: inline-flex; gap: 8px; }
+.tl-cmd-sep { color: rgba(231, 237, 244, 0.35); }
+.tl-menu { display: grid; gap: 4px; justify-items: start; }
+.tl-menu .tl-cmd b { font-weight: 600; color: rgba(231, 237, 244, 0.55); margin-right: 4px; }
+.atts .att.tl-cmd-code { color: var(--red); }
+.tl-draft .tl-wide:has(> .tl-menu, > .atts) { grid-column: 2; margin-top: 2px; }

@@ -763,9 +763,21 @@ function askTerm(state, mode, detail, intro = null) {
   // (before the first reading there is nothing to add: her briefing has just said «I can read them only 2 times»)
   // (QUESTION, decided 2026-11-30, review: «A · QUESTION, e «Question» nella conversazione»; it was NEW QUESTION)
   // intro.keysOnBar (proposal): QUESTION and CODE are on the panel of the bar, so her conversation has no keys
-  const keys = intro?.keysOnBar ? '' : `<div class="actions">${btn('QUESTION', 'ask-step', { cls: 'btn-primary', attrs: 'data-v="1"' })}${codeBtn}</div>`;
+  // intro.sendStyle (proposals, review of 2026-11-30: «question e code non vanno nel pannello sotto, non sono pannelli
+  // che si aprono ma funzioni, rimangono nel terminale, ma non con quell'aspetto da pulsanti»): how QUESTION and CODE
+  // stand in her conversation. 'cmd': two words on Mission Control's line, as commands; 'menu': a terminal menu under it,
+  // numbered; 'att': two lines as the ones that attach the reports. Otherwise the buttons of today
+  const sendRow = (q) => {
+    const st = intro?.sendStyle;
+    if (!st) return row('mc', '<span class="tl-cur"></span>', `<div class="actions">${q ? btn('QUESTION', 'ask-step', { cls: 'btn-primary', attrs: 'data-v="1"' }) : ''}${codeBtn}</div>`, 'tl-draft');
+    const items = [q && ['question', 'ask-step', 'QUESTION'], codeNova && ['code', 'code-step', 'CODE']].filter(Boolean);
+    if (st === 'cmd') return row('mc', `<span class="tl-cmds">${items.map(([k, a, l]) => `<button type="button" class="tl-cmd tl-cmd-${k}" data-act="${a}" data-v="1">${l.toLowerCase()}</button>`).join('<span class="tl-cmd-sep">/</span>')}</span><span class="tl-cur"></span>`, '', 'tl-draft');
+    if (st === 'menu') return row('mc', '<span class="tl-cur"></span>', `<div class="tl-menu">${items.map(([k, a, l], i) => `<button type="button" class="tl-cmd tl-cmd-${k}" data-act="${a}" data-v="1"><b>[${i + 1}]</b> ${l}</button>`).join('')}</div>`, 'tl-draft');
+    return row('mc', '<span class="tl-cur"></span>', `<div class="atts">${items.map(([k, a, l]) => `<button type="button" class="att tl-cmd-${k}" data-act="${a}" data-v="1">&gt; ${l}</button>`).join('')}</div>`, 'tl-draft');
+  };
+  const keys = intro?.keysOnBar ? '' : null;
   const quiet = (left < MAX_QUESTIONS ? row('nova', left === 1 ? 'I can read the sensor logs 1&nbsp;more&nbsp;time.' : `I can read the sensor logs ${left}&nbsp;more&nbsp;times.`) : '')
-    + row('mc', '<span class="tl-cur"></span>', keys, 'tl-draft');
+    + (keys === '' ? row('mc', '<span class="tl-cur"></span>', '', 'tl-draft') : sendRow(true));
   const hint = 'Tap a hatch to ask if it opened, or a module to ask about motion.';
   // intro.hintAs (proposal, review of 2026-11-30: «se pigio question, poi è l'interfaccia che mi guida a fare la domanda
   // a nova, non è nova che mi guida [...] quindi tap a hatch ecc. non è nova che lo dice»): who gives the instructions
@@ -784,7 +796,7 @@ function askTerm(state, mode, detail, intro = null) {
     live = (state.codeStep >= 3 ? row('mc', `<b class="code-sent">${esc(state.sentCode)}</b>`) + reply : codeLine(state, { cancel: true, out: Boolean(intro.codeAsk) }));
   } else if (intro?.archived || (codeNova && reply)) live = reply; // the oxygen ran out, or a closed case read again: nothing more to send
   // («"Only the lockout code can still be sent." Non ha senso dirlo, tanto non è più il link il problema»)
-  else if (left <= 0) live = row('nova', 'I can\'t read the sensor logs any&nbsp;more.') + (codeNova && !intro?.keysOnBar ? row('mc', '<span class="tl-cur"></span>', `<div class="actions">${codeBtn}</div>`, 'tl-draft') : '');
+  else if (left <= 0) live = row('nova', 'I can\'t read the sensor logs any&nbsp;more.') + (codeNova && !intro?.keysOnBar ? sendRow(false) : '');
   else if (mode === 'cmd') {
     const line = d.what
       ? esc(questionText(q)).replace(esc(place), (m) => `<b class="slot">${m}</b>`)
@@ -1290,7 +1302,7 @@ export function screenLive(view) {
   //   'nova': there is no CODE key: CODE stands beside NEW QUESTION in her conversation, and she answers the code there
   //           (view.reply: her lines; 2026-11-26)
   const codeAlt = stage >= BRIEFING_DONE ? view.codeAlt || '' : '';
-  const chat = askTerm(state, 'thread', detail, { stage, c, saved: view.saved, ack: view.ack, homeAlt: view.homeAlt, heldBelow: Boolean(view.heldBelow), heldRow: Boolean(view.heldRow), next: view.nextCode, codeHere: codeAlt === 'chat' && state.tab === 'code', codeNova: codeAlt === 'nova', codeAsk: view.codeAsk, reply: view.reply, archived: Boolean(view.archived), hintAs: view.hintAs, keysOnBar: Boolean(view.panelKeys && wide) });
+  const chat = askTerm(state, 'thread', detail, { stage, c, saved: view.saved, ack: view.ack, homeAlt: view.homeAlt, heldBelow: Boolean(view.heldBelow), heldRow: Boolean(view.heldRow), next: view.nextCode, codeHere: codeAlt === 'chat' && state.tab === 'code', codeNova: codeAlt === 'nova', codeAsk: view.codeAsk, reply: view.reply, archived: Boolean(view.archived), hintAs: view.hintAs, sendStyle: view.sendStyle, keysOnBar: Boolean(view.panelKeys && wide) });
   // at the start NOVA's terminal stands alone in the middle of the empty console
   if (stage < 0) {
     // view.archive (proposal, mocks only until chosen): the cases closed on this console, beside her request

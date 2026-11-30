@@ -95,24 +95,23 @@ const E = { ...LONG, panelCells: 'start', keepGrille: 'left' };
 
 const problems = [
   {
-    id: 'tasti-pannello',
-    title: 'QUESTION e CODE nel pannello, dopo l\'ossigeno',
-    text: `<p><q>altro cambiamento drastico: e se question e code finissero a destra della barra d'ossigeno? e il numero di domande rimaste lo omettiamo? anche perché nova ci ricorda già quante domande possiamo fare. altrimenti pensa a dove sarebbe meglio metterlo, nel terminale? in quale forma? lo vorrei piuttosto minimale</q></p>
-      <p>Primo promemoria. Nel gioco intanto: niente più righe «MC> Question» e «MC> Code»; le istruzioni di una domanda le scrive la riga vuota di Mission Control, in grigio, e la regola del codice sta in grigio sotto la riga del codice.</p>
-      <p>Sviluppo la tua idea, sul laptop: durante un caso il pannello ha BRIEFING e MAP, poi l'ossigeno, poi <b>QUESTION</b> e <b>CODE</b> (rosso, come era il tasto). Nella conversazione non ci sono più pulsanti: la riga di Mission Control resta vuota finché non tocchi QUESTION o CODE, poi la domanda o il codice si scrivono lì come oggi. QUESTION si spegne quando le domande sono finite, CODE quando il codice è partito. Le domande rimaste: A, non ci sono (NOVA lo dice dopo ogni risposta); B, due segni piccoli dentro QUESTION, gli stessi della finestra QUESTIONS. Sul telefono non cambia niente: il pannello ha già i quattro canali, e QUESTION e CODE restano nella conversazione. La mia posizione: B. Il numero è un'informazione che serve mentre ragioni, e dentro il tasto che lo consuma non occupa altro posto; NOVA lo dice solo dopo ogni risposta.</p>`,
+    id: 'question-code',
+    title: 'QUESTION e CODE nel terminale, senza aspetto di pulsanti',
+    text: `<p><q>allora sicuro question e code non vanno nel pannello sotto, non sono pannelli che si aprono ma funzioni, rimangono nel terminale, ma non con quell'aspetto da pulsanti</q></p>
+      <p>Restano nella conversazione, sulla riga di Mission Control, ma scritti come un terminale li scriverebbe. A: due comandi sulla riga stessa, dopo «MC>», in minuscolo, separati da una barra. B: un menu da terminale sotto la riga, numerato. C: due righe come quelle con cui NOVA allega i rapporti («+ REPORT 01»), con «>» davanti. CODE resta rosso in tutte. Si toccano come oggi, e sotto il puntatore si sottolineano come le righe dei rapporti. La mia posizione: A, perché è la forma più breve e sta proprio dove poi si scrive la domanda o il codice; costa che «question» e «code» sono parole nuove in minuscolo, l'unica cosa in minuscolo del terminale oltre ai testi.</p>`,
     screens: [
-      shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass', noLinkLed: true, panelKeys: 'plain' })), 'A · Durante un caso'),
-      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, panelKeys: 'plain' })), 'A · Dopo una domanda'),
-      shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass', noLinkLed: true, panelKeys: 'pips' })), 'B · Durante un caso'),
-      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, panelKeys: 'pips' })), 'B · Dopo una domanda: un segno spento'),
-      shot(L(live({ tab: 'map', log: LOG2 }, { ...E, barMeters: 'glass', noLinkLed: true, panelKeys: 'pips' })), 'B · Domande finite: QUESTION spento'),
-      shot(L(live({ tab: 'map', askStep: 1 }, { ...E, barMeters: 'glass', noLinkLed: true, panelKeys: 'pips' })), 'B · Toccato QUESTION'),
-      shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass', noLinkLed: true })), 'Oggi'),
+      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'cmd' })), 'A · Comandi sulla riga'),
+      shot(P(live({ tab: 'ask', log: LOG1 }, { ...E, noLinkLed: true, sendStyle: 'cmd' }), { scroll: 'bottom' }), 'A · Telefono'),
+      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'menu' })), 'B · Menu numerato'),
+      shot(P(live({ tab: 'ask', log: LOG1 }, { ...E, noLinkLed: true, sendStyle: 'menu' }), { scroll: 'bottom' }), 'B · Telefono'),
+      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'att' })), 'C · Come le righe dei rapporti'),
+      shot(L(live({ tab: 'map', log: LOG2 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'cmd' })), 'A · Domande finite: resta solo code'),
+      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true })), 'Oggi: i pulsanti'),
     ],
     options: [
-      { key: 'A', label: 'A · Senza il numero delle domande' },
-      { key: 'B', label: 'B · Due segni dentro QUESTION', rec: true },
-      { key: 'C', label: 'C · No, restano nella conversazione' },
+      { key: 'A', label: 'A · Comandi sulla riga di MC', rec: true },
+      { key: 'B', label: 'B · Menu numerato' },
+      { key: 'C', label: 'C · Come le righe dei rapporti' },
     ],
   },
 ];
@@ -127,5 +126,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30n', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (quattordicesimo giro)', problems, onScreen,
+  id: 'kepler-9-2026-11-30o', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (quindicesimo giro)', problems, onScreen,
 }));
