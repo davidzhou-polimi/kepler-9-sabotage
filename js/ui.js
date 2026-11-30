@@ -884,6 +884,12 @@ function askTerm(state, mode, detail, intro = null) {
 //        informazioni in spazi per cui non è progettato avere quelle info, es. send code 427? lì ci vedo un banner, un
 //        popup, sicuramente non testi dove ti pare e piace»): the conversation holds only what Mission Control and
 //        NOVA write; codeAsk() draws the rest
+// The code as it is typed on Mission Control's line: the digits, the cursor after the last one, and a dash for each digit
+// still to type (2026-11-30: «quando scrivo il codice non rimangono i trattini, il cursore rimane fisso»). The field that
+// takes the keys is over the whole line, unseen; a tap anywhere on NOVA's conversation gives it the keys (app.js).
+// (the cursor stands on the slot to fill, in the place of its dash, as decided: «4█_»; after the third digit, after it)
+export const codeShow = (v) => `<b>${esc(v)}</b><span class="tl-cur"></span><span class="code-rest">${'_'.repeat(Math.max(0, 2 - v.length))}</span>`;
+const codeField = (v) => `<label class="code-type"><input class="code-line" data-field="code" inputmode="numeric" autocomplete="off" maxlength="3" pattern="[0-9]*" value="${esc(v)}" aria-label="Lockout code"><span class="code-show" aria-hidden="true">${codeShow(v)}</span></label>`;
 export const codeLine = (state, { cancel = false, out = false } = {}) => {
   const v = state.codeInput || '';
   const ok = /^\d{3}$/.test(v);
@@ -891,7 +897,7 @@ export const codeLine = (state, { cancel = false, out = false } = {}) => {
     const row = (html, wide) => `<div class="tl tl-mc tl-draft"><span class="tl-who">MC</span><div class="tl-txt">${html}</div>${wide ? `<div class="tl-wide">${wide}</div>` : ''}</div>`;
     return state.confirming && ok
       ? row(`<b class="code-sent">${esc(v)}</b><span class="tl-cur"></span>`, '')
-      : row(`<input class="code-line" data-field="code" inputmode="numeric" autocomplete="off" maxlength="3" pattern="[0-9]*" placeholder="___" value="${esc(v)}" style="--n:${v.length || 3}" aria-label="Lockout code"><span class="tl-cur"></span>`,
+      : row(`${codeField(v)}`,
         `<p class="tl-ph code-rule">The number of the false report, followed by the saboteur's ID. One attempt.</p><div class="actions">${cancel ? btn('CANCEL', 'code-step', { attrs: 'data-v="0"' }) : ''}${btn('SEND CODE', 'send-code', { cls: 'btn-primary', disabled: !ok })}</div>`);
   }
   // the console's answer when it doesn't send a code (app.js, send-code)
@@ -899,7 +905,7 @@ export const codeLine = (state, { cancel = false, out = false } = {}) => {
   const mc = (html, wide) => `<div class="tl tl-mc tl-draft"><span class="tl-who">MC</span><div class="tl-txt">${html}</div><div class="tl-wide">${wide}</div></div>`;
   return state.confirming && ok
     ? mc(`<b class="code-sent">${esc(v)}</b>`, `<p class="code-ask">Send code <b>${esc(v)}</b>? There is only one attempt.</p><div class="actions">${btn('CONFIRM', 'confirm-code', { cls: 'btn-danger' })}${btn('CANCEL', 'cancel-code')}</div>`)
-    : mc(`<input class="code-line" data-field="code" inputmode="numeric" autocomplete="off" maxlength="3" pattern="[0-9]*" placeholder="___" value="${esc(v)}" style="--n:${v.length || 3}" aria-label="Lockout code"><span class="tl-cur"></span>`,
+    : mc(`${codeField(v)}`,
       `${flag}<div class="actions">${cancel ? btn('CANCEL', 'code-step', { attrs: 'data-v="0"' }) : ''}${btn('SEND CODE', 'send-code', { cls: 'btn-primary', disabled: !ok })}<span class="note">${v && !ok ? 'The code has 3 digits.' : 'One attempt.'}</span></div>`);
 };
 // What the console asks and says about a code, outside NOVA's conversation (proposals, mocks only until chosen):

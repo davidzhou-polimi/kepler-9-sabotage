@@ -1,7 +1,7 @@
 // NOVA: game state, events, timer, persistence, developer tools.
 import { generateCase, nextCode, normalizeCode, answer, checkCode, PEOPLE, HATCH_NAME } from './generator.js';
 import { BRIEFING_PARTS, BRIEFING_DONE, codeFlagText, endingBeats } from './texts.js';
-import { screen, newState, liveSide, fmtClock, MAX_QUESTIONS, OXYGEN_MS, esc } from './ui.js';
+import { screen, newState, liveSide, fmtClock, MAX_QUESTIONS, OXYGEN_MS, esc, codeShow } from './ui.js';
 import { initFontSwitch } from './fonts.js';
 import { typeIn } from './typing.js';
 import { typeNodes, typeWindow, shutWindow, still } from './winfx.js';
@@ -274,6 +274,7 @@ function render() {
   reopen(before, quiet);
   lightPanel(quiet);
   leaveTitle(title0, titleBox, before);
+  openModal();
   slideTitle(titleBox);
   glide(before);
   speak(quiet);
@@ -516,8 +517,10 @@ async function togglePower() {
 
 // A question being built: the map and the 10-minute keys under Mission Control's line do not appear and go at once
 // (2026-11-30: «la mappa appare e scompare di botto» · «gli orari appaiono e scompaiono di botto»). They come as they
-// come elsewhere: the map as a hologram (decided 2026-11-25), the keys lighting up one after the other (decided
-// 2026-11-28); and they go the other way round: the map sinks into its base, the keys go out as they lit up, backwards.
+// come elsewhere: the map as a hologram (decided 2026-11-25), the keys lighting up, all together (2026-11-30: «per gli
+// orari non farei comparire ciascuno sequenziale ma tutto insieme»); and both go out the same way, with the flicker of a
+// key lighting up, backwards (the map no longer sinking into its base: «non mi piace come la mappa nel terminale si
+// chiude, si appiattisce verso il basso»; its building played backwards did not show: its parts come in steps).
 const DRAFT_MAP = '.win-term .tl-draft .holo', DRAFT_KEYS = '.win-term .tw-keys';
 const KEYS_OUT = [{ opacity: 1, filter: 'none' }, { opacity: 1, filter: 'brightness(1.7)', offset: 0.22 }, { opacity: 0.35, filter: 'none', offset: 0.44 }, { opacity: 1, filter: 'brightness(2.4)', offset: 0.66 }, { opacity: 0, filter: 'none', offset: 0.88 }, { opacity: 0 }];
 function draftSwap(change) {
@@ -533,19 +536,43 @@ function draftSwap(change) {
     const map = !had.map && will.map && root.querySelector(DRAFT_MAP);
     if (map) { map.classList.remove('holo-in'); void map.offsetWidth; map.classList.add('holo-in'); }
     const keys = !had.keys && will.keys && root.querySelector(DRAFT_KEYS);
-    if (keys) keys.querySelectorAll('.chip').forEach((c, i) => { c.style.animationDelay = `${i * 45}ms`; c.classList.add('btn-in'); });
+    if (keys) keys.querySelectorAll('.chip').forEach((c) => c.classList.add('btn-in'));
   };
   const outs = [];
   if (!still()) {
-    if (had.map && !will.map) {
-      had.map.style.transformOrigin = '50% 100%';
-      outs.push(had.map.animate([{ transform: 'none', filter: 'none' }, { transform: 'scaleY(0.03)', filter: 'brightness(2)' }], { duration: 200, easing: 'cubic-bezier(0.55, 0, 0.9, 0.4)', fill: 'forwards' }).finished);
-    }
+    if (had.map && !will.map) outs.push(had.map.animate(KEYS_OUT, { duration: 240, easing: 'steps(1, end)', fill: 'forwards' }).finished);
     if (had.keys && !will.keys) had.keys.querySelectorAll('.chip').forEach((c) => outs.push(c.animate(KEYS_OUT, { duration: 240, easing: 'steps(1, end)', fill: 'forwards' }).finished));
   }
   if (!outs.length) { draw(); return; }
   swapping = true;
   Promise.all(outs).catch(() => {}).then(() => { swapping = false; draw(); });
+}
+
+// A window over the screen (the code to confirm, a member's profile, the power button's question) opens as the other
+// windows do, from its line, and is written; it shuts to its line before it goes, and the dark under it comes and goes
+// with it (2026-11-30: «popup di conferma di invio del codice appare di scatto, non ha effetti di transizione»; until
+// then they were there at once, as asked-for windows)
+let modalShown = false;
+let modalClosing = false;
+function openModal() {
+  const m = root.querySelector('.screen-live .modal, .modal');
+  const was = modalShown;
+  modalShown = Boolean(m);
+  if (!m || was || still()) return;
+  m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: OPEN_MS, easing: 'ease-out' });
+  const w = m.querySelector('.modal-inner > .win');
+  if (w) { w.classList.add('win-arrive'); typeWindow(w); }
+}
+function closeModal(then) {
+  const m = root.querySelector('.modal');
+  if (modalClosing) return;
+  if (!m || still()) { then(); return; }
+  modalClosing = true;
+  const w = m.querySelector('.modal-inner > .win');
+  (w ? shutWindow(w) : Promise.resolve())
+    .then(() => m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' }).finished)
+    .catch(() => {})
+    .then(() => { modalClosing = false; then(); });
 }
 
 // ---------- the panel of the bar ----------
@@ -976,8 +1003,8 @@ const ACTIONS = {
   home: goHome,
   continue: () => { state.phase = state.resume; state.resume = null; render.quiet = true; render(); },
   quit: () => { state.quitOpen = true; again(); },
-  'cancel-quit': () => { state.quitOpen = false; again(); },
-  'confirm-quit': goHome,
+  'cancel-quit': () => closeModal(() => { state.quitOpen = false; again(); }),
+  'confirm-quit': () => closeModal(goHome),
   // On a laptop NOVA and the reports are always on the screen: the keys change what stands under the meters, and
   // the key that is lit gives the place back to what rests there (the case while she writes, then the map)
   tab: (el) => {
@@ -1000,7 +1027,7 @@ const ACTIONS = {
     if (!wideQuery.matches) swapTo(() => { state.tab = 'reports'; }); else again();
   },
   profile: (el) => { state.profile = el.dataset.p; again(); },
-  'close-modal': () => { state.profile = null; again(); },
+  'close-modal': () => closeModal(() => { state.profile = null; again(); }),
   'map-sel': (el) => { state.mapSel = el.dataset.id; again(); },
   // a question to NOVA: the place, the 10 minutes, then it is sent (state.askStep: 0 none started, 1, 2, 3)
   'ask-step': (el) => draftSwap(() => { state.askStep = Number(el.dataset.v); state.codeStep = 0; state.offTap = false; }),
@@ -1049,12 +1076,14 @@ const ACTIONS = {
     save(); again();
   },
   // CANCEL in the window that asks before sending, CLOSE in the one that says why a code is not sent
-  'cancel-code': () => { state.confirming = false; state.codeFlag = null; again(); focusCode(); },
+  'cancel-code': () => closeModal(() => { state.confirming = false; state.codeFlag = null; again(); focusCode(); }),
   'confirm-code': () => {
     const r = checkCode(theCase, state.codeInput);
     if (r.flag) return; // the console sends only a code it has checked (send-code)
-    state.sentCode = state.codeInput;
-    endGame(r.right ? 'right' : 'wrong');
+    closeModal(() => {
+      state.sentCode = state.codeInput;
+      endGame(r.right ? 'right' : 'wrong');
+    });
   },
   // CASES and ARCHIVE on the panel of the empty console; a row of the archive opens and closes; a report inside it too
   'home-tab': (el) => swapTo(() => { state.homeTab = el.dataset.v; state.archOpen = null; state.archDocs = []; }),
@@ -1104,7 +1133,12 @@ root.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
   // (the briefing is cut only by SKIP BRIEFING, not by a tap that lands on her conversation: 2026-11-30, «skip briefing
   // deve essere possibile solo trmaite pulsante, non tramite click accidentale nel terminale»)
-  if (!el || !root.contains(el)) return;
+  if (!el || !root.contains(el)) {
+    // a tap on NOVA's conversation while the code is being typed gives the keys back to the code, wherever it lands
+    // («se clicco sul terminale, e premo backspace, non cancella ma devo cliccare preciso preciso sul piccolo box»)
+    if (e.target.closest('.win-term') && root.querySelector('.win-term [data-field="code"]')) focusCode();
+    return;
+  }
   // clicks inside a modal window don't close it, except on its own buttons
   if (el.classList.contains('modal') && e.target.closest('[data-stop]')) return;
   if (el.disabled) return;
@@ -1125,6 +1159,8 @@ root.addEventListener('input', (e) => {
   const clean = e.target.value.replace(/\D/g, '').slice(0, 3);
   if (clean !== e.target.value) e.target.value = clean;
   state.codeInput = clean;
+  const show = e.target.closest('.code-type')?.querySelector('.code-show');
+  if (show) show.innerHTML = codeShow(clean);
   // the console's flag about the last code stays until the code is changed
   if (state.codeFlag) { state.codeFlag = null; root.querySelectorAll('.code-flag').forEach((n) => n.remove()); }
   // update the button without a re-render, so the field keeps focus

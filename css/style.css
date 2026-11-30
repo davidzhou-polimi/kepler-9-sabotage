@@ -1972,7 +1972,9 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 /* the instructions of a question given by the console, not by NOVA (proposals, review of 2026-11-30) */
 .tl-sys .tl-txt, .tl-ph { color: rgba(231, 237, 244, 0.5); font-style: italic; }
 .tl-ph { margin-right: 2px; }
-.code-rule { margin: 2px 0 6px; }
+/* (as far from CANCEL and SEND CODE as NOVA's last line is from QUESTION and CODE, 33 px: 2026-11-30, «il testo in grigio è
+   attaccato ai pulsanti, vedi di distanziare»; it was 9) */
+.code-rule { margin: 2px 0 30px; }
 /* QUESTION and CODE in the conversation, not drawn as buttons (proposals, review of 2026-11-30) */
 .tl-cmd { padding: 0; border: 0; background: none; font: inherit; color: var(--cyan); cursor: pointer; border-bottom: 1px dashed transparent; }
 .tl-cmd:hover, .tl-cmd:focus-visible { color: var(--star); border-bottom-color: var(--cyan); outline: none; }
@@ -2012,8 +2014,6 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 /* only the word WARNING: and the word FAILED in red, the rest of her lines white («solo warning e forse due punti, in
    rosso, il resto in bianco. e anche FAILED in rosso») */
 .tl-reply .t-red { color: var(--red); }
-/* the cursor of the code stands on the first slot while nothing is typed, where the first digit will go */
-.code-line:placeholder-shown + .tl-cur { margin-left: calc(-3ch); }
 /* a window that is not red keeps its buttons' colours on a red screen («nuova missione colori sballati nel pulsante») */
 .emergency .win:not(.win-red) { --accent: var(--cyan); }
 /* in a red window the − that closes the report is red («la finestra del report tutta rossa ma pulsante blu») */
@@ -2042,3 +2042,11 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .tl-slot.is-active { color: var(--amber); background: rgba(242, 184, 75, 0.1); box-shadow: inset 0 -1px 0 var(--amber); }
 .tl-slot .tl-cur { margin: 0 1px 0 0; }
 .tl-draft .tl-wide:has(> .tl-under) .tw-keys { margin-top: 2px; }
+
+/* The code on Mission Control's line (js/ui.js, codeField): what is seen is drawn (the digits, the cursor, the dashes
+   still to type), the field that takes the keys lies over it unseen */
+.code-type { position: relative; display: inline-block; cursor: text; }
+.win-term .code-type .code-line { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; caret-color: transparent; padding: 0; border: 0; }
+.code-show { white-space: pre; font-weight: 600; color: var(--amber); }
+.code-show b { font-weight: inherit; color: inherit; }
+.code-show .code-rest { color: rgba(242, 184, 75, 0.45); }
