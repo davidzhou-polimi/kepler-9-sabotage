@@ -130,6 +130,7 @@ function view() {
     ledPanel: 'screen', panelPlace: 'long', panelCells: 'start', keepGrille: 'left', ledsBy: 'power', noLinkLed: true, pwrLast: true,
     barMeters: 'glass', noCritStrip: true, archiveCount: archive.length,
     powerAct: true, // the power key works on the empty console too: off, and on again
+    off: consoleOff, // (the PWR lamp out)
     flow: 'live', endLive: true,
     stage: state.phase === 'play' || state.phase === 'ending' ? state.stage : -1,
     nextCode: state.nextCode,
@@ -463,6 +464,9 @@ async function togglePower() {
     return;
   }
   switching = true;
+  // the power lamp goes out at once, as it comes on at once (2026-11-30: «sul led quando si accende, si accende veloce,
+  // mentre quando si spegne, c'è un fade lungo, io farei accensione rapida del led»)
+  root.querySelector('.cs-led2.led-pwr')?.classList.remove('is-on');
   if (!still()) {
     const wins = liveWins().map(([, w]) => w);
     await Promise.all(wins.map((w, i) => new Promise((r) => setTimeout(r, i * OUT_GAP)).then(() => shutWindow(w))));
@@ -477,8 +481,8 @@ async function togglePower() {
       const line = off.querySelector('.cs-off-line');
       line.style.opacity = '1';
       root.querySelectorAll('.cs-pi').forEach((w) => w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }));
-      root.querySelectorAll('.cs-led, .cs-power svg').forEach((d) => d.animate([{ filter: 'none' }, { filter: 'grayscale(1) brightness(0.35)' }], { duration: 160, fill: 'forwards' }));
-      root.querySelectorAll('.cs-led2.led-pwr i').forEach((d) => d.animate([{ filter: 'none' }, { filter: 'brightness(0.4) saturate(0.5)' }], { duration: 160, fill: 'forwards' }));
+      // (from the look they have, the glow of the key under the mouse included, not from none)
+      root.querySelectorAll('.cs-led, .cs-power svg').forEach((d) => d.animate([{ stroke: 'var(--cyan)', filter: 'grayscale(1) brightness(0.35)' }], { duration: 160, fill: 'forwards' }));
       await line.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0.004)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished;
       await line.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).finished;
     }

@@ -283,8 +283,8 @@ function deckShell(view, screenFn) {
   const leds = `<span class="cs-leds led-${view.ledStyle || 'a'}" aria-hidden="true">${view.pwrLast
     // (view.pwrLast: the power lamp beside its button, as on a real machine; 2026-11-30: «segui come se fosse un
     // macchinario vero», asked whether PWR or ALARM comes first)
-    ? `${led('ALARM', critical(view) ? 'is-alarm' : '')}${led('PWR', 'is-on')}`
-    : `${led('PWR', 'is-on')}${view.noLinkLed ? '' : led('LINK', 'is-warn')}${led('ALARM', critical(view) ? 'is-alarm' : '')}`}</span>`;
+    ? `${led('ALARM', critical(view) ? 'is-alarm' : '')}${led('PWR', view.off ? '' : 'is-on')}`
+    : `${led('PWR', view.off ? '' : 'is-on')}${view.noLinkLed ? '' : led('LINK', 'is-warn')}${led('ALARM', critical(view) ? 'is-alarm' : '')}`}</span>`;
   const instr = {
     // the plate as a real nameplate, screwed on («questa parte della macchina non mi convince», 2026-11-25: it was
     // a line of text floating on the bar)
