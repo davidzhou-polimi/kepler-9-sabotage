@@ -2129,6 +2129,24 @@ const R1130_ROUND11 = {
   ],
 };
 
+// The review of 2026-11-30 after he played again: the title and the window when a case of the archive opens, the power
+// button on the empty console, the oxygen notches (first round, as it was shown: frozen images)
+const shot17 = (name, caption) => cap(caption, `<img src="docs/design/2026-11-30-review17/${name}.webp" alt="" width="720" loading="lazy" style="display:block;border:1px solid var(--line)">`);
+const R1130_ROUND17 = {
+  id: 'r1130-giro-17', title: 'Revisione dopo la sua partita: il titolo e la finestra aprendo un caso dell\'archivio, lo spegnimento, le tacche dell\'ossigeno',
+  decided: 'il titolo sale con la finestra ed esce (C); tacche larghe 4 px, tante quante ne stanno (B); nel gioco. La finestra che si allunga e lo spegnimento al secondo giro',
+  chosen: [],
+  answer: '«1. C · Sale con la finestra ed esce» · «2. C · La cornice si allunga, poi scrive. Commento: boh come interagisce la decisione prcedente con questa? decido dopo che hai aggiornato il mock» · «3. A · Si spegne e si riaccende. Commento: quando si spegne lo schermo rimane una riga sottile al centro e rimane un fantasma dei pulsanti. poi la scritta MISSION CONTROL non è stato approvato che scompare come riga.» · «4. B · Larghe 4 px, tante quante ne stanno»',
+  quote: '',
+  context: 'Il primo giro com\'era, fermo nelle immagini: le schermate che si muovevano sono prese al loro inizio.',
+  dirs: [
+    { key: 'titolo', title: '1 · Il titolo: oggi, A, B, C, C sul telefono', note: '', frames: [1, 2, 3, 4, 5].map((n) => shot17(`titolo-${n}`, `Schermata ${n}`)) },
+    { key: 'apertura', title: '2 · La finestra che si allunga: oggi, A, B, C, A sul telefono', note: '', frames: [1, 2, 3, 4, 5].map((n) => shot17(`apertura-${n}`, `Schermata ${n}`)) },
+    { key: 'spegnimento', title: '3 · Lo spegnimento: A, A sul telefono, B', note: '', frames: [1, 2, 3].map((n) => shot17(`spegnimento-${n}`, `Schermata ${n}`)) },
+    { key: 'ossigeno', title: '4 · Le tacche: oggi, A, B, C, poi il telefono', note: '', frames: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => shot17(`ossigeno-${n}`, `Schermata ${n}`)) },
+  ],
+};
+
 // ---------- page ----------
 
 // mocks.html is the archive: what is decided, done or sent back, with every round (2026-11-30: «Do not show old cases,
@@ -2138,7 +2156,7 @@ const R1130_ROUND11 = {
 const ONLY = new URLSearchParams(location.search).get('only');
 const only = (list) => (ONLY ? list.filter((b) => ONLY.split(',').includes(b.id)) : list);
 const NOTES = only([BTN2, MAPTEXT, PORTRAITS]);
-const DECIDED = only([R1130_ROUND11, R1130_ROUND9, R1130_ROUND8, R1130_ROUND7, R1130_ROUND6, R1130_ROUND5, R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
+const DECIDED = only([R1130_ROUND17, R1130_ROUND11, R1130_ROUND9, R1130_ROUND8, R1130_ROUND7, R1130_ROUND6, R1130_ROUND5, R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
 const root = document.getElementById('mocks');
 if (root) {
 root.innerHTML = `
