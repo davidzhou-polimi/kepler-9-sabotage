@@ -2147,6 +2147,21 @@ const R1130_ROUND17 = {
   ],
 };
 
+// Second round of that review: the archive window opening with the decided title, slowed down too; the power-off corrected
+const shot18 = (name, caption) => cap(caption, `<img src="docs/design/2026-11-30-review18/${name}.webp" alt="" width="720" loading="lazy" style="display:block;border:1px solid var(--line)">`);
+const R1130_ROUND18 = {
+  id: 'r1130-giro-18', title: 'Revisione dopo la sua partita, secondo giro: la finestra dell\'archivio che si allunga, lo spegnimento corretto',
+  decided: 'la finestra si allunga mentre scrive (A); lo spegnimento così, con lo schermo che resta con la griglia spenta come il pannello; nel gioco',
+  chosen: [],
+  answer: '«1. Aprendo un caso dell\'archivio, la finestra si allunga: A · Si allunga mentre scrive» · «2. Lo spegnimento a console vuota, corretto: A · Così» · poi: «i due schermi sono uguali quindi se il pannello sotto è con griglia ma spento, anche sopra deve avere griglia ma spento»',
+  quote: '',
+  context: 'Il secondo giro com\'era, fermo nelle immagini. Nel gioco lo schermo spento non è nero come qui: resta con la sua griglia, come il pannello.',
+  dirs: [
+    { key: 'apertura', title: 'La finestra che si allunga: A, B, C, ciascuna anche tre volte più lenta, poi il telefono', note: '', frames: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => shot18(`apertura-${n}`, `Schermata ${n}`)) },
+    { key: 'spegnimento', title: 'Lo spegnimento corretto: laptop, tre volte più lento, telefono', note: '', frames: [1, 2, 3].map((n) => shot18(`spegnimento-${n}`, `Schermata ${n}`)) },
+  ],
+};
+
 // ---------- page ----------
 
 // mocks.html is the archive: what is decided, done or sent back, with every round (2026-11-30: «Do not show old cases,
@@ -2156,7 +2171,7 @@ const R1130_ROUND17 = {
 const ONLY = new URLSearchParams(location.search).get('only');
 const only = (list) => (ONLY ? list.filter((b) => ONLY.split(',').includes(b.id)) : list);
 const NOTES = only([BTN2, MAPTEXT, PORTRAITS]);
-const DECIDED = only([R1130_ROUND17, R1130_ROUND11, R1130_ROUND9, R1130_ROUND8, R1130_ROUND7, R1130_ROUND6, R1130_ROUND5, R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
+const DECIDED = only([R1130_ROUND18, R1130_ROUND17, R1130_ROUND11, R1130_ROUND9, R1130_ROUND8, R1130_ROUND7, R1130_ROUND6, R1130_ROUND5, R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
 const root = document.getElementById('mocks');
 if (root) {
 root.innerHTML = `

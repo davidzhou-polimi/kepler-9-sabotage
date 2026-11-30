@@ -242,42 +242,6 @@ async function powerOff(frame) {
   await wait(1200);
 }
 const problems = [
-  {
-    id: 'apertura',
-    title: 'Aprendo un caso dell\'archivio, la finestra si allunga',
-    text: `<p><q>quando apro un caso, questa si allunga super velocemente ed è brutto. Molto, molto brutto.</q> · <q>boh come interagisce la decisione prcedente con questa?</q></p>
-      <p>Con il titolo deciso (sale con la finestra ed esce), in A e in C la finestra sale con l'altezza che ha, la lista dei casi, e porta fuori il titolo; arrivata in cima, in A si allunga una riga alla volta mentre il caso viene scritto, in C la cornice vuota si allunga fino in fondo e poi il caso viene scritto. In B la finestra non sale: si chiude dove sta e si riapre in cima già lunga, quindi il titolo sale da solo, senza una finestra che lo porti. Ogni proposta c'è due volte, la seconda tre volte più lenta per vedere i passi. La mia posizione resta A; C regge allo stesso modo con il titolo.</p>`,
-    screens: [
-      shotPlay(L(archV()), 'A · Sale, porta fuori il titolo, poi si allunga mentre scrive', (el) => playOnce(el, (f) => openCase(f, 'push', 'type'), 2200)),
-      shotPlay(L(archV()), 'A · Tre volte più lento', (el) => playOnce(el, slowly(3, (f) => openCase(f, 'push', 'type')), 700)),
-      shotPlay(L(archV()), 'B · Si chiude dove sta, il titolo sale da solo, si riapre in cima', (el) => playOnce(el, (f) => openCase(f, 'push', 'reopen'))),
-      shotPlay(L(archV()), 'B · Tre volte più lento', (el) => playOnce(el, slowly(3, (f) => openCase(f, 'push', 'reopen')), 700)),
-      shotPlay(L(archV()), 'C · Sale, porta fuori il titolo, la cornice si allunga, poi scrive', (el) => playOnce(el, (f) => openCase(f, 'push', 'stretch'))),
-      shotPlay(L(archV()), 'C · Tre volte più lento', (el) => playOnce(el, slowly(3, (f) => openCase(f, 'push', 'stretch')), 700)),
-      shotPlay(P(archV()), 'A · Telefono', (el) => playOnce(el, (f) => openCase(f, 'push', 'type'), 2200)),
-      shotPlay(P(archV()), 'C · Telefono', (el) => playOnce(el, (f) => openCase(f, 'push', 'stretch'))),
-    ],
-    options: [
-      { key: 'A', label: 'A · Si allunga mentre scrive', rec: true },
-      { key: 'B', label: 'B · Si chiude e si riapre lunga' },
-      { key: 'C', label: 'C · La cornice si allunga, poi scrive' },
-    ],
-  },
-  {
-    id: 'spegnimento',
-    title: 'Lo spegnimento a console vuota, corretto',
-    text: `<p><q>quando si spegne lo schermo rimane una riga sottile al centro e rimane un fantasma dei pulsanti. poi la scritta MISSION CONTROL non è stato approvato che scompare come riga.</q></p>
-      <p>Corretto: alla fine lo schermo è tutto scuro, senza la riga al centro; le voci del pannello si spengono del tutto con lo schermo, e si spengono le spie; il titolo non ha più un'uscita sua, resta sullo schermo e si spegne con lui, nella riga e poi nel punto. Le finestre si chiudono prima, come al primo giro. Toccato di nuovo, il pulsante riaccende la console come all'apertura della pagina.</p>`,
-    screens: [
-      shotPlay(L(archV()), 'Si spegne, poi si riaccende', (el) => playOnce(el, (f) => powerOff(f), 400)),
-      shotPlay(L(archV()), 'Tre volte più lento', (el) => playOnce(el, slowly(3, (f) => powerOff(f)), 400)),
-      shotPlay(P(archV()), 'Telefono', (el) => playOnce(el, (f) => powerOff(f), 400)),
-    ],
-    options: [
-      { key: 'A', label: 'A · Così', rec: true },
-      { key: 'B', label: 'B · Da correggere ancora (scrivi nei commenti)' },
-    ],
-  },
 ];
 
 // in the console NOVA's conversation rests at its last line, and a frame starts where its board asked

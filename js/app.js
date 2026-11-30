@@ -124,6 +124,7 @@ function view() {
     // and the oxygen stay on the screen. No strip in the last minute
     ledPanel: 'screen', panelPlace: 'long', panelCells: 'start', keepGrille: 'left', ledsBy: 'power', noLinkLed: true, pwrLast: true,
     barMeters: 'glass', noCritStrip: true, archiveCount: archive.length,
+    powerAct: true, // the power key works on the empty console too: off, and on again
     flow: 'live', endLive: true,
     stage: state.phase === 'play' || state.phase === 'ending' ? state.stage : -1,
     nextCode: state.nextCode,
@@ -248,6 +249,7 @@ function render() {
   root.querySelectorAll('.win-body').forEach(markScrolled);
   void root.offsetHeight; // (the styles with the fade in place, before transitions are allowed again)
   root.classList.remove('is-drawing');
+  if (consoleOff) paintOff();
   arrive(quiet);
   reopen(before, quiet);
   lightPanel(quiet);
@@ -393,6 +395,78 @@ function swapTo(change, then = () => {}) {
   if (!out.length) { draw(); return; }
   swapping = true;
   Promise.all(out.map((w) => shutWindow(w))).then(() => { swapping = false; draw(); });
+}
+
+// A case of the archive opens: the window rises with the height it had, the list of the cases, and then gets longer a
+// part at a time as the case is written in it (decided 2026-11-30, review: «A · Si allunga mentre scrive», after «quando
+// apro un caso, questa si allunga super velocemente ed è brutto»). Each part takes no room until its turn.
+function growCase() {
+  const win = root.querySelector('.win-archive');
+  if (!win || still()) return;
+  const parts = [...win.querySelectorAll('.arch-open .file-sum > div, .arch-open .docs > .doc-row, .arch-open .file-report > .sol-sec')];
+  const boxes = [...new Set(parts.map((p) => p.parentElement))];
+  parts.forEach((p) => { p.style.display = 'none'; });
+  boxes.forEach((b) => { b.style.display = 'none'; });
+  const show = (i) => {
+    const p = parts[i];
+    if (!p || !p.isConnected) return; // (the page was drawn again: the case is there whole)
+    p.parentElement.style.display = '';
+    p.style.display = '';
+    setTimeout(() => show(i + 1), typeNodes([p], { max: 420 }).ms + 40);
+  };
+  setTimeout(() => show(0), MOVE_MS);
+}
+
+// The power key on the empty console (decided 2026-11-30, review: «A · Così», after «Quando premo il pulsante di
+// spegnimento non accade niente. Non so cosa dovrebbe accadere, però qualcosa»): the windows shut, then what is on the
+// glass, the title still on it, goes out as on an old screen, closing in from above and below to a bright line, the line
+// to a point; the glass is left with its grid, off; the words of the panel go out with it and the LEDs turn off («rimane una riga sottile
+// al centro e rimane un fantasma dei pulsanti» corrected). Touched again, the console lights up as when the page opens.
+let consoleOff = false;
+let switching = false;
+function paintOff() {
+  const scr = root.querySelector('.cs-screen');
+  if (!scr || scr.querySelector(':scope > .cs-off')) return null;
+  const off = Object.assign(document.createElement('div'), { className: 'cs-off' });
+  off.setAttribute('aria-hidden', 'true');
+  off.innerHTML = '<i class="cs-off-line"></i>';
+  scr.append(off);
+  return off;
+}
+async function togglePower() {
+  if (switching || (state.phase !== 'home' && state.phase !== 'closed')) return;
+  if (consoleOff) {
+    consoleOff = false;
+    document.body.classList.remove('console-off');
+    seen.clear(); arrivals.clear(); lastMenu = null; // (everything comes again, as at the page's opening)
+    render();
+    return;
+  }
+  switching = true;
+  if (!still()) {
+    const wins = liveWins().map(([, w]) => w);
+    await Promise.all(wins.map((w, i) => new Promise((r) => setTimeout(r, i * OUT_GAP)).then(() => shutWindow(w))));
+    const off = paintOff();
+    if (off) {
+      off.classList.add('is-going');
+      // what is on the glass closes in from above and below to the middle; the glass stays, with its grid, off as the
+      // panel's («i due schermi sono uguali quindi se il pannello sotto è con griglia ma spento, anche sopra deve avere
+      // griglia ma spento»)
+      const content = root.querySelector('.cs-screen > .cs-scroll');
+      if (content) await content.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(50% 0 50% 0)' }], { duration: 170, easing: 'ease-in', fill: 'forwards' }).finished;
+      const line = off.querySelector('.cs-off-line');
+      line.style.opacity = '1';
+      root.querySelectorAll('.cs-pi').forEach((w) => w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }));
+      root.querySelectorAll('.cs-led, .cs-power svg').forEach((d) => d.animate([{ filter: 'none' }, { filter: 'grayscale(1) brightness(0.35)' }], { duration: 160, fill: 'forwards' }));
+      root.querySelectorAll('.cs-led2.led-pwr i').forEach((d) => d.animate([{ filter: 'none' }, { filter: 'brightness(0.4) saturate(0.5)' }], { duration: 160, fill: 'forwards' }));
+      await line.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0.004)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished;
+      await line.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).finished;
+    }
+  }
+  consoleOff = true;
+  switching = false;
+  document.body.classList.add('console-off');
+  render();
 }
 
 // ---------- the panel of the bar ----------
@@ -899,7 +973,8 @@ const ACTIONS = {
   },
   // CASES and ARCHIVE on the panel of the empty console; a row of the archive opens and closes; a report inside it too
   'home-tab': (el) => swapTo(() => { state.homeTab = el.dataset.v; state.archOpen = null; state.archDocs = []; }),
-  'archive-case': (el) => { const k = el.dataset.code; state.archOpen = state.archOpen === k ? null : k; state.archDocs = []; render.keepScroll = true; render(); },
+  'archive-case': (el) => { const k = el.dataset.code; state.archOpen = state.archOpen === k ? null : k; state.archDocs = []; render.keepScroll = true; render(); if (state.archOpen) growCase(); },
+  power: () => togglePower(),
   'file-doc': (el) => { const p = el.dataset.p; const d = state.archDocs || []; state.archDocs = d.includes(p) ? d.filter((x) => x !== p) : [...d, p]; again(); },
   // a key of the panel that is off, touched: it shakes, and a short message low on the screen says which and why
   'off-key': (el) => {

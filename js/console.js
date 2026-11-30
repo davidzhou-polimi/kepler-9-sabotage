@@ -123,7 +123,8 @@ function dashShell(view, inner) {
 //                 'panel' on the key panel (two rows of three on a phone).
 
 // the power symbol as a drawing of lines, not of pixels («l'icona power on rendilo vettoriale, non pixel», 2026-11-25)
-const powerKey = (live) => `<button type="button" class="cs-power" ${live ? 'data-act="quit"' : 'disabled'} aria-label="Power off console">
+// act: on the empty console the key switches the console off and on (decided 2026-11-30, review: «A · Così»)
+const powerKey = (live, act = false) => `<button type="button" class="cs-power" ${live ? 'data-act="quit"' : act ? 'data-act="power"' : 'disabled'} aria-label="${live ? 'Power off console' : 'Power'}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5V12"/><path d="M7.2 7.4A7.5 7.5 0 1 0 16.8 7.4"/></svg><i class="cs-power-px" aria-hidden="true"></i></button>`;
 const key2 = (label, v, { on = false, live = true, cls = '' } = {}) =>
   `<button type="button" class="cs-key cs-key2 ${on ? 'is-on' : ''} ${cls}" ${live ? `data-act="tab" data-v="${v}"` : 'disabled'}><i class="cs-led" aria-hidden="true"></i><span>${label}</span></button>`;
@@ -164,13 +165,13 @@ function desk2Shell(view, inner) {
     : k('REPORTS', 'reports') + k('MAP', 'map') + k('ASK NOVA', 'ask') + k('BRIEFING', 'briefing');
   const code = `<div class="cs-guard">${key2('CODE', 'code', { on: playing && tab === 'code', live: playing, cls: 'cs-key-red' })}</div>`;
   return `<div class="cs cs-desk2 ${powerTop ? 'pw-top' : 'pw-panel'} ${fxClass(view)}">
-    <div class="cs-top"><div class="cs-tele">${playing ? statusBar({ ...view, quit: false }) : idleStatus(view)}</div>${powerTop ? powerKey(playing) : ''}</div>
+    <div class="cs-top"><div class="cs-tele">${playing ? statusBar({ ...view, quit: false }) : idleStatus(view)}</div>${powerTop ? powerKey(playing, view.powerAct && !playing && view.state?.phase !== 'ending') : ''}</div>
     ${playing && critical(view) ? `<div class="alarm-strip" role="alert">${warningIcon()}<span>OXYGEN CRITICAL // LESS&nbsp;THAN&nbsp;ONE&nbsp;MINUTE</span></div>` : ''}
     ${monitors}
     <div class="cs-deskpanel">
       <div class="cs-keys">${keys}</div>
       <div class="cs-lamps">${lamps(view)}</div>
-      <div class="cs-side">${code}${powerTop ? '' : powerKey(playing)}</div>
+      <div class="cs-side">${code}${powerTop ? '' : powerKey(playing, view.powerAct && !playing && view.state?.phase !== 'ending')}</div>
     </div>
     ${playing ? modals(view) : ''}
     <div class="cs-crt" aria-hidden="true"></div>
@@ -299,8 +300,8 @@ function deckShell(view, screenFn) {
   return `<div class="cs cs-deck deck-${style} bar-${bar} ${view.barTilt ? 'bar-tilt' : ''} ${view.panelPlace ? `panel-${view.panelPlace}` : ''} ${view.ledsBy ? `leds-${view.ledsBy}` : ''} ${view.noLinkLed ? 'no-link-led' : ''} ${view.panelCells ? `cells-${view.panelCells}` : ''} ${view.keepGrille ? `grille-${view.keepGrille === 'left' ? 'left' : 'keep'}` : ''} ${view.barTrap ? `bar-trap trap-${view.barTrap}` : ''} ${view.wide ? 'is-wide' : ''} ${fxClass(view)}">
     ${style === 'pixel' ? '<div class="cs-bezel">' : ''}<div class="cs-screen"><div class="cs-scroll">${inner}</div>${view.toast ? `<div class="cs-toast" role="status">${view.toast}</div>` : ''}<div class="cs-fx" aria-hidden="true"></div></div>${style === 'pixel' ? '</div>' : ''}
     <div class="cs-bar">
-      ${bar === 'min' ? '' : `<div class="cs-instr">${view.barMeters === 'slot' && meterRead ? instr.replace('<span class="cs-grille" aria-hidden="true"></span>', meterRead) : instr}${powerKey(playing)}</div>`}
-      <div class="cs-keyrow" style="--keys:${nKeys > 5 ? Math.ceil(nKeys / 2) : nKeys}">${keysHtml}${bar === 'min' ? powerKey(playing) : ''}</div>
+      ${bar === 'min' ? '' : `<div class="cs-instr">${view.barMeters === 'slot' && meterRead ? instr.replace('<span class="cs-grille" aria-hidden="true"></span>', meterRead) : instr}${powerKey(playing, view.powerAct && !playing && view.state?.phase !== 'ending')}</div>`}
+      <div class="cs-keyrow" style="--keys:${nKeys > 5 ? Math.ceil(nKeys / 2) : nKeys}">${keysHtml}${bar === 'min' ? powerKey(playing, view.powerAct && !playing && view.state?.phase !== 'ending') : ''}</div>
     </div>
   </div>`;
 }

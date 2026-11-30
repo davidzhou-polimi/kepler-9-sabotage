@@ -1210,3 +1210,15 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 @media (prefers-reduced-motion: reduce) { .cs-pi.is-buzz { animation: none; } }
 /* the toast shows for two seconds and goes */
 .cs-toast.is-going { opacity: 0; transition: opacity 0.2s; }
+
+/* The console switched off on the empty console (js/app.js, togglePower): nothing on the glass but its grid, as the panel
+   keeps its grid with its words out; the panel's words out, the power lamp off. While it goes out, what is on the glass
+   closes in to a bright line, and the line to a point. The layer over the glass only keeps the taps off it. */
+.cs-off { position: absolute; inset: 0; z-index: 5; }
+.cs-off.is-going { pointer-events: none; }
+.cs-off-line { position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: #dffcff; box-shadow: 0 0 10px 2px rgba(67, 217, 210, 0.8); opacity: 0; }
+.cs-off:not(.is-going) > * { display: none; }
+.console-off .cs-screen > .cs-scroll { visibility: hidden; }
+.console-off .cs-pi { opacity: 0; pointer-events: none; }
+.console-off .cs-led, .console-off .cs-power svg { filter: grayscale(1) brightness(0.35); }
+.console-off .cs-led2.led-pwr i { filter: brightness(0.4) saturate(0.5); } /* (the power lamp goes out; ALARM is already out) */
