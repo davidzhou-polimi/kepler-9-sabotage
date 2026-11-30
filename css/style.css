@@ -2029,7 +2029,9 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .tl-dot { color: rgba(231, 237, 244, 0.4); }
 .tl-under { margin: 0 0 4px; }
 .tl-draft .tl-wide:has(> .tl-under) { grid-column: 2; }
-.win-term .term { overflow-x: hidden; }
+/* (clip, not hidden: hidden makes the conversation's text a scroller of its own, and in Chrome on Windows at 150 %
+   a pixel of rounding drew a second bar inside NOVA's window; 2026-11-30, «ecco qua le doppie barre») */
+.win-term .term { overflow-x: clip; }
 .win-term .tl-txt, .win-term .tl-wide { min-width: 0; overflow-wrap: anywhere; }
 /* the parts of the question still to fill: dim; the one being filled lit, with the cursor in it */
 .tl-slot { color: rgba(231, 237, 244, 0.4); }
