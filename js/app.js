@@ -257,7 +257,7 @@ function render() {
     .map((p) => ({ copy: p.cloneNode(true), box: p.getBoundingClientRect() }));
   // the readout of the questions and the oxygen in the panel, as it was (lightReadout)
   const read0 = root.querySelector('.cs-panel .cs-read');
-  const readGone = read0 && getComputedStyle(read0).visibility !== 'hidden' ? { copy: read0.cloneNode(true), box: read0.getBoundingClientRect() } : null;
+  const readGone = read0 && getComputedStyle(read0).visibility !== 'hidden' ? { copy: read0.cloneNode(true), box: read0.getBoundingClientRect(), cells: [...read0.querySelectorAll('.cs-rcell, [data-meter]')].map((c) => c.getBoundingClientRect().width) } : null;
   const titleBox = title0?.getBoundingClientRect();
   startClock();
   // the case that is calling has its number before ACCEPT: NOVA names her station with it (2026-11-30)
@@ -432,12 +432,13 @@ function arrive(quiet, resumed = false) {
       facts.forEach((f, j) => {
         // (a new line after the fact before: a moment before the next one begins, as a person takes; 2026-12-01, «dopo
         // essere andato a capo serve un delay, normalmente una persona fa così»)
-        const begin = Math.max(0, read, free() + (j > 0 ? NEWLINE_MS[0] + Math.random() * (NEWLINE_MS[1] - NEWLINE_MS[0]) : 0));
+        const begin = Math.max(0, read, free() + (j > 0 && said ? NEWLINE_MS[0] + Math.random() * (NEWLINE_MS[1] - NEWLINE_MS[0]) : 0));
         const took = come(`note-${id}-${j}`, (into) => {
           // (until its turn a fact takes no room; the waiting cursor goes when the first one begins)
           const go = () => { f.classList.remove('note-wait'); if (j === 0) dd.querySelector(':scope > .note-cur')?.remove(); };
           if (into < 0) { f.classList.add('note-wait'); setTimeout(go, -into); } else go();
-          return typeNodes([f], { cps: NOTE_CPS, max: 0, offset: into, cursor: true, human: true }).ms;
+          // (the briefing cut short: what is left of a note is written fast, as a window is)
+          return typeNodes([f], said ? { cps: NOTE_CPS, max: 0, offset: into, cursor: true, human: true } : { offset: into }).ms;
         }, begin);
         if (took) notesFree = now + begin + took;
       });
@@ -451,6 +452,8 @@ function arrive(quiet, resumed = false) {
         if (at > 0) setTimeout(put, at); else put();
       }
     });
+    // (the notes written fast, with the window or after SKIP BRIEFING, are Mission Control's work too: the map waits)
+    notesFree = Math.max(notesFree, now + row0);
   });
 }
 
@@ -696,12 +699,16 @@ function lightReadout(quiet, gone) {
   // (as a window comes: it opens from its line of light, then what is in it is written and its bars fill from left to
   // right; «non compare come le voci del menu o le finestre»)
   if (read && !gone && !quiet) {
+    // (its cells are its frame, seen while it opens; only what is in them waits to be written, as in a window)
     const opening = read.animate(WIN_IN, { duration: OPEN_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
-    typeNodes([read], { after: [opening.finished.catch(() => {})] });
+    typeNodes([...read.querySelectorAll('.cs-rcell > *')], { after: [opening.finished.catch(() => {})] });
   }
   if (gone && !read) {
     const pb = panel.getBoundingClientRect();
-    const { copy, box } = gone;
+    const { copy, box, cells } = gone;
+    // (each cell keeps its width: out of the panel they stretched to the right while they went; 2026-12-01, «spariva in
+    // modo strano perché si allungava verso destra mentre faceva fade out»)
+    copy.querySelectorAll('.cs-rcell, [data-meter]').forEach((c, i) => { c.style.flex = 'none'; c.style.width = `${cells[i]}px`; c.style.minWidth = '0'; c.style.maxWidth = 'none'; });
     Object.assign(copy.style, { position: 'absolute', left: `${box.left - pb.left}px`, top: `${box.top - pb.top}px`, width: `${box.width}px`, height: `${box.height}px`, margin: '0', pointerEvents: 'none' });
     copy.setAttribute('aria-hidden', 'true');
     copy.querySelectorAll('[data-timer], [data-meter]').forEach((n) => { n.removeAttribute('data-timer'); n.removeAttribute('data-meter'); });
@@ -1319,6 +1326,10 @@ const readPause = (row) => (row.matches('.tl-nova, .tl-reply') ? (row.querySelec
 const SKIP_CPS = 10, SKIP_MS = 1200; // times her speed, and never longer than this however much is left
 let fast = null; // { from: the first row written fast, key: the moment of the conversation it belongs to }
 function cutBriefing() {
+  // (Mission Control's notes under way are there at once, as written; those not begun are written fast with the window:
+  // 2026-12-01, «dopo skip briefing si mette a riscrivere alcune cose. il cursore era rimasto in cima»)
+  for (const k of [...arrivals.keys()]) if (k.startsWith('note-')) arrivals.delete(k);
+  notesFree = performance.now() + 1; // (still writing: the map waits for what is left to be written)
   const rows = [...root.querySelectorAll('.win-term .term > .tl')];
   const at = rows.findLastIndex((r) => r.matches('.tl-nova'));
   fast = { from: Math.max(0, at), key: null };
