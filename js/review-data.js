@@ -97,15 +97,18 @@ const problems = [
   {
     id: 'question-code',
     title: 'QUESTION e CODE nel terminale, senza aspetto di pulsanti',
-    text: `<p><q>allora sicuro question e code non vanno nel pannello sotto, non sono pannelli che si aprono ma funzioni, rimangono nel terminale, ma non con quell'aspetto da pulsanti</q></p>
-      <p>Restano nella conversazione, sulla riga di Mission Control, ma scritti come un terminale li scriverebbe. A: due comandi sulla riga stessa, dopo «MC>», in minuscolo, separati da una barra. B: un menu da terminale sotto la riga, numerato. C: due righe come quelle con cui NOVA allega i rapporti («+ REPORT 01»), con «>» davanti. CODE resta rosso in tutte. Si toccano come oggi, e sotto il puntatore si sottolineano come le righe dei rapporti. La mia posizione: A, perché è la forma più breve e sta proprio dove poi si scrive la domanda o il codice; costa che «question» e «code» sono parole nuove in minuscolo, l'unica cosa in minuscolo del terminale oltre ai testi.</p>`,
+    text: `<p><q>allora sicuro question e code non vanno nel pannello sotto, non sono pannelli che si aprono ma funzioni, rimangono nel terminale, ma non con quell'aspetto da pulsanti</q> · <q>interessanti, ma non capisco come funzionano</q></p>
+      <p>Funzionano come i pulsanti di oggi: si toccano. Quando NOVA aspetta, la riga di Mission Control offre le due cose che puoi mandarle, <b>question</b> e <b>code</b>; sotto il puntatore la parola si sottolinea. Toccando <b>question</b>, la stessa riga diventa la domanda da comporre: dice in grigio «Tap a hatch…» e sotto compare la mappa; poi i 10 minuti, poi SEND QUESTION. Toccando <b>code</b>, la riga diventa quella del codice, con le tre cifre da scrivere e SEND CODE. Le due parole non vengono mandate a NOVA e non restano nella conversazione: scompaiono appena ne scegli una. Ogni direzione ha tre schermate: in attesa, toccato question, toccato code. Cambia solo come sono scritte le due parole: A sulla riga, dopo «MC>»; B in un menu numerato sotto; C come le righe dei rapporti allegati. La mia posizione: A.</p>`,
     screens: [
-      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'cmd' })), 'A · Comandi sulla riga'),
-      shot(P(live({ tab: 'ask', log: LOG1 }, { ...E, noLinkLed: true, sendStyle: 'cmd' }), { scroll: 'bottom' }), 'A · Telefono'),
-      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'menu' })), 'B · Menu numerato'),
-      shot(P(live({ tab: 'ask', log: LOG1 }, { ...E, noLinkLed: true, sendStyle: 'menu' }), { scroll: 'bottom' }), 'B · Telefono'),
-      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'att' })), 'C · Come le righe dei rapporti'),
-      shot(L(live({ tab: 'map', log: LOG2 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'cmd' })), 'A · Domande finite: resta solo code'),
+      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'cmd' })), 'A · 1 · NOVA aspetta: «question / code» sulla riga'),
+      shot(L(live({ tab: 'map', log: LOG1, askStep: 1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'cmd' })), 'A · 2 · Toccato «question»: la riga diventa la domanda'),
+      shot(L(live({ tab: 'map', log: LOG1, codeStep: 1, codeInput: '' }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'cmd' })), 'A · 3 · Toccato «code»: la riga diventa il codice'),
+      shot(P(live({ tab: 'ask', log: LOG1 }, { ...E, noLinkLed: true, sendStyle: 'cmd' }), { scroll: 'bottom' }), 'A · Telefono, in attesa'),
+      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'menu' })), 'B · 1 · NOVA aspetta: il menu'),
+      shot(L(live({ tab: 'map', log: LOG1, askStep: 1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'menu' })), 'B · 2 · Toccato «[1] QUESTION»'),
+      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'att' })), 'C · 1 · NOVA aspetta: le due righe'),
+      shot(L(live({ tab: 'map', log: LOG1, askStep: 1 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'att' })), 'C · 2 · Toccato «> QUESTION»'),
+      shot(L(live({ tab: 'map', log: LOG2 }, { ...E, barMeters: 'glass', noLinkLed: true, sendStyle: 'cmd' })), 'A · Domande finite: resta solo «code»'),
       shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true })), 'Oggi: i pulsanti'),
     ],
     options: [
