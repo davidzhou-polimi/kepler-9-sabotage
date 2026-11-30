@@ -1092,3 +1092,14 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .cs-deck:not(.is-wide) .cs-read-glass .cs-rcell-o2 .meter i { height: 16px; }
 .cs-deck:not(.is-wide) .cs-read-glass .cs-rcell-o2 .timer { font-size: calc(var(--ds) * 19px); }
 .cs-deck:not(.is-wide) .cs-read-glass .cs-rcell-o2 .meter { gap: 2px; }
+/* the cells of the questions and the oxygen hold information, not a key: all four corners cut, as the windows and the
+   cards are (2026-11-30: «il box per le info e schede solitamente è smussato in tutti gli angoli»; the keys keep two) */
+.cs-rcell {
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  background:
+    linear-gradient(135deg, transparent 5.3px, var(--bc) 5.3px 6.8px, transparent 6.8px) top left / 14px 14px no-repeat,
+    linear-gradient(225deg, transparent 5.3px, var(--bc) 5.3px 6.8px, transparent 6.8px) top right / 14px 14px no-repeat,
+    linear-gradient(315deg, transparent 5.3px, var(--bc) 5.3px 6.8px, transparent 6.8px) bottom right / 14px 14px no-repeat,
+    linear-gradient(45deg, transparent 5.3px, var(--bc) 5.3px 6.8px, transparent 6.8px) bottom left / 14px 14px no-repeat,
+    var(--bg);
+}
