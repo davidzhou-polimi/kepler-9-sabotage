@@ -254,7 +254,9 @@ function deckShell(view, screenFn) {
   // wide as it (the panel stays in the middle); 'glass': at the right end of the panel's glass
   const meterRead = (() => {
     // (on a laptop only: on a phone they stay on the screen, 2026-11-30: «oppure meglio, su mobile stanno sullo schermo principale»)
-    if (!view.barMeters || !view.wide || !playing || !filling || stage < briefingAt('oxygen')) return '';
+    // (it stays while NOVA closes the case, and goes with the windows when the case is closed: 2026-12-01, «sparisce in
+    // modo strano»: it went alone, as soon as the code was sent or the time was up)
+    if (!view.barMeters || !view.wide || !(playing || state.phase === 'ending') || !filling || stage < briefingAt('oxygen')) return '';
     const left = MAXQ - state.log.length;
     const on = Math.ceil(Math.max(0, view.remainingMs / OXYGEN_MS) * 20);
     // in the glass, two cells drawn as the panel's words are (the cut corners, the outline), each with the name of the

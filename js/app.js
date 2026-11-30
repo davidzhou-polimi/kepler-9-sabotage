@@ -693,18 +693,11 @@ function lightReadout(quiet, gone) {
   const panel = root.querySelector('.cs-panel');
   const read = panel?.querySelector('.cs-read');
   if (!panel || consoleOff || still()) return;
+  // (as a window comes: it opens from its line of light, then what is in it is written and its bars fill from left to
+  // right; «non compare come le voci del menu o le finestre»)
   if (read && !gone && !quiet) {
-    read.animate([{ opacity: 0 }, { opacity: 1 }], { duration: WORDS_IN, easing: 'ease-out', fill: 'backwards' });
-    // (the lit notches light up from left to right, in the time a bar takes to fill as a window comes: js/winfx.js)
-    read.querySelectorAll('[data-meter], .pips').forEach((bar) => {
-      const lit = [...bar.children].filter((c) => c.classList.contains('on'));
-      if (!lit.length) return;
-      bar.dataset.filling = '1';
-      lit.forEach((c) => c.classList.remove('on'));
-      const ms = 90 + (lit.length / bar.children.length) * 440;
-      lit.forEach((c, i) => setTimeout(() => c.classList.add('on'), WORDS_IN * 0.5 + (i / lit.length) * ms));
-      setTimeout(() => { delete bar.dataset.filling; }, WORDS_IN * 0.5 + ms + 20);
-    });
+    const opening = read.animate(WIN_IN, { duration: OPEN_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    typeNodes([read], { after: [opening.finished.catch(() => {})] });
   }
   if (gone && !read) {
     const pb = panel.getBoundingClientRect();
@@ -713,8 +706,17 @@ function lightReadout(quiet, gone) {
     copy.setAttribute('aria-hidden', 'true');
     copy.querySelectorAll('[data-timer], [data-meter]').forEach((n) => { n.removeAttribute('data-timer'); n.removeAttribute('data-meter'); });
     panel.append(copy);
-    copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: WORDS_OUT, fill: 'forwards' }).finished.then(() => copy.remove(), () => copy.remove());
+    shutReadout(copy).then(() => copy.remove());
   }
+}
+// the window opening from its line (css/style.css, win-in-a), and its shutting: what is in it goes at once, the cells
+// close to their line
+const WIN_IN = [{ clipPath: 'inset(50% 0 50% 0)', filter: 'brightness(3.5) saturate(0.3)' }, { clipPath: 'inset(0 0 0 0)', filter: 'brightness(1.8)', offset: 0.45 }, { clipPath: 'inset(0 0 0 0)', filter: 'none' }];
+function shutReadout(read) {
+  if (still()) { read.style.visibility = 'hidden'; return Promise.resolve(); }
+  read.querySelectorAll('.cs-rcell > *').forEach((n) => { n.style.visibility = 'hidden'; });
+  return read.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(50% 0 50% 0)' }], { duration: 160, easing: 'cubic-bezier(0.55, 0, 0.9, 0.4)', fill: 'forwards' }).finished
+    .then(() => { read.style.visibility = 'hidden'; }, () => { read.style.visibility = 'hidden'; });
 }
 // A menu that changes (a case is accepted, a case closes) no longer flickers in: the words that were there fade out, then
 // the new ones fade in (2026-11-30: «quando si accetta un caso, i pulsanti nella barra secondaria, transizionano
@@ -1064,12 +1066,12 @@ function closeConsole() {
   const q = (s) => [...root.querySelectorAll(`.screen-live ${s}`)];
   const term = q('.win-term')[0];
   // the order they came in, backwards: the oxygen, the questions, the map, the reports from the last, their title
-  const out = [...q('.win-oxygen'), ...q('.win-questions'), ...q('.live-left > .win'), ...q('.live-right .win').reverse(), ...q('.live-right .hint'), ...q('.live-right .rw-title')]
+  const out = [...root.querySelectorAll('.cs-panel .cs-read'), ...q('.win-oxygen'), ...q('.win-questions'), ...q('.live-left > .win'), ...q('.live-right .win').reverse(), ...q('.live-right .hint'), ...q('.live-right .rw-title')]
     .filter((w) => w !== term && !w.closest('.modal'));
   // each window shuts sharp: what is in it goes at once, its empty frame gets lower to its line (decided 2026-11-30,
   // review: «A · Così», after «io voglio una chiusura netta, non glitch» and «spero che tu non stia solo schiacciando le
   // finestre»); what is not a window (the title and the hint of the reports) simply goes
-  const shut = (w) => (w.matches('.win') ? shutWindow(w) : Promise.resolve(void (w.style.visibility = 'hidden')));
+  const shut = (w) => (w.matches('.win') ? shutWindow(w) : w.matches('.cs-read') ? shutReadout(w) : Promise.resolve(void (w.style.visibility = 'hidden')));
   out.forEach((w, i) => setTimeout(() => shut(w), i * OUT_GAP));
   setTimeout(() => (term ? shut(term) : Promise.resolve()).then(() => {
     root.querySelectorAll('.cs-pi').forEach((p) => { p.style.visibility = 'hidden'; }); // (the words of the case go at once)
@@ -1095,7 +1097,7 @@ function tick() {
     const el = root.querySelector('[data-timer]');
     if (el && !el.closest('.fx-root')) el.textContent = fmtClock(ms);
     const bar = root.querySelector('[data-meter]');
-    if (bar && !bar.closest('.fx-root') && !bar.dataset.filling) {
+    if (bar && !bar.closest('.fx-root')) {
       const cells = bar.querySelectorAll('i');
       const on = Math.ceil((ms / OXYGEN_MS) * cells.length);
       cells.forEach((m, i) => m.classList.toggle('on', i < on));
