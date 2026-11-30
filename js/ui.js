@@ -1069,12 +1069,13 @@ export function statusBar(view) {
 // (2026-11-25: «c'è scritto quit game, ma noi avevamo detto che non ci devono essere riferimenti al game, perché è
 // una console e quindi anche quit diventa, ad esempio, power off console»; approved 2026-11-26). Since 2026-11-30 the
 // case is kept, with CONTINUE, and the window says so («piuttosto mostra conferma, tipo guarda sei nel mezzo di un caso
-// aperto, sei sicuro di voler spegnere?»; it said «Case K9-7UQ8 will be lost.»)
+// aperto, sei sicuro di voler spegnere?»; it said «Case K9-7UQ8 will be lost.»); its question, his («secondo me è più utile
+// quello che ti ho detto io, sei sicuro di voler uscire?»), with the word of the console for leaving it, power off
 export function quitModal(c) {
   return `<div class="modal" data-act="cancel-quit">
     <div class="modal-inner" data-stop>
       ${win('POWER OFF CONSOLE', `
-        <p>Case ${esc(c.code)} is still open. Its oxygen keeps running while the console is off.</p>
+        <p>Case ${esc(c.code)} is still open. Are you sure you want to power off?</p>
         <div class="actions">${btn('POWER OFF', 'confirm-quit', { cls: 'btn-danger' })}${btn('CANCEL', 'cancel-quit')}</div>`, { tone: 'amber' })}
     </div>
   </div>`;
