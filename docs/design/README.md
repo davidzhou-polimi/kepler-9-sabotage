@@ -129,3 +129,7 @@ The seventh round of the review, as it was answered. Decided: on a phone the pan
 ## 2026-11-30-review8
 
 The eighth round of the review, as it was answered. Decided: the LEDs by the power button («B · LED vicino all'accensione»); the panel's words light up together («B · Tutte insieme»); CLOSED in cyan or red after the mission, ABANDONED red, an abandoned mission failed («A · Così»); in an archived case the incident report is written directly, without its button («A · Il rapporto già scritto, senza pulsante»). Found by him: closing A squashed the windows («spero che tu non stia solo schiacciando le finestre»), so their lines got thin. Ninth round, open: the panel along the whole bar on a laptop, without the plate and the grille (his idea), its words filling it or on its left; closing A with the empty frame drawn again at every height as it gets lower (js/winfx.js, shutWindow).
+
+## 2026-11-30-review9
+
+The ninth round of the review, as it was answered. Decided: the bar stays rectangular («C · No, rettangolare» was his answer to the trapezoid); closing A («A · Così»), in the game since: at the end of a case each window's content goes at once and its empty frame, drawn again at every height, gets lower to its line, one window every 70 ms. Unanswered, kept for the tenth round: the panel along the whole bar.

@@ -97,7 +97,7 @@ const problems = [
     id: 'pannello-lungo',
     title: 'Il pannello lungo tutta la barra, senza la targhetta',
     text: `<p><q>e se il secondo pannello fosse lungo tutta la barra? la targhetta magari la togliamo?</q></p>
-      <p>Sviluppo la tua idea, sul laptop: il pannello va dal bordo sinistro fino ai LED, la targhetta non c'è più e nemmeno la griglia, che non avrebbe più posto; a destra restano i LED e l'accensione (B, come hai scelto). Due modi per le voci: A, si dividono tutta la lunghezza; B, restano larghe come oggi, a sinistra, e il resto del vetro è vuoto. La mia posizione: B. Con due sole voci, A le fa lunghe mezzo schermo, e con B il pannello resta uno schermo con il suo menu. Sul telefono non cambia niente.</p>`,
+      <p>Primo promemoria: nel giro prima questo problema è rimasto senza risposta. La barra resta rettangolare, come hai scelto. Sviluppo la tua idea, sul laptop: il pannello va dal bordo sinistro fino ai LED, la targhetta non c'è più e nemmeno la griglia, che non avrebbe più posto; a destra restano i LED e l'accensione (B, come hai scelto). Due modi per le voci: A, si dividono tutta la lunghezza; B, restano larghe come oggi, a sinistra, e il resto del vetro è vuoto. La mia posizione: B. Con due sole voci, A le fa lunghe mezzo schermo, e con B il pannello resta uno schermo con il suo menu. Sul telefono non cambia niente.</p>`,
     screens: [
       shot(L(live({ tab: 'map' }, { ...LONG, panelCells: 'fill' })), 'A · Le voci si dividono la lunghezza'),
       shot(L(empty(undefined, { ...LONG, panelCells: 'fill' })), 'A · Console vuota'),
@@ -114,39 +114,6 @@ const problems = [
       { key: 'C', label: 'C · No, come è deciso adesso' },
     ],
   },
-  {
-    id: 'barra-trapezio',
-    title: 'La barra a trapezio, vista dall\'alto',
-    text: `<p><q>poi vorrei facessi una prova anche di rendere la barra sotto un trapezoidale, infatti lo schermo ha angoli arrotondati, ha poco senso come la barra si attacca, e la prospettiva, che le cose sono viste dall'alto, ma la barra rimane rettangolare</q></p>
-      <p>Sviluppo la tua idea. Vista dall'alto, la barra è un piano che viene verso di te: il bordo lontano, in alto, è largo quanto la cornice dello schermo e si attacca lì sotto; il bordo vicino, in basso, è largo tutta la pagina. Perché si allarghi, lo schermo si stringe un poco ai lati. Le viti in alto seguono gli angoli. Due inclinazioni: A leggera (18 px per lato sul laptop, 10 sul telefono), B più forte (38 e 18). La mia posizione: A, perché si legge come prospettiva senza rubare schermo. I riquadri sono con il pannello lungo (prova B del problema #1); vale uguale con le altre.</p>`,
-    screens: [
-      shot(L(live({ tab: 'map' }, { ...TRAP, barTrap: 'slight' })), 'A · Leggera'),
-      shot(L(empty(undefined, { ...TRAP, barTrap: 'slight' })), 'A · Console vuota'),
-      shot(P(live({ tab: 'ask' }, { ...TRAP, barTrap: 'slight' })), 'A · Telefono'),
-      shot(L(live({ tab: 'map' }, { ...TRAP, barTrap: 'strong' })), 'B · Più forte'),
-      shot(P(live({ tab: 'ask' }, { ...TRAP, barTrap: 'strong' })), 'B · Telefono'),
-      shot(L(live({ tab: 'map' }, TRAP)), 'Oggi: la barra rettangolare'),
-    ],
-    options: [
-      { key: 'A', label: 'A · Leggera', rec: true },
-      { key: 'B', label: 'B · Più forte' },
-      { key: 'C', label: 'C · No, rettangolare' },
-    ],
-  },
-  {
-    id: 'chiusura',
-    title: 'La chiusura A: la cornice che si abbassa davvero',
-    text: `<p><q>spero che tu non stia solo schiacciando le finestre, perché l'impressione è quela</q></p>
-      <p>Sì, le schiacciavo: tutta la finestra veniva ridotta in altezza, e così anche le sue linee diventavano sottili. Ora no. Il contenuto sparisce di colpo; al suo posto resta la cornice vuota, che viene ridisegnata a ogni altezza come una finestra di quell'altezza: la linguetta, gli angoli smussati e le linee dello stesso spessore, mentre si abbassa verso il centro fino alla sua riga, in 0,16 s. Guardala qui; parte da sola e «Guarda» la ripete.</p>`,
-    screens: [
-      shotPlay(L(live({ tab: 'map' }, PANEL)), 'Laptop: un caso si chiude', (el) => shutAll(el, 'real')),
-      shotPlay(P(live({ tab: 'ask' }, PANEL)), 'Telefono: un caso si chiude', (el) => shutAll(el, 'real')),
-    ],
-    options: [
-      { key: 'A', label: 'A · Così', rec: true },
-      { key: 'B', label: 'B · Da correggere (scrivi cosa nei commenti)' },
-    ],
-  },
 ];
 
 // in the console NOVA's conversation rests at its last line, and a frame starts where its board asked
@@ -159,5 +126,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30i', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (nono giro)', problems, onScreen,
+  id: 'kepler-9-2026-11-30j', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (decimo giro)', problems, onScreen,
 }));

@@ -3,7 +3,7 @@
 import { generateCase, answer, PEOPLE } from './generator.js';
 import { ENDINGS, BRIEFING_DONE, briefingAt, endingBeats, codeFlagText } from './texts.js';
 import { screen, newState, crewCard, profileModal, reportsPanel, askPanel } from './ui.js';
-import { playWindows, typeWindow, typeNodes, closeWindow } from './winfx.js';
+import { playWindows, typeWindow, typeNodes, shutWindow } from './winfx.js';
 import { DISPLAY_FONTS } from './fonts.js';
 
 const SAMPLE = 'K9-7UQ8';
@@ -2100,6 +2100,21 @@ const R1130_ROUND8 = {
   ],
 };
 
+
+const shot9 = (name, caption) => cap(caption, `<img src="docs/design/2026-11-30-review9/${name}.webp" alt="" width="720" loading="lazy" style="display:block;border:1px solid var(--line)">`);
+const R1130_ROUND9 = {
+  id: 'r1130-giro-9', title: 'Revisione, nono giro: pannello lungo, barra a trapezio, chiusura',
+  decided: 'barra rettangolare; chiusura A, nel gioco', chosen: [],
+  answer: '1 · da scegliere · 2 · C · No, rettangolare · 3 · A · Così',
+  quote: '',
+  context: 'Il nono giro com\'era, schermata per schermata. La chiusura A è nel gioco dal 2026-11-30: il contenuto di una finestra sparisce di colpo e la cornice vuota si abbassa fino alla sua riga, una finestra ogni 70 millesimi. Il pannello lungo resta nel decimo giro.',
+  dirs: [
+    { key: 'pannello', title: 'Il pannello lungo (senza risposta)', note: '', frames: [1, 3, 5].map((n) => shot9(`pannello-lungo-${n}`, `Schermata ${n}`)) },
+    { key: 'trapezio', title: 'La barra a trapezio (bocciata)', note: '', frames: [1, 4].map((n) => shot9(`barra-trapezio-${n}`, `Schermata ${n}`)) },
+    { key: 'chiusura', title: 'La chiusura A (scelta)', note: '', frames: [1].map((n) => shot9(`chiusura-${n}`, `Schermata ${n}`)) },
+  ],
+};
+
 // ---------- page ----------
 
 // mocks.html is the archive: what is decided, done or sent back, with every round (2026-11-30: «Do not show old cases,
@@ -2109,7 +2124,7 @@ const R1130_ROUND8 = {
 const ONLY = new URLSearchParams(location.search).get('only');
 const only = (list) => (ONLY ? list.filter((b) => ONLY.split(',').includes(b.id)) : list);
 const NOTES = only([BTN2, MAPTEXT, PORTRAITS]);
-const DECIDED = only([R1130_ROUND8, R1130_ROUND7, R1130_ROUND6, R1130_ROUND5, R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
+const DECIDED = only([R1130_ROUND9, R1130_ROUND8, R1130_ROUND7, R1130_ROUND6, R1130_ROUND5, R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
 const root = document.getElementById('mocks');
 if (root) {
 root.innerHTML = `
@@ -2159,9 +2174,10 @@ root.addEventListener('click', (e) => {
     const before = wrap.outerHTML;
     const q = (s) => [...wrap.querySelectorAll(s)];
     const wins = [...q('.win-oxygen'), ...q('.win-questions'), ...q('.live-left .win:not(.win-meter)'), ...q('.live-right .win').reverse(), ...q('.live-right .hint'), ...q('.live-right .rw-title')];
-    const GAP = 110;
-    wins.forEach((w, i) => setTimeout(() => closeWindow(w), i * GAP));
-    setTimeout(() => closeWindow(q('.win-term')[0]).then(() => {
+    const GAP = 70;
+    // (the closing as it is in the game since 2026-11-30; the earlier ones are in the frozen images of docs/design)
+    wins.forEach((w, i) => setTimeout(() => (w.matches('.win') ? shutWindow(w) : (w.style.visibility = 'hidden')), i * GAP));
+    setTimeout(() => shutWindow(q('.win-term')[0]).then(() => {
       wrap.outerHTML = fig.querySelector('template').innerHTML;
       const file = fig.querySelector('.mock-wide-wrap .win-file');
       file.classList.add('win-arrive');

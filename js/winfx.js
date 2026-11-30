@@ -153,27 +153,6 @@ export function playWindows(frame, { skip = '' } = {}) {
   frame.querySelectorAll('.win').forEach((win) => { if (!skip || !win.matches(skip)) typeWindow(win); });
 }
 
-// ---------- how a window leaves ----------
-// It closes into the line of light it opened from, with what is in it: the opening of its frame, backwards (CSS: class
-// win-leave). What is written in it is not deleted first (2026-11-28: «non ha senso che ci sia de-write in chiusura»;
-// for a round it was, letter by letter, after «la chiusura non è coerente con l'apertura, che non fa tutti questi
-// tagli per entrare, ma ha potenziale, però un po' scattoso», said of the content wiped away in eight slices).
-// Any element can leave this way (the title of the reports column does). Resolves when it is gone; the element keeps
-// its room, hidden.
-export function closeWindow(win) {
-  return new Promise((gone) => {
-    win.querySelectorAll('.fx-root').forEach((r) => running.get(r)?.()); // what was still being typed is complete
-    let over = false;
-    const end = () => { if (over) return; over = true; win.style.visibility = 'hidden'; gone(); };
-    if (still()) { end(); return; }
-    win.classList.remove('win-arrive');
-    win.style.animationDelay = '';
-    win.classList.add('win-leave');
-    win.addEventListener('animationend', (e) => { if (e.target === win) end(); });
-    setTimeout(end, 600); // (an element that is not drawn never ends its animation)
-  });
-}
-
 // A window shuts, sharp (proposal, review of 2026-11-30, closing A corrected: «spero che tu non stia solo schiacciando
 // le finestre, perché l'impressione è quela»; before, the whole window was squashed, its lines thinner as it went). What
 // is in it goes at once; its empty frame then gets lower towards its middle, drawn again at every height as a window of

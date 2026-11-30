@@ -1751,7 +1751,8 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 /* the keys of the bar when one is added or taken away */
 .cs-key-archive { order: 0; }
 /* The end of a case: the windows go out one after the other, last come first out. Each closes into the line of light
-   it opened from, with what is in it (js/winfx.js, closeWindow): the opening of its frame, backwards.
+   it opened from, with what is in it: the opening of its frame, backwards. (Replaced on 2026-11-30 by js/winfx.js,
+   shutWindow: what is in it goes at once, the empty frame gets lower to its line.)
    (2026-11-28, in three rounds: «è un fade e basta, kinda lame, non è della stessa logica dell'apertura»; then, on
    what was inside being wiped away in eight slices: «la chiusura non è coerente con l'apertura, che non fa tutti
    questi tagli per entrare, ma ha potenziale, però un po' scattoso»; then, on the text deleted letter by letter

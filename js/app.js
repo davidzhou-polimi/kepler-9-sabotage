@@ -4,7 +4,7 @@ import { BRIEFING_PARTS, BRIEFING_DONE, codeFlagText, endingBeats } from './text
 import { screen, newState, liveSide, fmtClock, MAX_QUESTIONS, OXYGEN_MS, esc } from './ui.js';
 import { initFontSwitch } from './fonts.js';
 import { typeIn } from './typing.js';
-import { typeNodes, typeWindow, closeWindow, still } from './winfx.js';
+import { typeNodes, typeWindow, shutWindow, still } from './winfx.js';
 import { HISTORY_STORE, gameRecord, withRecord, historyCsv } from './history.js';
 
 const STORE = 'k9-nova-state-v2'; // v1: the interface with tabs and a status bar; its saved games are not carried over
@@ -561,7 +561,7 @@ function speak(quiet) {
 // (winfx.js), and the file of the case comes alone.
 const END_PAUSE = 1500;  // between the two beats of a wrong code
 const READ_END = 2200;   // to read her last line before the console closes
-const OUT_GAP = 110;     // between one window going out and the next
+const OUT_GAP = 70;      // between one window going out and the next
 const CALL_AFTER = 60000; // NOVA's next call comes by itself if the incident report is never opened
 let endSpeech = null;    // { key, t0 }: the beat she is writing and when she started
 let endTimer = 0;
@@ -591,8 +591,12 @@ function closeConsole() {
   // the order they came in, backwards: the oxygen, the questions, the map, the reports from the last, their title
   const out = [...q('.win-oxygen'), ...q('.win-questions'), ...q('.live-left > .win'), ...q('.live-right .win').reverse(), ...q('.live-right .hint'), ...q('.live-right .rw-title')]
     .filter((w) => w !== term && !w.closest('.modal'));
-  out.forEach((w, i) => setTimeout(() => closeWindow(w), i * OUT_GAP));
-  setTimeout(() => (term ? closeWindow(term) : Promise.resolve()).then(() => {
+  // each window shuts sharp: what is in it goes at once, its empty frame gets lower to its line (decided 2026-11-30,
+  // review: «A · Così», after «io voglio una chiusura netta, non glitch» and «spero che tu non stia solo schiacciando le
+  // finestre»); what is not a window (the title and the hint of the reports) simply goes
+  const shut = (w) => (w.matches('.win') ? shutWindow(w) : Promise.resolve(void (w.style.visibility = 'hidden')));
+  out.forEach((w, i) => setTimeout(() => shut(w), i * OUT_GAP));
+  setTimeout(() => (term ? shut(term) : Promise.resolve()).then(() => {
     closing = false;
     if (state.phase !== 'ending') return;
     state.phase = 'closed';
