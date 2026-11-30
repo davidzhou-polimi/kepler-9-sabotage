@@ -774,6 +774,9 @@ function speak(quiet) {
   // (CODE: what is typed is the new line of the code, its rule, not her last line again; 2026-11-30: «quando premo code,
   // mi riscrive l'ultimo messaggio di nova anziché mettere l'effetto di scrittura a quello che sto per scrivere»)
   if (state.codeStep) { const rule = term?.querySelector('.code-rule'); if (rule) typeNodes([rule], { cps: NOVA_CPS * 2, max: 0, offset: now - speech.t0 }); return; }
+  // (after SKIP BRIEFING: the rest of the briefing, fast, until the conversation goes on)
+  if (fast && (fast.key ??= speech.key) !== speech.key) fast = null;
+  if (fast) { typeNodes(rows.slice(fast.from), { cps: NOVA_CPS * SKIP_CPS, max: SKIP_MS, cursor: true, offset: now - speech.t0 }); return; }
   typeNodes(mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: now - speech.t0 });
 }
 
@@ -1049,11 +1052,19 @@ const ACTIONS = {
 };
 
 // NOVA stops writing and everything she had still to bring is there
+// SKIP BRIEFING: what she had still to say is written fast, from the line she was on, and the windows she had still to
+// name come with their usual opening (2026-11-30: «skip briefing magari non fa scattare tutto che compare all'improvviso,
+// ma fa comparire i testi scritti veloci, le finestre con la loro consueta transizione»; until then everything was there at
+// once)
+const SKIP_CPS = 10, SKIP_MS = 1200; // times her speed, and never longer than this however much is left
+let fast = null; // { from: the first row written fast, key: the moment of the conversation it belongs to }
 function cutBriefing() {
+  const rows = [...root.querySelectorAll('.win-term .term > .tl')];
+  const at = rows.findLastIndex((r) => r.matches('.tl-nova'));
+  fast = { from: Math.max(0, at), key: null };
   state.stage = BRIEFING_DONE;
   state.hold = false;
   render.keepScroll = true;
-  render.quiet = true;
   render();
 }
 
