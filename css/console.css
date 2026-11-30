@@ -1246,3 +1246,8 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
   .cs-rcell .meter.is-fit[data-meter] { min-width: 46px; }
 }
 .cs-rcell .timer { flex: none; } /* (the clock never squashed under the bar) */
+
+/* The console while the page loads (js/app.js, keepShell): only the hardware, the frame of the monitor with its glass and
+   the bar with its keys and lamps; what is written waits for the fonts */
+.is-booting .cs-screen > :not(.cs-fx), .is-booting .cs-pi, .is-booting .cs-read { visibility: hidden; }
+.is-booting .cs-led2 { color: transparent; }

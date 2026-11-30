@@ -19,6 +19,8 @@
 </head>
 <body class="btns-b btns-d wins-b1 btnin-a">
   <div id="app"></div>
+  <!-- the frame of the monitor and the bar, drawn at once from the copy the last visit kept (js/app.js, keepShell) -->
+  <script>try { var a = document.getElementById('app'), s = localStorage.getItem('k9-shell-1-' + (matchMedia('(min-width: 1000px)').matches ? 'wide' : 'narrow')); if (s) { a.innerHTML = s; a.classList.add('is-booting'); } } catch (e) {}</script>
   <noscript>NOVA needs JavaScript to run.</noscript>
   <script type="module" src="js/app.js"></script>
 </body>

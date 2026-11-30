@@ -239,6 +239,7 @@ function render() {
   const quiet = render.quiet; // nothing arrives with its effect: a game taken up again, a briefing cut short
   render.keepScroll = false;
   render.quiet = false;
+  root.classList.remove('is-booting');
   const tops = SCROLLERS.map((s) => root.querySelector(s)?.scrollTop ?? 0);
   const chat0 = root.querySelector('.win-term .win-body');
   const was = chat0 ? { top: chat0.scrollTop, end: chat0.scrollHeight - chat0.clientHeight - chat0.scrollTop < 4, h: chat0.scrollHeight } : null;
@@ -1248,12 +1249,27 @@ if (state.code && state.phase !== 'home') {
 // The console is drawn when its fonts are there: no text is first seen in another font, and no window is measured
 // with one (2026-11-26: «c'è fout quando carico la pagina»). They start loading with the page (index.html); if the
 // link is too slow the console comes anyway after a second and a half, and the text waits for its font, unseen.
+// The frame of the monitor and the bar with its keys are there at once, with the page's first paint; what is on the
+// screen and the words of the panel come after, with their entrances (2026-11-30: «quando ricarico la pagina, trovo lo
+// sfondo a rete, poi compare la roba sopra [...] a me importa che ci sia subito il frame del monitor e la barra sotto
+// fisica con i pulsanti "fisici". il resto può comparire dopo»). index.html draws the copy of the empty console kept by
+// the last visit, before any code has loaded; on a first visit it is drawn here, before the fonts are waited for.
+const SHELL_KEY = (wide) => `k9-shell-1-${wide ? 'wide' : 'narrow'}`;
+if (!root.firstElementChild) { root.innerHTML = screen(view()); root.classList.add('is-booting'); }
+function keepShell() {
+  if (state.phase !== 'home' || consoleOff || !root.querySelector('.cs-deck')) return;
+  const copy = root.cloneNode(true);
+  copy.querySelectorAll('.cs-screen > :not(.cs-fx)').forEach((n) => n.remove());
+  copy.querySelector('.cs-panel-in')?.replaceChildren();
+  try { localStorage.setItem(SHELL_KEY(wideQuery.matches), copy.innerHTML); } catch { /* full or blocked: the next visit draws it itself */ }
+}
 const fd = getComputedStyle(document.documentElement).getPropertyValue('--fd').trim() || '"Jersey 10"';
 Promise.race([
   Promise.all([`400 16px ${fd}`, '400 14px "IBM Plex Mono"', '500 14px "IBM Plex Mono"', '600 14px "IBM Plex Mono"'].map((x) => document.fonts.load(x))),
   new Promise((r) => { setTimeout(r, 1500); }),
 ]).catch(() => {}).then(() => {
   render();
+  keepShell();
   if (DEMO && params.has('auto')) newGame(); // a board plays the briefing without a tap (mocks.html, board "pace")
 });
 
