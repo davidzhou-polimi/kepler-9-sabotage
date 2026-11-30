@@ -101,11 +101,23 @@ const endV = (ending, endKey, wide = true) => {
   const [a, b] = endingBeats(ending, sent);
   return game({ flow: 'live', endLive: true, stage: BRIEFING_DONE, state: { ...liveState(BRIEFING_DONE, { tab: wide ? 'map' : 'ask', log: LOG1, openReports: [] }), phase: 'ending', ending, endBeat: 2, codeStep: ending === 'timeout' ? 0 : 3, sentCode: sent, codeInput: sent }, reply: [...a, ...b], ...G, endKey });
 };
+// a key that is off, touched: it buzzes and the console says which (proposal)
+const buzz = (el, v, text) => {
+  const k = [...el.querySelectorAll('.cs-pi')].find((p) => p.dataset.v === v || p.textContent.trim().toLowerCase() === v);
+  if (!k) return;
+  k.classList.remove('is-buzz'); void k.offsetWidth; k.classList.add('is-buzz');
+  const scr = el.querySelector('.cs-screen');
+  scr.querySelector('.cs-toast')?.remove();
+  const t = document.createElement('div'); t.className = 'cs-toast'; t.setAttribute('role', 'status'); t.textContent = text;
+  scr.append(t);
+  setTimeout(() => t.remove(), 2000);
+};
 const problems = [
   {
     id: 'domanda',
     title: 'Costruire una domanda su una riga sola',
     text: `<p><q>nella costruzione della domanda non ha senso questa roba orrenda, come semplifichiamo, certo vorrei poter tornare indietro, ma non così</q></p>
+      <p>Il cursore ora sta dentro la parte da riempire, accesa in ambra: prima il luogo (riempito toccando la mappa), poi i 10 minuti (<q>il cursore sta fuori dalla domanda, non capisco per quale campo compila selezionando dalla mappa</q>).</p>
       <p>Rifatta con le tue note (<q>terrei già prima di selezionare sulla mappa la frase da completare. e sotto l'indicazione tap a hatch or a module</q>): in A la frase da completare c'è già prima di toccare la mappa, con sotto «Tap a hatch or a module.»; «Uses 1 of 2. 2 left.» non c'è più; le caselle dei 10 minuti tengono la larghezza del loro testo e vanno a capo, mai schiacciate (verificato a 1280, 1000, 390 e 320 px, anche nel gioco), e il terminale non scorre più di lato.</p>
       <p>Oggi ogni scelta lascia una riga «MC>» con una linea di separazione, e la domanda si legge solo alla fine. Qui c'è una riga sola di Mission Control che diventa la domanda mentre la costruisci; per tornare indietro si tocca la parte da cambiare (il luogo o i 10 minuti), sottolineata. Le caselle dei 10 minuti sono più basse. A: la riga è già la frase dall'inizio, con le parti vuote in grigio. B: la riga mostra prima il luogo, poi i 10 minuti, e la frase solo quando sono scelti tutti e due. La mia posizione: A, perché si vede subito cosa si sta chiedendo.</p>`,
     screens: [
@@ -124,32 +136,14 @@ const problems = [
     ],
   },
   {
-    id: 'fine-caso',
-    title: 'Dopo l\'ultima riga di NOVA: un tasto, poi si chiude',
-    text: `<p><q>dopo che nova dice che il recycler è stato spento di nuovo, vorrei un pulsante al posto di question e code, tipo incident report, altrimenti non faccio in tempo a leggere che va alla schermata mission failed? ok però in quella finestra c'è incident report, cosa mettiamo nel terminale? come sistemiamo sto user flow? tipo un press any key to conitnue, ma a livello di console di mission control non ha senso</q></p>
-      <p>Oggi la console si chiude da sola due secondi dopo l'ultima riga di NOVA. Qui aspetta: al posto di QUESTION e CODE c'è un tasto, e solo premendolo le finestre si chiudono e arriva il fascicolo del caso. A: <b>CLOSE CASE</b>, la parola che c'era sul rapporto finché i finali avevano la loro schermata; il fascicolo arriva chiuso, con INCIDENT REPORT dentro. B: <b>INCIDENT REPORT</b>, come dici tu; il fascicolo arriva con il rapporto già aperto, e dentro non serve più il tasto. Vale per tutti i finali; rosso se la missione è fallita. La mia posizione: A, perché la console chiude il caso, e il rapporto è dentro il fascicolo, dove si rilegge anche dall'archivio.</p>`,
-    screens: [
-      shot(L(endV('wrong', 'close'), { cls: `${BASE} emergency` }), 'A · Codice sbagliato: CLOSE CASE'),
-      shot(L(endV('right', 'close')), 'A · Codice giusto'),
-      shot(L(endV('wrong', 'report'), { cls: `${BASE} emergency` }), 'B · INCIDENT REPORT'),
-      shot(P(endV('wrong', 'close', false), { cls: `${BASE} emergency`, scroll: 'bottom' }), 'A · Telefono'),
-    ],
-    options: [
-      { key: 'A', label: 'A · CLOSE CASE', rec: true },
-      { key: 'B', label: 'B · INCIDENT REPORT' },
-      { key: 'C', label: 'C · Come oggi, si chiude da sola' },
-    ],
-  },
-  {
     id: 'toast',
-    title: 'Un tasto spento, toccato: un messaggio breve',
-    text: `<p><q>se clicco sul pulsante mi aspetto un popup molto minimal, tipo toast, che dice che la funzione non è disponibile</q></p>
-      <p>Ora squadrato (<q>io lo farei squadrato</q>).</p>
-      <p>Leggo che parli dei tasti spenti del pannello: ARCHIVE quando non c'è ancora un caso chiuso, e i canali prima che NOVA li nomini nel briefing. Toccandoli compare in basso al centro dello schermo un messaggio della console, piccolo, con gli angoli smussati, che dopo due secondi sparisce. Le frasi sono nuove: <b>«No closed cases yet.»</b> per ARCHIVE, <b>«Not available yet.»</b> per un canale. Se intendevi un altro tasto, dimmelo nei commenti.</p>`,
+    title: 'Un tasto spento, toccato: vibra, e un messaggio dice quale',
+    text: `<p><q>Map not available yet > specificherei a cosa si riferisce. se premo su un pulsante disattivato, un piccolo buzz visivo.</q> · prima: <q>io lo farei squadrato</q></p>
+      <p>Il tasto spento, toccato, vibra: una scossa breve a destra e a sinistra, con il contorno rosso per un attimo. In basso al centro dello schermo un messaggio squadrato dice di quale tasto si tratta, con il nome del tasto davanti: <b>«MAP: not available yet.»</b> (vale per ogni canale non ancora nominato da NOVA) e <b>«ARCHIVE: no closed cases yet.»</b>. Sparisce dopo due secondi. Guardalo con «Guarda».</p>`,
     screens: [
-      shot(L(home({ toast: 'No closed cases yet.', ...G, archiveCount: 0 })), 'Console vuota: toccato ARCHIVE'),
-      shot(L(game({ flow: 'live', stage: 3, state: liveState(3), ...G, toast: 'Not available yet.' })), 'Durante il briefing: toccato MAP'),
-      shot(P(home({ toast: 'No closed cases yet.', ...G, archiveCount: 0 })), 'Telefono'),
+      shotPlay(L(home({ ...G, archiveCount: 0 })), 'Console vuota: toccato ARCHIVE', (el) => buzz(el, 'archive', 'ARCHIVE: no closed cases yet.')),
+      shotPlay(L(game({ flow: 'live', stage: 3, state: liveState(3), ...G })), 'Durante il briefing: toccato MAP', (el) => buzz(el, 'map', 'MAP: not available yet.')),
+      shotPlay(P(home({ ...G, archiveCount: 0 })), 'Telefono: toccato ARCHIVE', (el) => buzz(el, 'archive', 'ARCHIVE: no closed cases yet.')),
     ],
     options: [
       { key: 'A', label: 'A · Così, con queste frasi', rec: true },
@@ -168,5 +162,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30s', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (note da Preziosina, secondo giro)', problems, onScreen, archive: 'mocks.html',
+  id: 'kepler-9-2026-11-30t', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (note da Preziosina, terzo giro)', problems, onScreen, archive: 'mocks.html',
 }));

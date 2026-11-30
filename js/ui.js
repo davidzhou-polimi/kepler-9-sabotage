@@ -847,20 +847,22 @@ function askTerm(state, mode, detail, intro = null) {
       const sentence = (withBtns) => {
         const s = esc(questionText({ ...q, a: d.a ?? 0, b: d.b ?? 10 }));
         const span = `between ${fmtTime(d.a ?? 0)} and ${fmtTime(d.b ?? 10)}`;
-        const t = d.a != null ? `between ${timeBtn.replace('&ndash;', ' and ')}` : 'between <span class="tl-ph">__:__ and __:__</span>';
+        // (the part being filled holds the cursor and is lit: 2026-11-30, «il cursore sta fuori dalla domanda, non capisco
+        // per quale campo compila selezionando dalla mappa»)
+        const t = d.a != null ? `between ${timeBtn.replace('&ndash;', ' and ')}` : `between <span class="tl-slot is-active"><span class="tl-cur"></span>__:__ and __:__</span>`;
         return withBtns ? s.replace(esc(place), placeBtn).replace(span, t) : s;
       };
       let line;
       // (2026-11-30: «terrei già prima di selezionare sulla mappa la frase da completare. e sotto l'indicazione tap a hatch
       // or a module»: the empty parts dim, the instruction under the line, then the model)
       if (step === 1) line = form === 'line'
-        ? row('mc', `<span class="tl-ph">________</span> between <span class="tl-ph">__:__ and __:__</span>?<span class="tl-cur"></span>`, `<p class="tl-ph tl-under">Tap a hatch or a module.</p>${model}`, 'tl-draft')
+        ? row('mc', `<span class="tl-slot is-active"><span class="tl-cur"></span>________</span> between <span class="tl-slot">__:__ and __:__</span>?`, `<p class="tl-ph tl-under">Tap a hatch or a module.</p>${model}`, 'tl-draft')
         : row('mc', `<span class="tl-ph">${hint}</span><span class="tl-cur"></span>`, model, 'tl-draft');
       else if (step === 2) line = form === 'line'
-        ? row('mc', `${sentence(true)}<span class="tl-cur"></span>`, keysT, 'tl-draft')
+        ? row('mc', `${sentence(true)}`, `<p class="tl-ph tl-under">Which 10 minutes?</p>${keysT}`, 'tl-draft')
         : row('mc', `${placeBtn} <span class="tl-dot">·</span> <span class="tl-ph">Which 10 minutes?</span><span class="tl-cur"></span>`, keysT, 'tl-draft');
       // (without «Uses 1 of 2. 2 left.»: «lo metterei sotto il pulsante? per ora omettiamo?»)
-      else line = row('mc', `${sentence(true)}<span class="tl-cur"></span>`, `<div class="actions">${btn('SEND QUESTION', 'send-question', { cls: 'btn-primary', disabled: !d.what })}</div>`, 'tl-draft');
+      else line = row('mc', `${sentence(true)}`, `<div class="actions">${btn('SEND QUESTION', 'send-question', { cls: 'btn-primary', disabled: !d.what })}</div>`, 'tl-draft');
       live = (state.offTap ? row('nova', 'Life Support cannot be selected: its sensors are offline.', '', 'tl-off') : '') + line;
     } else
     live = step === 0 ? quiet : (offline || guide(hint, step === 1 ? model : ''))

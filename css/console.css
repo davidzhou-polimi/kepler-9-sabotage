@@ -1201,3 +1201,9 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
   background: #070c13; border: 2px solid rgba(67, 217, 210, 0.55);
 }
 /* (square: the cut corners were cut through its border and looked empty; «io lo farei squadrato») */
+/* a key that is off, touched: it buzzes, a short shake left and right with its line red for an instant (proposal,
+   2026-11-30: «se premo su un pulsante disattivato, un piccolo buzz visivo») */
+.cs-pi.is-buzz { animation: pi-buzz 0.32s linear; }
+.cs-pi.is-buzz::before { background: var(--red) !important; }
+@keyframes pi-buzz { 0%, 100% { transform: none; } 15% { transform: translateX(-3px); } 35% { transform: translateX(3px); } 55% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { .cs-pi.is-buzz { animation: none; } }

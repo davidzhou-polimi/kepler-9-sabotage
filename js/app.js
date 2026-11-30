@@ -130,6 +130,7 @@ function view() {
     reportStyle: 'crewwin', askUi: 'thread', mapDetail: { holo: 4, info: 'fields', plan: PLAN },
     codeAlt: 'nova', noCodeKey: true, codeAsk: 'modal',
     reply: state.phase === 'ending' ? replyLines() : null,
+    endKey: state.phase === 'ending' && !(state.ending === 'wrong' && state.endBeat === 1) ? 'close' : null,
     // the file of the case that has just closed, alone; then NOVA's next call under it
     cases: onArchive ? {
       // the archive of the cases closed on this console (decided 2026-11-30): a row each, CLOSED or ABANDONED; a row
@@ -619,14 +620,15 @@ function speak(quiet) {
 // has been read the windows go out one after the other, last come first out, each closing into its line of light
 // (winfx.js), and the file of the case comes alone.
 const END_PAUSE = 1500;  // between the two beats of a wrong code
-const READ_END = 2200;   // to read her last line before the console closes
 const OUT_GAP = 70;      // between one window going out and the next
 const CALL_AFTER = 60000; // NOVA's next call comes by itself if the incident report is never opened
 let endSpeech = null;    // { key, t0 }: the beat she is writing and when she started
 let endTimer = 0;
+let endKeyTimer = 0;
 let closing = false;
 function speakEnd() {
   clearTimeout(endTimer);
+  clearTimeout(endKeyTimer);
   if (state.phase !== 'ending') { endSpeech = null; return; }
   if (closing) return;
   const rows = [...root.querySelectorAll('.win-term .term > .tl-reply')];
@@ -636,11 +638,20 @@ function speakEnd() {
   const second = state.ending === 'wrong' && state.endBeat === 2;
   const mine = second ? rows.slice(endingBeats('wrong', state.sentCode)[0].length) : rows;
   const { ms } = typeNodes(mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: into });
+  // (CLOSE CASE comes when she has written her last line, lighting up as the buttons do)
+  const keyRow = root.querySelector('.win-term .term > .tl-keys');
+  if (keyRow && ms - into > 0) {
+    keyRow.style.visibility = 'hidden';
+    endKeyTimer = setTimeout(() => { keyRow.style.visibility = ''; keyRow.querySelectorAll('.btn').forEach((b) => b.classList.add('btn-in')); }, ms - into);
+  }
   const first = state.ending === 'wrong' && state.endBeat === 1;
+  // (after her last line the console waits for CLOSE CASE, in the place of QUESTION and CODE: decided 2026-11-30, «A ·
+  // CLOSE CASE», after «altrimenti non faccio in tempo a leggere»; it used to close by itself 2.2 s later)
+  if (!first) return;
   endTimer = setTimeout(() => {
     if (state.phase !== 'ending') return;
-    if (first) { state.endBeat = 2; again(); } else closeConsole();
-  }, Math.max(0, ms + (first ? END_PAUSE : READ_END) - into));
+    state.endBeat = 2; again();
+  }, Math.max(0, ms + END_PAUSE - into));
 }
 function closeConsole() {
   if (state.phase !== 'ending' || closing) return;
@@ -844,6 +855,7 @@ const ACTIONS = {
   'home-tab': (el) => { state.homeTab = el.dataset.v; state.archOpen = null; state.archDocs = []; render(); },
   'archive-case': (el) => { const k = el.dataset.code; state.archOpen = state.archOpen === k ? null : k; state.archDocs = []; render.keepScroll = true; render(); },
   'file-doc': (el) => { const p = el.dataset.p; const d = state.archDocs || []; state.archDocs = d.includes(p) ? d.filter((x) => x !== p) : [...d, p]; again(); },
+  'close-case': () => { if (state.phase === 'ending' && !(state.ending === 'wrong' && state.endBeat === 1)) closeConsole(); },
   // INCIDENT REPORT in the file of the closed case, and the − that closes it again; NOVA's next call comes once it
   // has been opened (2026-11-28: «e se il nuovo caso apparisse dopo aver aperto l'incident report?»)
   'file-report': () => {
