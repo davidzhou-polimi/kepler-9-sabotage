@@ -771,15 +771,17 @@ function askTerm(state, mode, detail, intro = null) {
   // a nova, non è nova che mi guida [...] quindi tap a hatch ecc. non è nova che lo dice»): who gives the instructions
   // of a question. 'sys': a line of the console, without a speaker, dim; 'draft': the empty line Mission Control writes
   // on says it, dim, until it is filled; otherwise NOVA, as until now
-  const guide = (text, wide = '') => (intro?.hintAs === 'sys'
+  // (decided 2026-11-30: 'draft', the empty line of Mission Control, once the «MC> Question» row was gone)
+  const hintAs = intro?.hintAs || 'draft';
+  const guide = (text, wide = '') => (hintAs === 'sys'
     ? `<div class="tl tl-sys"><span class="tl-who"></span><div class="tl-txt">${text}</div>${wide ? `<div class="tl-wide">${wide}</div>` : ''}</div>`
-    : intro?.hintAs === 'draft' ? row('mc', `<span class="tl-ph">${text}</span><span class="tl-cur"></span>`, wide, 'tl-draft') : row('nova', text, wide));
+    : hintAs === 'draft' ? row('mc', `<span class="tl-ph">${text}</span><span class="tl-cur"></span>`, wide, 'tl-draft') : row('nova', text, wide));
   let live;
   // intro.codeHere (proposal, mocks only until chosen): the CODE key starts the code in her conversation
   if (intro?.codeHere) live = row('nova', 'The number of the false report, followed by the saboteur\'s ID. One attempt.') + codeLine(state);
   else if (codeNova && state.codeStep) {
-    live = row('mc', 'Code') + row('nova', 'The number of the false report, followed by the saboteur\'s ID. One attempt.')
-      + (state.codeStep >= 3 ? row('mc', `<b class="code-sent">${esc(state.sentCode)}</b>`) + reply : codeLine(state, { cancel: true, out: Boolean(intro.codeAsk) }));
+    // (no «MC> Code» row and no line of NOVA's: the rule of the code is the console's, dim under the line it is typed on)
+    live = (state.codeStep >= 3 ? row('mc', `<b class="code-sent">${esc(state.sentCode)}</b>`) + reply : codeLine(state, { cancel: true, out: Boolean(intro.codeAsk) }));
   } else if (intro?.archived || (codeNova && reply)) live = reply; // the oxygen ran out, or a closed case read again: nothing more to send
   // («"Only the lockout code can still be sent." Non ha senso dirlo, tanto non è più il link il problema»)
   else if (left <= 0) live = row('nova', 'I can\'t read the sensor logs any&nbsp;more.') + (codeNova && !intro?.keysOnBar ? row('mc', '<span class="tl-cur"></span>', `<div class="actions">${codeBtn}</div>`, 'tl-draft') : '');
@@ -795,8 +797,10 @@ function askTerm(state, mode, detail, intro = null) {
     // (state.offTap: Life Support was tapped; she says its sensors are offline, and the model stays under her last line;
   // the line is David's, review of 2026-11-30: «"Life Support cannot be selected: its sensors are offline." qualcosa del genere»)
     // (once said, her line stays in the conversation while the question is being built)
-    const offline = state.offTap ? (intro?.hintAs === 'draft' && step === 1 ? '' : guide(hint)) + row('nova', 'Life Support cannot be selected: its sensors are offline.', step === 1 ? model : '', 'tl-off') + (intro?.hintAs === 'draft' && step === 1 ? guide(hint) : '') : '';
-    live = step === 0 ? quiet : (opens ? row('mc', 'Question') : '') + (offline || guide(hint, step === 1 ? model : ''))
+    const offline = state.offTap ? (hintAs === 'draft' && step === 1 ? '' : guide(hint)) + row('nova', 'Life Support cannot be selected: its sensors are offline.', step === 1 ? model : '', 'tl-off') + (hintAs === 'draft' && step === 1 ? guide(hint) : '') : '';
+    // (no «MC> Question» row: it read as if Mission Control had sent NOVA the word «question»; 2026-11-30, «non va
+    // comunque bene perché mc> question sembra che abbia mandato a nova "question"»)
+    live = step === 0 ? quiet : (offline || guide(hint, step === 1 ? model : ''))
       + (step > 1 ? row('mc', edit(1, esc(place))) + guide('Which 10 minutes?', step === 2 ? `<div class="tw-keys">${times}</div>` : '') : '')
       + (step > 2 ? row('mc', edit(2, `${fmtTime(d.a)}&ndash;${fmtTime(d.b)}`)) + row('mc', `${esc(questionText(q))}<span class="tl-cur"></span>`, send, 'tl-draft') : '');
   }
@@ -820,7 +824,7 @@ export const codeLine = (state, { cancel = false, out = false } = {}) => {
     return state.confirming && ok
       ? row(`<b class="code-sent">${esc(v)}</b><span class="tl-cur"></span>`, '')
       : row(`<input class="code-line" data-field="code" inputmode="numeric" autocomplete="off" maxlength="3" pattern="[0-9]*" placeholder="___" value="${esc(v)}" style="--n:${v.length || 3}" aria-label="Lockout code"><span class="tl-cur"></span>`,
-        `<div class="actions">${cancel ? btn('CANCEL', 'code-step', { attrs: 'data-v="0"' }) : ''}${btn('SEND CODE', 'send-code', { cls: 'btn-primary', disabled: !ok })}</div>`);
+        `<p class="tl-ph code-rule">The number of the false report, followed by the saboteur's ID. One attempt.</p><div class="actions">${cancel ? btn('CANCEL', 'code-step', { attrs: 'data-v="0"' }) : ''}${btn('SEND CODE', 'send-code', { cls: 'btn-primary', disabled: !ok })}</div>`);
   }
   // the console's answer when it doesn't send a code (app.js, send-code)
   const flag = state.codeFlag ? `<p class="code-flag">${esc(state.codeFlag)}</p>` : '';

@@ -141,3 +141,5 @@ The tenth and eleventh rounds of the review, as they were answered, and what wen
 ## 2026-11-30-review13
 
 Twelfth round answered: QUESTION in place of NEW QUESTION, and «Question» left in the conversation («A · QUESTION, e «Question» nella conversazione»), in the game. Thirteenth round, open, from his words: who gives the instructions of a question («non è nova che lo dice»), a line of the console or the empty line of Mission Control; QUESTION and CODE on the panel after the oxygen, without the count of the questions left or with two small marks inside QUESTION («lo vorrei piuttosto minimale»).
+
+Thirteenth round answered on point 1 («non va comunque bene perché mc> question sembra che abbia mandato a nova "question"»), in the game: no «MC> Question» and «MC> Code» rows; the instructions of a question are written dim in Mission Control's empty line until it is filled, and the rule of the code dim under the line it is typed on, no longer by NOVA. Open: QUESTION and CODE on the panel.
