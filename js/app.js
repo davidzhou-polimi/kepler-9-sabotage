@@ -514,6 +514,40 @@ async function togglePower() {
   render();
 }
 
+// A question being built: the map and the 10-minute keys under Mission Control's line do not appear and go at once
+// (2026-11-30: «la mappa appare e scompare di botto» · «gli orari appaiono e scompaiono di botto»). They come as they
+// come elsewhere: the map as a hologram (decided 2026-11-25), the keys lighting up one after the other (decided
+// 2026-11-28); and they go the other way round: the map sinks into its base, the keys go out as they lit up, backwards.
+const DRAFT_MAP = '.win-term .tl-draft .holo', DRAFT_KEYS = '.win-term .tw-keys';
+const KEYS_OUT = [{ opacity: 1, filter: 'none' }, { opacity: 1, filter: 'brightness(1.7)', offset: 0.22 }, { opacity: 0.35, filter: 'none', offset: 0.44 }, { opacity: 1, filter: 'brightness(2.4)', offset: 0.66 }, { opacity: 0, filter: 'none', offset: 0.88 }, { opacity: 0 }];
+function draftSwap(change) {
+  if (swapping) return;
+  const had = { map: root.querySelector(DRAFT_MAP), keys: root.querySelector(DRAFT_KEYS) };
+  change();
+  const next = document.createElement('template');
+  next.innerHTML = screen(view());
+  const will = { map: Boolean(next.content.querySelector(DRAFT_MAP)), keys: Boolean(next.content.querySelector(DRAFT_KEYS)) };
+  const draw = () => {
+    again();
+    if (still()) return;
+    const map = !had.map && will.map && root.querySelector(DRAFT_MAP);
+    if (map) { map.classList.remove('holo-in'); void map.offsetWidth; map.classList.add('holo-in'); }
+    const keys = !had.keys && will.keys && root.querySelector(DRAFT_KEYS);
+    if (keys) keys.querySelectorAll('.chip').forEach((c, i) => { c.style.animationDelay = `${i * 45}ms`; c.classList.add('btn-in'); });
+  };
+  const outs = [];
+  if (!still()) {
+    if (had.map && !will.map) {
+      had.map.style.transformOrigin = '50% 100%';
+      outs.push(had.map.animate([{ transform: 'none', filter: 'none' }, { transform: 'scaleY(0.03)', filter: 'brightness(2)' }], { duration: 200, easing: 'cubic-bezier(0.55, 0, 0.9, 0.4)', fill: 'forwards' }).finished);
+    }
+    if (had.keys && !will.keys) had.keys.querySelectorAll('.chip').forEach((c) => outs.push(c.animate(KEYS_OUT, { duration: 240, easing: 'steps(1, end)', fill: 'forwards' }).finished));
+  }
+  if (!outs.length) { draw(); return; }
+  swapping = true;
+  Promise.all(outs).catch(() => {}).then(() => { swapping = false; draw(); });
+}
+
 // ---------- the panel of the bar ----------
 
 // The menu panel lights up when the page opens, its glass with the flash of a window opening and its words all together;
@@ -969,7 +1003,7 @@ const ACTIONS = {
   'close-modal': () => { state.profile = null; again(); },
   'map-sel': (el) => { state.mapSel = el.dataset.id; again(); },
   // a question to NOVA: the place, the 10 minutes, then it is sent (state.askStep: 0 none started, 1, 2, 3)
-  'ask-step': (el) => { state.askStep = Number(el.dataset.v); state.codeStep = 0; state.offTap = false; again(); },
+  'ask-step': (el) => draftSwap(() => { state.askStep = Number(el.dataset.v); state.codeStep = 0; state.offTap = false; }),
   // Life Support (or its hatch) tapped on the map of a question: NOVA says its sensors are offline; nothing is chosen
   'draft-off': () => { if (state.offTap) return; state.offTap = true; again(); },
   // CODE, beside NEW QUESTION: the code is typed on Mission Control's line (1); CANCEL goes back to the questions (0)
@@ -987,14 +1021,12 @@ const ACTIONS = {
     const id = el.dataset.id;
     state.draft.what = id;
     state.draft.kind = HATCH_NAME[id] ? 'hatch' : 'motion';
-    state.askStep = state.draft.a == null ? 2 : 3;
-    again();
+    draftSwap(() => { state.askStep = state.draft.a == null ? 2 : 3; });
   },
   'draft-time': (el) => {
     state.draft.a = Number(el.dataset.v);
     state.draft.b = state.draft.a + 10; // a question covers 10 minutes (decided 2026-11-24)
-    state.askStep = 3;
-    again();
+    draftSwap(() => { state.askStep = 3; });
   },
   'send-question': () => {
     if (state.log.length >= MAX_QUESTIONS) return;
