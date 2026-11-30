@@ -1949,26 +1949,22 @@ const fontsBoard = `
 
 // ---------- page ----------
 
+// mocks.html is the archive: what is decided, done or sent back, with every round (2026-11-30: «Do not show old cases,
+// or stuff already decided → archive somewhere else»). What is still to decide is in review.html (js/review-data.js),
+// one problem at a time; this module also gives it its frames and boards (the exports at the end).
 // (mocks.html?only=<id>: that board alone, for a page light enough to look at an animation frame by frame)
 const ONLY = new URLSearchParams(location.search).get('only');
 const only = (list) => (ONLY ? list.filter((b) => ONLY.split(',').includes(b.id)) : list);
-const STORY = only([LIVE]);
-const OPEN = only([INBOX2, ARCHREP]);
 const NOTES = only([BTN2, MAPTEXT, PORTRAITS]);
-const DECIDED = only([CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
+const DECIDED = only([LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
 const root = document.getElementById('mocks');
+if (root) {
 root.innerHTML = `
   <div class="mock-head">
-    <h1>NOVA // Mock</h1>
-    <p>${tidy(`Schermate vere dell'app, caso di prova ${SAMPLE}, font Jersey 10. Ogni riquadro scorre. Prima le tavole aperte: in ognuna scegli una direzione con il pallino, e in fondo trovi la raccolta. Sotto, le tavole già decise, con tutte le prove.`)}</p>
-    <nav class="mock-nav">${STORY.concat(OPEN).map((b) => `<a href="#${b.id}">${b.title}</a>`).join('')}<a href="#summary">Raccolta</a>${NOTES.map((b) => `<a href="#${b.id}">${b.title} (fatto)</a>`).join('')}${DECIDED.map((b) => `<a href="#${b.id}">${b.title} (${b.rejected ? 'bocciata' : b.redo ? 'da rifare' : b.over ? 'superata' : 'deciso'})</a>`).join('')}<a href="#fonts">Font (deciso)</a></nav>
+    <h1>NOVA // Archivio delle tavole</h1>
+    <p>${tidy(`Le tavole già decise, fatte o bocciate, con tutte le prove. Schermate vere dell'app, caso di prova ${SAMPLE}, font Jersey 10. Le cose ancora da decidere sono nella revisione: <a href="review.html">review.html</a>.`)}</p>
+    <nav class="mock-nav">${NOTES.map((b) => `<a href="#${b.id}">${b.title} (fatto)</a>`).join('')}${DECIDED.map((b) => `<a href="#${b.id}">${b.title} (${b.rejected ? 'bocciata' : b.redo ? 'da rifare' : b.over ? 'superata' : 'deciso'})</a>`).join('')}<a href="#fonts">Font (deciso)</a></nav>
   </div>
-  ${STORY.map(board).join('')}
-  ${OPEN.map(board).join('')}
-  <section class="board" id="summary">
-    <header class="board-head"><h2>Raccolta</h2></header>
-    <pre class="summary" data-summary></pre>
-  </section>
   ${NOTES.map(board).join('')}
   ${DECIDED.map(board).join('')}
   ${fontsBoard}`;
@@ -2212,12 +2208,6 @@ root.querySelectorAll('[data-scroll]').forEach((frame) => {
   f.scrollTop = frame.dataset.scroll === 'bottom' ? f.scrollHeight : Number(frame.dataset.scroll);
 });
 
-function summary() {
-  const lines = OPEN.map((b) => {
-    const vs = [...root.querySelectorAll(`input[name="${b.id}"]:checked`)].map((v) => b.dirs.find((x) => x.key === v.value).title);
-    return `${b.title}: ${vs.length ? vs.join(' + ') : '(da scegliere)'}`;
-  });
-  root.querySelector('[data-summary]').textContent = lines.length ? lines.join('\n') : 'Nessuna tavola con scelte aperte. Sopra c\'è lo storyboard da confermare; sotto, le cose fatte da controllare.';
 }
-root.addEventListener('change', summary);
-summary();
+
+export { c, SAMPLE, NEXT, MIN, phone, laptop, cap, chosen, liveState, BASE, HELD, LOG1, LOG2, ARCH2, INBOX2, ARCHREP };

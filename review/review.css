@@ -1,0 +1,68 @@
+/* The review of a project's open decisions: one problem at a time (layout drawn by David on 2026-11-30).
+   Left: the problem, what it is about, and a slideshow of the real screens. Right: the proposals, a comment, the
+   pager. At the bottom, a progress bar. After the last problem, every answer in one text to copy.
+   A project can restyle it through the variables below; nothing here depends on the project. */
+.rv {
+  --rv-bg: #0b1220; --rv-panel: #111a2b; --rv-line: #24324a; --rv-ink: #e7edf4; --rv-dim: rgba(231, 237, 244, 0.68);
+  --rv-accent: #f2b84b; --rv-pick: #43d9d2; --rv-font: 'IBM Plex Sans', system-ui, sans-serif; --rv-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  position: fixed; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--rv-bg); color: var(--rv-ink);
+  font: 15px/1.5 var(--rv-font);
+}
+.rv * { box-sizing: border-box; }
+.rv-main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; min-height: 0; }
+.rv-left { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 22px 24px 16px; gap: 12px; }
+.rv-right { display: flex; flex-direction: column; min-height: 0; padding: 22px 20px 16px; gap: 14px; border-left: 1px solid var(--rv-line); background: var(--rv-panel); }
+.rv-kicker { margin: 0; font: 600 12px var(--rv-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--rv-accent); }
+.rv-title { margin: 0; font: 600 22px/1.25 var(--rv-font); }
+.rv-text { flex: none; max-height: 26vh; overflow-y: auto; max-width: 900px; color: var(--rv-dim); }
+.rv-text p { margin: 0 0 0.5em; }
+.rv-text q, .rv-text .q { font-style: italic; color: var(--rv-accent); quotes: '«' '»'; }
+.rv-text b { color: var(--rv-ink); }
+.rv-text a { color: var(--rv-pick); }
+
+/* the slideshow: one screen at a time, scaled to fit, the arrows on its sides */
+.rv-stage { position: relative; flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
+.rv-view { position: relative; min-height: 0; overflow: hidden; border: 1px solid var(--rv-line); background: rgba(0, 0, 0, 0.25); }
+.rv-fit { position: absolute; left: 50%; top: 50%; }
+.rv-fit > .rv-shot { transform-origin: top left; }
+.rv-arrow { position: absolute; top: 50%; z-index: 2; width: 40px; height: 64px; margin-top: -32px; border: 1px solid var(--rv-line); background: rgba(11, 18, 32, 0.85); color: var(--rv-ink); font: 600 22px var(--rv-mono); cursor: pointer; }
+.rv-arrow:hover, .rv-arrow:focus-visible { border-color: var(--rv-pick); color: var(--rv-pick); outline: none; }
+.rv-arrow[disabled] { opacity: 0.25; cursor: default; }
+.rv-prev { left: 8px; } .rv-next { right: 8px; }
+.rv-cap { display: flex; justify-content: space-between; gap: 16px; font: 500 12px var(--rv-mono); letter-spacing: 0.04em; color: var(--rv-dim); }
+.rv-cap b { color: var(--rv-ink); font-weight: 500; }
+
+/* the proposals */
+.rv-h { margin: 0; font: 600 12px var(--rv-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--rv-dim); }
+.rv-opts { display: grid; gap: 8px; overflow-y: auto; min-height: 0; }
+.rv-opt { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 10px; padding: 10px 12px; border: 1px solid var(--rv-line); cursor: pointer; }
+.rv-opt input { grid-row: 1 / 3; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--rv-pick); }
+.rv-opt b { font-weight: 600; }
+.rv-opt small { grid-column: 2; color: var(--rv-dim); font-size: 13px; line-height: 1.45; }
+.rv-opt:has(input:checked) { border-color: var(--rv-pick); background: rgba(67, 217, 210, 0.07); }
+.rv-rec { margin-left: 6px; padding: 1px 6px; font: 600 10px var(--rv-mono); letter-spacing: 0.08em; text-transform: uppercase; background: var(--rv-accent); color: #10131a; vertical-align: 2px; }
+.rv-comment { flex: none; width: 100%; min-height: 110px; resize: vertical; padding: 10px; border: 1px solid var(--rv-line); background: var(--rv-bg); color: var(--rv-ink); font: 14px/1.45 var(--rv-font); }
+.rv-comment:focus { outline: none; border-color: var(--rv-pick); }
+.rv-pager { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 600 14px var(--rv-mono); }
+.rv-pager button { min-width: 44px; height: 36px; border: 1px solid var(--rv-line); background: none; color: var(--rv-ink); font: 600 16px var(--rv-mono); cursor: pointer; }
+.rv-pager button:hover, .rv-pager button:focus-visible { border-color: var(--rv-pick); color: var(--rv-pick); outline: none; }
+.rv-pager button[disabled] { opacity: 0.25; cursor: default; }
+.rv-keys { font: 500 11px var(--rv-mono); color: var(--rv-dim); }
+
+/* the progress bar */
+.rv-bar { height: 6px; background: var(--rv-line); }
+.rv-bar > i { display: block; height: 100%; background: var(--rv-accent); transition: width 0.2s; }
+
+/* the last screen: every answer, to copy */
+.rv-end { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 22px 24px 16px; }
+.rv-sum { flex: 1 1 auto; min-height: 0; overflow: auto; margin: 0; padding: 14px 16px; border: 1px solid var(--rv-line); background: var(--rv-panel); font: 14px/1.6 var(--rv-mono); white-space: pre-wrap; }
+.rv-end .rv-row { display: flex; align-items: center; gap: 14px; }
+.rv-copy { padding: 8px 16px; border: 0; background: var(--rv-accent); color: #10131a; font: 600 14px var(--rv-mono); cursor: pointer; }
+.rv-done { font: 500 13px var(--rv-mono); color: var(--rv-pick); }
+
+@media (max-width: 900px) {
+  .rv { position: static; min-height: 100vh; }
+  .rv-main { grid-template-columns: 1fr; }
+  .rv-stage { height: 70vh; flex: none; }
+  .rv-right { border-left: 0; border-top: 1px solid var(--rv-line); }
+}

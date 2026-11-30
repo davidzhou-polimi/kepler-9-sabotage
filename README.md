@@ -24,7 +24,8 @@ Then open <http://localhost:8000>. It is `python3 -m http.server` with one diffe
 | `/?title=one` · `/?out=glow`, `scan` · `/?btnin=b`, `c` | The proposals not chosen, shown in `mocks.html`: the title MISSION CONTROL on one line; two other ways it leaves; two other ways a button comes |
 | `/?touch=swipe`, `off` | The other two ways of the board `maptouch`: a finger turns the model with a swipe, or only taps (the game lays it flat on the first tap); with `&sim=1` the mouse acts as a finger |
 | `/?plan=a` | The station plan alone, without the hull and the solar arrays (direction A of the board `mapplan`; the game draws B) |
-| `/mocks.html` | Design boards built from the real screens: open proposals with their choices, and the decided ones with the answers they got |
+| `/review.html` | What is still to decide, one problem at a time: the problem and the real screens on the left (← →), the proposals and a comment on the right, the problems in a row (↑ ↓), and at the end every answer in one text to copy. `#<problem id>` opens one problem. The layout is `review/` (decided 2026-11-30 for every project of David's) |
+| `/mocks.html` | The archive of the design boards: what is decided, done or sent back, with every round and the answers it got |
 | `/mocks.html?only=codeflow` | One board alone, by its id (several with commas): a page light enough to look at an animation |
 
 The console never says a word of a game: no `game`, `player`, `quit`, `play again` on any screen or label read aloud (2026-11-25: «noi avevamo detto che non ci devono essere riferimenti al game, perché è una console»; 2026-11-26: «è VIETATO»). `tools/render_check.mjs` fails if one appears on a screen of the game, and `tools/snapshot_mocks.mjs` if one appears in a frame of an open board. All the text of the console is in the mono (IBM Plex Mono), with the display font for titles, names and figures (decided 2026-11-26); the console is drawn when those fonts have arrived, so no text is first seen in another one.
@@ -69,7 +70,8 @@ Every later `git push` publishes the new version. Players who already opened the
 
 ```
 index.html          the game
-mocks.html          font comparison (js/mocks.js)
+review.html         what is still to decide, one problem at a time (js/review-data.js, engine in review/)
+mocks.html          the archive of the design boards (js/mocks.js; frames in css/frames.css)
 css/style.css       palette tokens, windows, buttons, ID cards, red emergency state
 js/generator.js     case generator (port of reference/gen.py) and NOVA's answers
 js/texts.js         every in-game text: briefing, report voices, profiles, endings, solution
