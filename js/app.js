@@ -319,9 +319,9 @@ function focusCode() {
 // on a phone when their key first shows them. The windows opened over the screen (a profile, the confirmation of
 // the power button) are not part of it: they are asked for, and are there at once.
 const OPEN_MS = 380;
-// Mission Control's typing: a fast typist's, about 85 words a minute (an average one, 40, would fall a line behind NOVA
-// at each of hers)
-const NOTE_CPS = 7;
+// Mission Control's typing: a very fast typist's, about 100 words a minute once its unevenness is counted (10 keys a
+// second at its average word; 2026-12-01, «sì 100 dai», after about 71; an average typist does 40)
+const NOTE_CPS = 10;
 let notesFree = 0; // when Mission Control has finished writing what is already under way in the notes
 let notesTimer = 0;
 const noteNamed = new Map(); // note → when the console has finished writing its name (the cursor waits there after)
