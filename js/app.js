@@ -921,9 +921,15 @@ function speakEnd() {
   const { ms } = typeNodes(mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: into, ...growing() });
   // (CLOSE CASE comes when she has written her last line, lighting up as the buttons do)
   const keyRow = root.querySelector('.win-term .term > .tl-keys');
+  // (until then it takes no room: the conversation gets longer only with what she writes)
   if (keyRow && ms - into > 0) {
-    keyRow.style.visibility = 'hidden';
-    endKeyTimer = setTimeout(() => { keyRow.style.visibility = ''; keyRow.querySelectorAll('.btn').forEach((b) => b.classList.add('btn-in')); }, ms - into);
+    keyRow.style.display = 'none';
+    endKeyTimer = setTimeout(() => {
+      keyRow.style.display = '';
+      keyRow.querySelectorAll('.btn').forEach((b) => b.classList.add('btn-in'));
+      const body = root.querySelector('.win-term .win-body');
+      if (body) body.scrollTop = body.scrollHeight;
+    }, ms - into);
   }
   const first = beatOne();
   // (after her last line the console waits for CLOSE CASE, in the place of QUESTION and CODE: decided 2026-11-30, «A ·

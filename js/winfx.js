@@ -73,7 +73,8 @@ export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0
   roots.forEach((r) => r.classList.add('fx-root'));
   if (grow) {
     roots.forEach((r) => r.classList.add('fx-grow'));
-    for (const s of steps) { const el = s.open || s.atom; if (el && !roots.includes(el)) el.classList.add('fx-wait'); }
+    // (the roots too, after the first: lines still to come take no room either)
+    for (const s of steps) { const el = s.open || s.atom; if (el && el !== roots[0]) el.classList.add('fx-wait'); }
   }
   // each text becomes two halves: what has been typed and what has not; together they are the same line
   for (const s of steps) {

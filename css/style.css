@@ -1259,9 +1259,9 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .live-pair > .live-left > * { flex: none; }
 .live-pair > .live-left > .win:last-child { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .live-pair > .live-left > .win:last-child > .win-bar { flex: none; }
-.live-pair > .live-left > .win:last-child > .win-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--cyan) rgba(67, 217, 210, 0.12); }
+.live-pair > .live-left > .win:last-child > .win-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .live-pair > .live-left > .win:last-child > .win-body::-webkit-scrollbar { width: 8px; }
-.live-pair > .live-left > .win:last-child > .win-body::-webkit-scrollbar-track { background: rgba(67, 217, 210, 0.1); border-left: 1px solid rgba(67, 217, 210, 0.3); }
+.live-pair > .live-left > .win:last-child > .win-body::-webkit-scrollbar-track { background: rgba(67, 217, 210, 0.1); border-left: 1px solid rgba(67, 217, 210, 0.3); margin-block: 4px 16px; }
 .live-pair > .live-left > .win:last-child > .win-body::-webkit-scrollbar-thumb { background: var(--cyan); }
 .live-pair > .live-chat { grid-column: 2; }
 /* NOVA's window keeps its frame in view: the conversation scrolls inside it */
@@ -1271,9 +1271,15 @@ select:focus-visible { outline: 2px solid var(--cyan); }
    the screen for the half second of her first line, and rise again) */
 .screen-live .win-term { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
 .screen-live .win-term .win-bar { flex: none; }
-.screen-live .win-term .win-body { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--cyan) rgba(67, 217, 210, 0.12); }
+.screen-live .win-term .win-body { min-height: 0; overflow-y: auto; }
 .screen-live .win-term .win-body::-webkit-scrollbar { width: 8px; }
-.screen-live .win-term .win-body::-webkit-scrollbar-track { background: rgba(67, 217, 210, 0.1); border-left: 1px solid rgba(67, 217, 210, 0.3); }
+.screen-live .win-term .win-body::-webkit-scrollbar-track { background: rgba(67, 217, 210, 0.1); border-left: 1px solid rgba(67, 217, 210, 0.3); margin-block: 4px 16px; }
+/* The bars of the windows that scroll: in Chrome and Safari the game's own, 8 px, no arrows, ending before the cut corner
+   of the window (2026-11-30: «la freccia della scrollbar va leggermente fuori, se riesci ad accorciarla sarebbe top»;
+   Chrome drew its own bar, arrows included, as soon as scrollbar-width was set); in Firefox the thin one */
+@supports not selector(::-webkit-scrollbar) {
+  .screen-live .win-term .win-body, .live-pair > .live-left > .win:last-child > .win-body { scrollbar-width: thin; scrollbar-color: var(--cyan) rgba(67, 217, 210, 0.12); }
+}
 .screen-live .win-term .win-body::-webkit-scrollbar-thumb { background: var(--cyan); }
 .cs-deck .screen-live:not(.live-wide):has(> .win-term) { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 .cs-deck .screen-live:not(.live-wide):has(> .win-term) > .live-meters { position: static; flex: none; }
