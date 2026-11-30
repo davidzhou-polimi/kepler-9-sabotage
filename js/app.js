@@ -250,6 +250,9 @@ function render() {
   // measured, the new conversation was laid out once without its fade, which then ran in over 0.15 s at every tap)
   root.classList.add('is-drawing');
   const title0 = root.querySelector('.home-title');
+  // the words of the panel as they were, to fade out if its menu changes (lightPanel)
+  const words0 = [...root.querySelectorAll('.cs-panel .cs-pi')].filter((p) => getComputedStyle(p).visibility !== 'hidden' && getComputedStyle(p).opacity !== '0')
+    .map((p) => ({ copy: p.cloneNode(true), box: p.getBoundingClientRect() }));
   const titleBox = title0?.getBoundingClientRect();
   startClock();
   // the case that is calling has its number before ACCEPT: NOVA names her station with it (2026-11-30)
@@ -273,7 +276,7 @@ function render() {
   if (consoleOff) paintOff();
   arrive(quiet);
   reopen(before, quiet);
-  lightPanel(quiet);
+  lightPanel(quiet, words0);
   leaveTitle(title0, titleBox, before);
   openModal();
   slideTitle(titleBox);
@@ -469,8 +472,21 @@ function paintOff() {
   return { off, darks: [off?.querySelector('.cs-off-glass'), dim].filter(Boolean) };
 }
 const DARK_MS = 550; // the dark comes in as long as the line takes to close and go out
+// Switched on again, the console is always at its start, the empty console (2026-11-30: «durante un caso se faccio power
+// off dovrebbe fare power off e quando riaccendo sono nella schermata iniziale. idem se faccio poweroff in altre
+// schermate, si deve riaccendere nella home»): a case being played, or closing, or the file of one just closed, is left
+// when the console goes off; on the empty console a case left open stays as it was, to take up again
+function toStart() {
+  if (state.phase === 'home') return;
+  const keepFont = state.font;
+  state = newState();
+  state.font = keepFont;
+  theCase = null;
+  seen.clear(); arrivals.clear();
+  speech = null;
+}
 async function togglePower() {
-  if (switching || (state.phase !== 'home' && state.phase !== 'closed')) return;
+  if (switching || closing) return;
   if (consoleOff) {
     consoleOff = false;
     document.body.classList.remove('console-off');
@@ -510,6 +526,7 @@ async function togglePower() {
       await line.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).finished;
     }
   }
+  toStart();
   consoleOff = true;
   switching = false;
   document.body.classList.add('console-off');
@@ -583,14 +600,39 @@ function closeModal(then) {
 // (decided 2026-11-30: «il flash che ha lo schermo [...] ce lo vedo al caricamento della pagina, come di accensione [...]
 // quando cambiano i pulsanti invece non lo metterei» · «B · Tutte insieme»)
 let lastMenu = null;
-function lightPanel(quiet) {
+// A menu that changes (a case is accepted, a case closes) no longer flickers in: the words that were there fade out, then
+// the new ones fade in (2026-11-30: «quando si accetta un caso, i pulsanti nella barra secondaria, transizionano
+// glitchando, io vorrei che scompaiano e poi ricompaiano»). gone: the words that were lit, with their places.
+const WORDS_OUT = 220, WORDS_GAP = 120, WORDS_IN = 260;
+let wordsIn = null; // { start, menu }: when the new words began to come in, so that drawing the page again goes on with it
+function lightPanel(quiet, gone = []) {
   const panel = root.querySelector('.cs-panel');
   const menu = panel?.dataset.menu || null;
+  // (switched off, nothing on the panel lights up: its menu changes in the dark, unseen)
+  if (consoleOff) { lastMenu = menu; wordsIn = null; return; }
   if (panel && menu !== lastMenu && !still()) {
     const first = lastMenu === null;
-    if (first) panel.querySelector('.cs-panel-in')?.classList.add('win-arrive');
-    if (first || !quiet) panel.querySelectorAll('.cs-pi').forEach((p) => { p.style.animationDelay = first ? '380ms' : '0ms'; p.classList.add('btn-in'); });
+    if (first) {
+      panel.querySelector('.cs-panel-in')?.classList.add('win-arrive');
+      panel.querySelectorAll('.cs-pi').forEach((p) => { p.style.animationDelay = '380ms'; p.classList.add('btn-in'); });
+    } else if (!quiet) {
+      const pb = panel.getBoundingClientRect();
+      gone.forEach(({ copy, box }) => {
+        Object.assign(copy.style, { position: 'absolute', left: `${box.left - pb.left}px`, top: `${box.top - pb.top}px`, width: `${box.width}px`, height: `${box.height}px`, margin: '0', pointerEvents: 'none', animation: 'none' });
+        copy.removeAttribute('data-act');
+        copy.setAttribute('aria-hidden', 'true');
+        panel.append(copy);
+        copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: WORDS_OUT, fill: 'forwards' }).finished.then(() => copy.remove(), () => copy.remove());
+      });
+      wordsIn = { start: document.timeline.currentTime + (gone.length ? WORDS_OUT + WORDS_GAP : 0), menu };
+    }
   }
+  // (the new words coming in, the page drawn again meanwhile: they go on from where they were)
+  if (wordsIn && (wordsIn.menu !== menu || document.timeline.currentTime > wordsIn.start + WORDS_IN)) wordsIn = null;
+  if (panel && wordsIn) panel.querySelectorAll('.cs-pi:not([aria-hidden])').forEach((p) => {
+    const a = p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: WORDS_IN, easing: 'ease-out', fill: 'backwards' });
+    a.startTime = wordsIn.start;
+  });
   lastMenu = menu;
 }
 
@@ -822,7 +864,10 @@ function speak(quiet) {
   // (when CODE is tapped she says how the code is made; back from it with CANCEL, what was there is not written again)
   const base = `${state.code}:q${state.log.length}`;
   const key = `${base}:c${state.codeStep ? 1 : 0}`;
-  if (!speech || speech.key !== key) speech = { key, t0: quiet || (!state.codeStep && speech?.key === `${base}:c1`) ? -Infinity : now };
+  // (after a question NOVA waits a moment before answering, so that the question can be read: 2026-11-30, «nova risponde
+  // troppo velocemente non faccio in tempo a vedere che ha scritto, cioè dopo che ho fatto la domanda serve un breve delay»)
+  const asked = state.log.length > 0 && speech?.key?.startsWith(`${state.code}:q${state.log.length - 1}:`);
+  if (!speech || speech.key !== key) speech = { key, t0: quiet || (!state.codeStep && speech?.key === `${base}:c1`) ? -Infinity : asked ? now + ANSWER_WAIT : now };
   // her line about Life Support's offline sensors is written as she writes, once
   if (state.offTap) {
     offT0 ??= now;
@@ -1005,7 +1050,7 @@ const ACTIONS = {
   continue: () => { state.phase = state.resume; state.resume = null; render.quiet = true; render(); },
   quit: () => { state.quitOpen = true; again(); },
   'cancel-quit': () => closeModal(() => { state.quitOpen = false; again(); }),
-  'confirm-quit': () => closeModal(goHome),
+  'confirm-quit': () => closeModal(() => { state.quitOpen = false; togglePower(); }),
   // On a laptop NOVA and the reports are always on the screen: the keys change what stands under the meters, and
   // the key that is lit gives the place back to what rests there (the case while she writes, then the map)
   tab: (el) => {
@@ -1118,6 +1163,7 @@ const ACTIONS = {
 // name come with their usual opening (2026-11-30: «skip briefing magari non fa scattare tutto che compare all'improvviso,
 // ma fa comparire i testi scritti veloci, le finestre con la loro consueta transizione»; until then everything was there at
 // once)
+const ANSWER_WAIT = 1200; // before her answer to a question
 const SKIP_CPS = 10, SKIP_MS = 1200; // times her speed, and never longer than this however much is left
 let fast = null; // { from: the first row written fast, key: the moment of the conversation it belongs to }
 function cutBriefing() {

@@ -165,13 +165,13 @@ function desk2Shell(view, inner) {
     : k('REPORTS', 'reports') + k('MAP', 'map') + k('ASK NOVA', 'ask') + k('BRIEFING', 'briefing');
   const code = `<div class="cs-guard">${key2('CODE', 'code', { on: playing && tab === 'code', live: playing, cls: 'cs-key-red' })}</div>`;
   return `<div class="cs cs-desk2 ${powerTop ? 'pw-top' : 'pw-panel'} ${fxClass(view)}">
-    <div class="cs-top"><div class="cs-tele">${playing ? statusBar({ ...view, quit: false }) : idleStatus(view)}</div>${powerTop ? powerKey(playing, view.powerAct && !playing && view.state?.phase !== 'ending') : ''}</div>
+    <div class="cs-top"><div class="cs-tele">${playing ? statusBar({ ...view, quit: false }) : idleStatus(view)}</div>${powerTop ? powerKey(playing, view.powerAct && !playing) : ''}</div>
     ${playing && critical(view) ? `<div class="alarm-strip" role="alert">${warningIcon()}<span>OXYGEN CRITICAL // LESS&nbsp;THAN&nbsp;ONE&nbsp;MINUTE</span></div>` : ''}
     ${monitors}
     <div class="cs-deskpanel">
       <div class="cs-keys">${keys}</div>
       <div class="cs-lamps">${lamps(view)}</div>
-      <div class="cs-side">${code}${powerTop ? '' : powerKey(playing, view.powerAct && !playing && view.state?.phase !== 'ending')}</div>
+      <div class="cs-side">${code}${powerTop ? '' : powerKey(playing, view.powerAct && !playing)}</div>
     </div>
     ${playing ? modals(view) : ''}
     <div class="cs-crt" aria-hidden="true"></div>
@@ -300,8 +300,8 @@ function deckShell(view, screenFn) {
   return `<div class="cs cs-deck deck-${style} bar-${bar} ${view.barTilt ? 'bar-tilt' : ''} ${view.panelPlace ? `panel-${view.panelPlace}` : ''} ${view.ledsBy ? `leds-${view.ledsBy}` : ''} ${view.noLinkLed ? 'no-link-led' : ''} ${view.panelCells ? `cells-${view.panelCells}` : ''} ${view.keepGrille ? `grille-${view.keepGrille === 'left' ? 'left' : 'keep'}` : ''} ${view.barTrap ? `bar-trap trap-${view.barTrap}` : ''} ${view.wide ? 'is-wide' : ''} ${fxClass(view)}">
     ${style === 'pixel' ? '<div class="cs-bezel">' : ''}<div class="cs-screen"><div class="cs-scroll">${inner}</div>${view.toast ? `<div class="cs-toast" role="status">${view.toast}</div>` : ''}<div class="cs-fx" aria-hidden="true"></div></div>${style === 'pixel' ? '</div>' : ''}
     <div class="cs-bar">
-      ${bar === 'min' ? '' : `<div class="cs-instr">${view.barMeters === 'slot' && meterRead ? instr.replace('<span class="cs-grille" aria-hidden="true"></span>', meterRead) : instr}${powerKey(playing, view.powerAct && !playing && view.state?.phase !== 'ending')}</div>`}
-      <div class="cs-keyrow" style="--keys:${nKeys > 5 ? Math.ceil(nKeys / 2) : nKeys}">${keysHtml}${bar === 'min' ? powerKey(playing, view.powerAct && !playing && view.state?.phase !== 'ending') : ''}</div>
+      ${bar === 'min' ? '' : `<div class="cs-instr">${view.barMeters === 'slot' && meterRead ? instr.replace('<span class="cs-grille" aria-hidden="true"></span>', meterRead) : instr}${powerKey(playing, view.powerAct && !playing)}</div>`}
+      <div class="cs-keyrow" style="--keys:${nKeys > 5 ? Math.ceil(nKeys / 2) : nKeys}">${keysHtml}${bar === 'min' ? powerKey(playing, view.powerAct && !playing) : ''}</div>
     </div>
   </div>`;
 }
