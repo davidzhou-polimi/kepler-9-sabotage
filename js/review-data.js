@@ -5,7 +5,7 @@
 import { mountReview } from '../review/review.js';
 import { generateCase } from './generator.js';
 import { BRIEFING_DONE } from './texts.js';
-import { phone, laptop, chosen, liveState, BASE, HELD, ARCH2 } from './mocks.js';
+import { phone, laptop, chosen, liveState, BASE, HELD, ARCH2, LOG1, LOG2 } from './mocks.js';
 import { shutWindow } from './winfx.js';
 
 // the console as the game is today (js/app.js): the code from NOVA's conversation, asked about in a window, no red key
@@ -95,19 +95,42 @@ const E = { ...LONG, panelCells: 'start', keepGrille: 'left' };
 
 const problems = [
   {
-    id: 'question',
-    title: 'QUESTION al posto di NEW QUESTION',
-    text: `<p><q>perché il pulsante new question ha bordi rossi? comunque forse funziona anche scriverci solo Question invece di New question.</q></p>
-      <p>I bordi rossi erano un difetto: nell'ultimo minuto la console cambiava il colore dei pulsanti, mentre avevi deciso che le finestre non si ricolorano. Ora restano ciano; corretto nel gioco. Sulla parola, la mia posizione è sì: <b>QUESTION</b> accanto a <b>CODE</b> sono due nomi della stessa forma, una cosa che mandi a NOVA, e la riga che resta nella conversazione diventa «Question», come resta «Code». Il pulsante non deve dire «new»: ogni domanda è nuova.</p>`,
+    id: 'istruzioni',
+    title: 'Le istruzioni di una domanda le dà la console, non NOVA',
+    text: `<p><q>secondo me se pigio question, poi è l'interfaccia che mi guida a fare la domanda a nova, non è nova che mi guida a fare a nova la domanda, non avrebbe senso. quindi tap a hatch ecc. non è neva che lo dice.</q></p>
+      <p>Vale per le due righe che guidano una domanda: «Tap a hatch to ask if it opened, or a module to ask about motion.» e «Which 10 minutes?». Le parole restano quelle; cambia chi le dice. A: una riga della console, senza nome davanti, grigia e in corsivo. B: la riga di Mission Control ancora vuota la mostra in grigio, come un campo da riempire, finché non scegli. «Life Support cannot be selected…» resta di NOVA, come avevi detto. La mia posizione: B, perché le istruzioni stanno dove stai scrivendo la domanda, e la conversazione resta di due voci sole.</p>`,
     screens: [
-      shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass', noLinkLed: true })), 'Oggi: NEW QUESTION'),
-      shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass', noLinkLed: true })), 'Proposta: QUESTION', [['NEW QUESTION', 'QUESTION']]),
-      shot(L(live({ tab: 'map', askStep: 1 }, { ...E, barMeters: 'glass', noLinkLed: true })), 'Proposta: la riga che resta, «Question»', [['New question', 'Question']]),
-      shot(P(live({ tab: 'ask' }, { ...E, noLinkLed: true })), 'Proposta: telefono', [['NEW QUESTION', 'QUESTION']]),
+      shot(L(live({ tab: 'map', askStep: 1 }, { ...E, barMeters: 'glass', noLinkLed: true, hintAs: 'sys' })), 'A · Toccato QUESTION'),
+      shot(L(live({ tab: 'map', askStep: 2, draft: { kind: 'hatch', what: 'N-K', a: null, b: null } }, { ...E, barMeters: 'glass', noLinkLed: true, hintAs: 'sys' })), 'A · Scelto il portello'),
+      shot(L(live({ tab: 'map', askStep: 1 }, { ...E, barMeters: 'glass', noLinkLed: true, hintAs: 'draft' })), 'B · Toccato QUESTION'),
+      shot(L(live({ tab: 'map', askStep: 2, draft: { kind: 'hatch', what: 'N-K', a: null, b: null } }, { ...E, barMeters: 'glass', noLinkLed: true, hintAs: 'draft' })), 'B · Scelto il portello'),
+      shot(P(live({ tab: 'ask', askStep: 1 }, { ...E, noLinkLed: true, hintAs: 'draft' }), { scroll: 'bottom' }), 'B · Telefono'),
+      shot(L(live({ tab: 'map', askStep: 1 }, { ...E, barMeters: 'glass', noLinkLed: true })), 'Oggi: le dice NOVA'),
     ],
     options: [
-      { key: 'A', label: 'A · QUESTION, e «Question» nella conversazione', rec: true },
-      { key: 'B', label: 'B · NEW QUESTION, come oggi' },
+      { key: 'A', label: 'A · Una riga della console, senza nome' },
+      { key: 'B', label: 'B · Nella riga vuota di Mission Control', rec: true },
+      { key: 'C', label: 'C · NOVA, come oggi' },
+    ],
+  },
+  {
+    id: 'tasti-pannello',
+    title: 'QUESTION e CODE nel pannello, dopo l\'ossigeno',
+    text: `<p><q>altro cambiamento drastico: e se question e code finissero a destra della barra d'ossigeno? e il numero di domande rimaste lo omettiamo? anche perché nova ci ricorda già quante domande possiamo fare. altrimenti pensa a dove sarebbe meglio metterlo, nel terminale? in quale forma? lo vorrei piuttosto minimale</q></p>
+      <p>Sviluppo la tua idea, sul laptop: durante un caso il pannello ha BRIEFING e MAP, poi l'ossigeno, poi <b>QUESTION</b> e <b>CODE</b> (rosso, come era il tasto). Nella conversazione non ci sono più pulsanti: la riga di Mission Control resta vuota finché non tocchi QUESTION o CODE, poi la domanda o il codice si scrivono lì come oggi. QUESTION si spegne quando le domande sono finite, CODE quando il codice è partito. Le domande rimaste: A, non ci sono (NOVA lo dice dopo ogni risposta); B, due segni piccoli dentro QUESTION, gli stessi della finestra QUESTIONS. Sul telefono non cambia niente: il pannello ha già i quattro canali, e QUESTION e CODE restano nella conversazione. La mia posizione: B. Il numero è un'informazione che serve mentre ragioni, e dentro il tasto che lo consuma non occupa altro posto; NOVA lo dice solo dopo ogni risposta.</p>`,
+    screens: [
+      shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass', noLinkLed: true, panelKeys: 'plain' })), 'A · Durante un caso'),
+      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, panelKeys: 'plain' })), 'A · Dopo una domanda'),
+      shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass', noLinkLed: true, panelKeys: 'pips' })), 'B · Durante un caso'),
+      shot(L(live({ tab: 'map', log: LOG1 }, { ...E, barMeters: 'glass', noLinkLed: true, panelKeys: 'pips' })), 'B · Dopo una domanda: un segno spento'),
+      shot(L(live({ tab: 'map', log: LOG2 }, { ...E, barMeters: 'glass', noLinkLed: true, panelKeys: 'pips' })), 'B · Domande finite: QUESTION spento'),
+      shot(L(live({ tab: 'map', askStep: 1 }, { ...E, barMeters: 'glass', noLinkLed: true, panelKeys: 'pips' })), 'B · Toccato QUESTION'),
+      shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass', noLinkLed: true })), 'Oggi'),
+    ],
+    options: [
+      { key: 'A', label: 'A · Senza il numero delle domande' },
+      { key: 'B', label: 'B · Due segni dentro QUESTION', rec: true },
+      { key: 'C', label: 'C · No, restano nella conversazione' },
     ],
   },
 ];
@@ -122,5 +145,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30l', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (dodicesimo giro)', problems, onScreen,
+  id: 'kepler-9-2026-11-30m', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (tredicesimo giro)', problems, onScreen,
 }));

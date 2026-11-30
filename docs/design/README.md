@@ -137,3 +137,7 @@ The ninth round of the review, as it was answered. Decided: the bar stays rectan
 ## 2026-11-30-review11
 
 The tenth and eleventh rounds of the review, as they were answered, and what went into the game: the bar of E (the panel along the bar, its words on the left, the grille on the left as wide as the LEDs and the power button, the panel in the middle, no plate, no LINK LED); the panel as a little screen lighting up with a flash when the page opens and changing its menu without it, its words all together; the questions and the oxygen in the panel on a laptop, on the screen on a phone («oppure meglio, su mobile stanno sullo schermo principale»); no strip in the last minute, its red frame following the screen's corners, the buttons keeping their colours; no CREW REPORTS title and hint; the empty console's windows 14 px apart; the archive from the panel. Twelfth round, open: QUESTION in place of NEW QUESTION (his «forse»).
+
+## 2026-11-30-review13
+
+Twelfth round answered: QUESTION in place of NEW QUESTION, and «Question» left in the conversation («A · QUESTION, e «Question» nella conversazione»), in the game. Thirteenth round, open, from his words: who gives the instructions of a question («non è nova che lo dice»), a line of the console or the empty line of Mission Control; QUESTION and CODE on the panel after the oxygen, without the count of the questions left or with two small marks inside QUESTION («lo vorrei piuttosto minimale»).

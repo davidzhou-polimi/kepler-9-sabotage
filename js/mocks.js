@@ -2393,4 +2393,4 @@ root.querySelectorAll('[data-scroll]').forEach((frame) => {
 
 }
 
-export { phone, laptop, cap, chosen, liveState, BASE, HELD, ARCH2, OPENCASE, CALL };
+export { phone, laptop, cap, chosen, liveState, BASE, HELD, ARCH2, OPENCASE, CALL, LOG1, LOG2 };

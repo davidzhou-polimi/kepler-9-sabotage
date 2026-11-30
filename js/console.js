@@ -232,8 +232,18 @@ function deckShell(view, screenFn) {
         .map(([l, v]) => item(l, 'tab', v, tab === v && (!avail || avail[v]), !avail || avail[v])).join('')
       : item('CASES', 'home-tab', 'cases', !onArchive) + item('ARCHIVE', 'home-tab', 'archive', onArchive, view.archiveCount !== 0);
     // (the words stand on an inner glass: what moves is the glass, the bezel around it stays drawn)
+    // view.panelKeys (proposal, review of 2026-11-30: «e se question e code finissero a destra della barra d'ossigeno? e
+    // il numero di domande rimaste lo omettiamo? [...] altrimenti pensa a dove sarebbe meglio metterlo [...] lo vorrei
+    // piuttosto minimale»): on a laptop, during a case, QUESTION and CODE are the last keys of the panel, after the
+    // oxygen. 'plain': no count of the questions left; 'pips': two small marks inside QUESTION
+    const sendKeys = inCase && view.wide && view.panelKeys ? (() => {
+      const leftQ = MAX_QUESTIONS - state.log.length;
+      const ready = state.phase === 'play' && stage >= BRIEFING_DONE;
+      const pips = view.panelKeys === 'pips' ? `<span class="cs-pi-pips">${Array.from({ length: MAX_QUESTIONS }, (_, i) => `<i class="${i < leftQ ? 'on' : ''}"></i>`).join('')}</span>` : '';
+      return `<span class="cs-sendkeys">${item(`QUESTION${pips}`, 'ask-step', '1', (state.askStep || 0) > 0, ready && leftQ > 0)}${item('CODE', 'code-step', '1', Boolean(state.codeStep) && state.codeStep < 3, ready && !state.sentCode).replace('class="cs-pi', 'class="cs-pi cs-pi-code')}</span>`;
+    })() : '';
     const panel = `<div class="cs-panel cs-panel-${view.ledPanel}" role="group" aria-label="Console menu" data-menu="${inCase ? 'case' : 'empty'}"><div class="cs-panel-in">${menu}</div></div>`;
-    return deckShell({ ...view, ledPanel: null, panelHtml: panel }, screenFn);
+    return deckShell({ ...view, ledPanel: null, panelHtml: panel, sendKeys }, screenFn);
   }
   // view.barMeters (proposal, review of 2026-11-30: «farei mock per avere domande e ossigeno nella barra di E»): the
   // questions and the oxygen as a small readout on the bar while a case is open. 'slot': in the place of the grille, as
@@ -248,14 +258,14 @@ function deckShell(view, screenFn) {
     if (view.barMeters === 'glass') {
       return `<div class="cs-read cs-read-glass" role="group" aria-label="Questions and oxygen">
         <span class="cs-rcell cs-rcell-o2"><b>OXYGEN</b><span class="timer" data-timer>${fmtClock(view.remainingMs)}</span><span class="meter" data-meter>${Array.from({ length: 20 }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</span></span>
-        <span class="cs-rcell"><b>QUESTIONS</b><span class="pips">${Array.from({ length: MAXQ }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span><span class="status-num">${left}/${MAXQ}</span></span></div>`;
+        ${view.panelKeys ? '' : `<span class="cs-rcell"><b>QUESTIONS</b><span class="pips">${Array.from({ length: MAXQ }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span><span class="status-num">${left}/${MAXQ}</span></span>`}</div>`;
     }
     return `<div class="cs-read cs-read-${view.barMeters}" role="group" aria-label="Questions and oxygen">
       <span class="cs-rq"><b>QUESTIONS</b><span class="pips">${Array.from({ length: MAXQ }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span></span>
       <span class="cs-ro"><b>OXYGEN</b><span class="timer" data-timer>${fmtClock(view.remainingMs)}</span></span>
       <span class="meter" data-meter>${Array.from({ length: 20 }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</span></div>`;
   })();
-  const keysHtml = view.panelHtml ? (view.barMeters === 'glass' && meterRead ? view.panelHtml.replace(/<\/div><\/div>$/, `${meterRead}</div></div>`) : view.panelHtml) : `${keys}${archiveKey}${code}`;
+  const keysHtml = view.panelHtml ? (view.barMeters === 'glass' && meterRead ? view.panelHtml.replace(/<\/div><\/div>$/, `${meterRead}${view.sendKeys || ''}</div></div>`) : view.panelHtml) : `${keys}${archiveKey}${code}`;
   // on a phone the keys share one row, however many they are; from six on, two rows
   const nKeys = view.panelHtml ? 1 : (`${keys}${archiveKey}${code}`.match(/cs-key2/g) || []).length;
   const link = style === 'scifi'

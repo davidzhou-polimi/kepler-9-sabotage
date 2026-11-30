@@ -761,9 +761,19 @@ function askTerm(state, mode, detail, intro = null) {
   const reply = (intro?.reply || []).map((l) => row('nova', esc(l).replace(/ID (\d+)/g, 'ID&nbsp;$1').replace(/ (\S+)$/, '&nbsp;$1'), '', 'tl-reply')).join('');
   // (2026-11-30: «Dopo la prima lettura ci sta dire 1 more time»; the 2 questions are readings of the sensor logs)
   // (before the first reading there is nothing to add: her briefing has just said «I can read them only 2 times»)
+  // (QUESTION, decided 2026-11-30, review: «A · QUESTION, e «Question» nella conversazione»; it was NEW QUESTION)
+  // intro.keysOnBar (proposal): QUESTION and CODE are on the panel of the bar, so her conversation has no keys
+  const keys = intro?.keysOnBar ? '' : `<div class="actions">${btn('QUESTION', 'ask-step', { cls: 'btn-primary', attrs: 'data-v="1"' })}${codeBtn}</div>`;
   const quiet = (left < MAX_QUESTIONS ? row('nova', left === 1 ? 'I can read the sensor logs 1&nbsp;more&nbsp;time.' : `I can read the sensor logs ${left}&nbsp;more&nbsp;times.`) : '')
-    + row('mc', '<span class="tl-cur"></span>', `<div class="actions">${btn('NEW QUESTION', 'ask-step', { cls: 'btn-primary', attrs: 'data-v="1"' })}${codeBtn}</div>`, 'tl-draft');
+    + row('mc', '<span class="tl-cur"></span>', keys, 'tl-draft');
   const hint = 'Tap a hatch to ask if it opened, or a module to ask about motion.';
+  // intro.hintAs (proposal, review of 2026-11-30: «se pigio question, poi è l'interfaccia che mi guida a fare la domanda
+  // a nova, non è nova che mi guida [...] quindi tap a hatch ecc. non è nova che lo dice»): who gives the instructions
+  // of a question. 'sys': a line of the console, without a speaker, dim; 'draft': the empty line Mission Control writes
+  // on says it, dim, until it is filled; otherwise NOVA, as until now
+  const guide = (text, wide = '') => (intro?.hintAs === 'sys'
+    ? `<div class="tl tl-sys"><span class="tl-who"></span><div class="tl-txt">${text}</div>${wide ? `<div class="tl-wide">${wide}</div>` : ''}</div>`
+    : intro?.hintAs === 'draft' ? row('mc', `<span class="tl-ph">${text}</span><span class="tl-cur"></span>`, wide, 'tl-draft') : row('nova', text, wide));
   let live;
   // intro.codeHere (proposal, mocks only until chosen): the CODE key starts the code in her conversation
   if (intro?.codeHere) live = row('nova', 'The number of the false report, followed by the saboteur\'s ID. One attempt.') + codeLine(state);
@@ -772,7 +782,7 @@ function askTerm(state, mode, detail, intro = null) {
       + (state.codeStep >= 3 ? row('mc', `<b class="code-sent">${esc(state.sentCode)}</b>`) + reply : codeLine(state, { cancel: true, out: Boolean(intro.codeAsk) }));
   } else if (intro?.archived || (codeNova && reply)) live = reply; // the oxygen ran out, or a closed case read again: nothing more to send
   // («"Only the lockout code can still be sent." Non ha senso dirlo, tanto non è più il link il problema»)
-  else if (left <= 0) live = row('nova', 'I can\'t read the sensor logs any&nbsp;more.') + (codeNova ? row('mc', '<span class="tl-cur"></span>', `<div class="actions">${codeBtn}</div>`, 'tl-draft') : '');
+  else if (left <= 0) live = row('nova', 'I can\'t read the sensor logs any&nbsp;more.') + (codeNova && !intro?.keysOnBar ? row('mc', '<span class="tl-cur"></span>', `<div class="actions">${codeBtn}</div>`, 'tl-draft') : '');
   else if (mode === 'cmd') {
     const line = d.what
       ? esc(questionText(q)).replace(esc(place), (m) => `<b class="slot">${m}</b>`)
@@ -785,9 +795,9 @@ function askTerm(state, mode, detail, intro = null) {
     // (state.offTap: Life Support was tapped; she says its sensors are offline, and the model stays under her last line;
   // the line is David's, review of 2026-11-30: «"Life Support cannot be selected: its sensors are offline." qualcosa del genere»)
     // (once said, her line stays in the conversation while the question is being built)
-    const offline = state.offTap ? row('nova', hint) + row('nova', 'Life Support cannot be selected: its sensors are offline.', step === 1 ? model : '', 'tl-off') : '';
-    live = step === 0 ? quiet : (opens ? row('mc', 'New question') : '') + (offline || row('nova', hint, step === 1 ? model : ''))
-      + (step > 1 ? row('mc', edit(1, esc(place))) + row('nova', 'Which 10 minutes?', step === 2 ? `<div class="tw-keys">${times}</div>` : '') : '')
+    const offline = state.offTap ? (intro?.hintAs === 'draft' && step === 1 ? '' : guide(hint)) + row('nova', 'Life Support cannot be selected: its sensors are offline.', step === 1 ? model : '', 'tl-off') + (intro?.hintAs === 'draft' && step === 1 ? guide(hint) : '') : '';
+    live = step === 0 ? quiet : (opens ? row('mc', 'Question') : '') + (offline || guide(hint, step === 1 ? model : ''))
+      + (step > 1 ? row('mc', edit(1, esc(place))) + guide('Which 10 minutes?', step === 2 ? `<div class="tw-keys">${times}</div>` : '') : '')
       + (step > 2 ? row('mc', edit(2, `${fmtTime(d.a)}&ndash;${fmtTime(d.b)}`)) + row('mc', `${esc(questionText(q))}<span class="tl-cur"></span>`, send, 'tl-draft') : '');
   }
   return win('NOVA ON KEPLER-9', `<div class="term">${briefing}${past}${live}</div>`, { cls: 'win-ask win-term' });
@@ -1276,7 +1286,7 @@ export function screenLive(view) {
   //   'nova': there is no CODE key: CODE stands beside NEW QUESTION in her conversation, and she answers the code there
   //           (view.reply: her lines; 2026-11-26)
   const codeAlt = stage >= BRIEFING_DONE ? view.codeAlt || '' : '';
-  const chat = askTerm(state, 'thread', detail, { stage, c, saved: view.saved, ack: view.ack, homeAlt: view.homeAlt, heldBelow: Boolean(view.heldBelow), heldRow: Boolean(view.heldRow), next: view.nextCode, codeHere: codeAlt === 'chat' && state.tab === 'code', codeNova: codeAlt === 'nova', codeAsk: view.codeAsk, reply: view.reply, archived: Boolean(view.archived) });
+  const chat = askTerm(state, 'thread', detail, { stage, c, saved: view.saved, ack: view.ack, homeAlt: view.homeAlt, heldBelow: Boolean(view.heldBelow), heldRow: Boolean(view.heldRow), next: view.nextCode, codeHere: codeAlt === 'chat' && state.tab === 'code', codeNova: codeAlt === 'nova', codeAsk: view.codeAsk, reply: view.reply, archived: Boolean(view.archived), hintAs: view.hintAs, keysOnBar: Boolean(view.panelKeys && wide) });
   // at the start NOVA's terminal stands alone in the middle of the empty console
   if (stage < 0) {
     // view.archive (proposal, mocks only until chosen): the cases closed on this console, beside her request
