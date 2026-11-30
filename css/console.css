@@ -1232,3 +1232,13 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 }
 .console-off .cs-panel-screen { box-shadow: 0 0 0 2px #05080d, 0 0 0 5px #2a3444, 0 0 0 6px #4a586d, inset 0 0 18px rgba(0, 0, 0, 0.5); }
 .console-off .bar-tilt .cs-panel-screen { box-shadow: 0 0 0 2px #05080d, 0 -2px 0 2px #1b2330, 0 0 0 5px #2a3444, 0 1px 0 5px #4a586d, 0 2px 0 6px #10151d, inset 0 4px 6px rgba(0, 0, 0, 0.7); }
+
+/* Narrow laptops (1000 to 1140 px): the bar did not fit and the power button went out of the screen on the right (at
+   1024 px by 76 px; fixed 2026-11-30, «Yes, fix it»). The grille keeps its width, so the panel stays in the middle (its
+   decided rule): the room is found in the panel, the words narrower (BRIEFING takes 106 px) and the oxygen bar down to 7
+   notches. From 1140 px up nothing changes. */
+@media (max-width: 1139px) {
+  .panel-long.cells-start.is-wide .cs-pi { min-width: 112px; }
+  .cs-rcell .meter.is-fit[data-meter] { min-width: 46px; }
+}
+.cs-rcell .timer { flex: none; } /* (the clock never squashed under the bar) */
