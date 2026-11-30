@@ -166,3 +166,5 @@ His notes after playing, again: a key of the panel that changes the windows shut
 
 Two bars in NOVA's window while a question is built («ecco qua le doppie barre», a picture from his Chrome): the text of her conversation was a scroller of its own (`overflow-x: hidden` turns the other axis to auto), and at 150 % on Windows a pixel of rounding drew its bar; now it is clipped sideways without scrolling.
 Open, in the review: the title when a case of the archive opens («Trova un altro modo di far sparire questa dannata scritta»), the archive window that gets its height at once («si allunga super velocemente ed è brutto»), the power button on the empty console («Non so cosa dovrebbe accadere, però qualcosa»), finer oxygen notches («Sono troppo blocchi grandi questi»).
+
+Decided and in the game: when a case of the archive opens, the title goes up with the window and out of the screen, without fading («C · Sale con la finestra ed esce»); the oxygen bar has notches 4 px wide, 2 px apart, as many as it holds (about 42 at 1280, 149 at 1920, 17 on a phone), and loads in the same time as before («B · Larghe 4 px, tante quante ne stanno»).

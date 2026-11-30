@@ -181,10 +181,14 @@ function leaveTitle(old, box, before) {
     g.addEventListener('animationend', (e) => { if (e.target === g) g.remove(); });
     return;
   }
-  const nova = liveWins().find(([k]) => k === 'nova')?.[1];
-  const dy = nova && before.get('nova') ? nova.getBoundingClientRect().top - before.get('nova').top : 0;
+  // the window that rises: NOVA's when a case is accepted, the archive's when one of its cases opens
+  const [key, win] = liveWins().find(([k]) => (k === 'nova' || k === 'cases') && before.has(k)) || [];
+  const dy = win ? win.getBoundingClientRect().top - before.get(key).top : 0;
   // (the light goes out evenly over most of the movement; the movement itself is the window's, quick at first)
-  g.animate([{ opacity: 1 }, { opacity: 0, offset: 0.75 }, { opacity: 0 }], { duration: MOVE_MS, easing: 'linear', fill: 'forwards' });
+  // A case of the archive opening: the title goes up with the window and out of the screen, without fading (decided
+  // 2026-11-30, review: «C · Sale con la finestra ed esce», after «mi scompare lentamente sopra la finestra
+  // dell'archivio. Trova un altro modo di far sparire questa dannata scritta»)
+  if (key !== 'cases') g.animate([{ opacity: 1 }, { opacity: 0, offset: 0.75 }, { opacity: 0 }], { duration: MOVE_MS, easing: 'linear', fill: 'forwards' });
   g.animate([{ transform: 'none' }, { transform: `translateY(${dy}px)` }], { duration: MOVE_MS, easing: MOVE_EASE, fill: 'forwards' })
     .finished.then(() => g.remove(), () => g.remove());
 }
@@ -192,6 +196,21 @@ function leaveTitle(old, box, before) {
 // what scrolls inside the screen, besides NOVA's conversation
 const SCROLLERS = ['.cs-scroll', '.live-right', '.live-left > .win:last-child > .win-body', '.modal-inner'];
 const markScrolled = (el) => el.classList.toggle('is-scrolled', el.scrollTop > 2);
+
+// The oxygen bar: notches 4 px wide, 2 px apart, as many as it holds, lit for the share of oxygen left (decided
+// 2026-11-30, review: «B · Larghe 4 px, tante quante ne stanno», after «Sono troppo blocchi grandi questi»: 20 notches
+// were 42 px wide each on a screen of 1920, 3 px on a phone). Drawn again when the bar changes width.
+const NOTCH = 4, NOTCH_GAP = 2;
+function fitMeters() {
+  root.querySelectorAll('[data-meter]').forEach((m) => {
+    m.classList.add('is-fit');
+    const n = Math.max(1, Math.floor((m.clientWidth + NOTCH_GAP) / (NOTCH + NOTCH_GAP)));
+    if (m.children.length === n) return;
+    const on = Math.ceil(Math.max(0, remaining() / OXYGEN_MS) * n);
+    m.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('');
+  });
+}
+addEventListener('resize', fitMeters);
 
 let lastCritical = null;
 function render() {
@@ -217,6 +236,7 @@ function render() {
   root.style.setProperty('--holo-t', `${-Math.round((((performance.now() + swayShift) % 10000) + 10000) % 10000)}ms`);
   root.innerHTML = screen(view());
   layFlat(); // (before anything reads the layout, so the new model is flat from its first frame and does not tip over)
+  fitMeters();
   document.body.classList.toggle('emergency', isRed());
   // last minute: alarm frame and hazard stripes; the windows keep their colours
   document.body.classList.toggle('alarm', state.phase === 'play' && remaining() <= 60000);

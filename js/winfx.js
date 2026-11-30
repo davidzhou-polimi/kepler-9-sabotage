@@ -15,6 +15,8 @@
 // a line of text that can be tapped (a report NOVA attaches, a member's block) is still text.
 const ATOM = 'img, svg, input, select, .meter, .pips, .holo, .tl-cur, .btn, .chip, .rep-toggle, .rep-cover';
 const BAR = '.meter, .pips';
+// a bar loads in the time its lit share takes, however many notches it has (the oxygen bar fits its notches to its width)
+const barShare = (b) => b.querySelectorAll(':scope > .on').length / Math.max(1, b.children.length) * (b.matches('.pips') ? b.children.length / 20 : 1);
 // A button comes in its own way too (proposals, only where an ancestor carries one of the classes btnin-a, -b, -c:
 // the frames of the board "btnin" and ?btnin= in the game; 2026-11-26: «ma i pulsanti appaiono all'improvviso? non hai
 // pensato alle animazioni di entrata?»). The style sheet draws how; here it only gets its turn and its time: the
@@ -52,7 +54,7 @@ export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0
   const steps = roots.flatMap((r) => stepsOf(r));
   for (const s of steps) {
     if (s.text) s.ms = (s.text.nodeValue.length / cps) * 1000;
-    if (s.atom) s.ms = s.atom.matches(BAR) ? 90 + s.atom.querySelectorAll(':scope > .on').length * 22 : s.atom.matches('.holo') ? 260 : s.atom.matches('img, svg') ? 70 : s.atom.matches(KEY) ? keyMs(s.atom) : 0;
+    if (s.atom) s.ms = s.atom.matches(BAR) ? 90 + barShare(s.atom) * 440 : s.atom.matches('.holo') ? 260 : s.atom.matches('img, svg') ? 70 : s.atom.matches(KEY) ? keyMs(s.atom) : 0;
   }
   const total = steps.reduce((a, s) => a + (s.ms || 0), 0);
   const k = max && total > max ? max / total : 1;

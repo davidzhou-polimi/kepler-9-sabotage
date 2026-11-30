@@ -211,6 +211,10 @@ button { font: inherit; color: inherit; }
 .meter { display: flex; gap: 2px; flex: 1 1 auto; max-width: 260px; }
 .meter i { flex: 1; height: 14px; border: 1px solid rgba(67, 217, 210, 0.45); }
 .meter i.on { background: var(--cyan); border-color: var(--cyan); }
+/* the game's oxygen bar: notches of one width, as many as it holds (js/app.js, fitMeters) */
+.cs-deck .meter.is-fit[data-meter], .meter.is-fit[data-meter] { gap: 2px; justify-content: space-between; flex: 1 1 0; width: 0; min-width: 0; overflow: hidden; }
+.meter.is-fit i { flex: 0 0 4px; }
+.cs-rcell .meter.is-fit[data-meter] { flex: 1 1 120px; min-width: 96px; } /* (in the panel the bar keeps the room it had: 20 notches at their narrowest took 97 px) */
 .pips { display: flex; gap: 4px; }
 .pips i { width: 14px; height: 14px; border: 2px solid var(--amber); }
 .pips i.on { background: var(--amber); }
