@@ -48,7 +48,10 @@ export const BRIEFING_DONE = BRIEFING_PARTS.length;
 export const ENDINGS = {
   right: {
     title: 'Code accepted',
-    lines: ['LOCKOUT CODE RECEIVED.', 'Revoked crew ID {id}\'s access.', 'Restarting the oxygen recycler…', 'Restart holding.', 'Oxygen levels rising.', 'The crew will make it, Mission Control.', 'MISSION STATUS: SUCCESS.'],
+    // (in two beats too, a wait after the restart: 2026-11-30, «Restarting the oxygen recycler… serve un po' di attesa
+    // dopo, un po' di suspence»)
+    lines: ['LOCKOUT CODE RECEIVED.', 'Revoked crew ID {id}\'s access.', 'Restarting the oxygen recycler…'],
+    then: ['Restart holding.', 'Oxygen levels rising.', 'The crew will make it, Mission Control.', 'MISSION STATUS: SUCCESS.'],
   },
   wrong: {
     title: 'Wrong code',

@@ -7,7 +7,7 @@ export const HISTORY_STORE = 'k9-nova-games-v1';
 
 // The endings by the names docs/story.md gives them («How it ends»). A game with no ending was left: the console was
 // closed, QUIT was pressed, or another case was accepted.
-const OUTCOME = { right: 'Right code', wrong: 'Wrong code', timeout: 'Time up' };
+const OUTCOME = { right: 'Correct code', wrong: 'Wrong code', timeout: 'Time up' };
 const NOT_FINISHED = 'Not finished';
 
 const clock = (ms) => {

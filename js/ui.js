@@ -1111,7 +1111,7 @@ export function screenPlay(view) {
 export function screenEnding(view) {
   const { state } = view;
   const e = ENDINGS[state.ending];
-  const first = state.ending === 'wrong' && state.endBeat === 1;
+  const first = Boolean(e.then) && state.endBeat === 1;
   const red = state.ending !== 'right' && !first;
   const old = Boolean(view.endOld);
   const [lines1, lines2] = endingBeats(state.ending, state.sentCode);
@@ -1180,7 +1180,8 @@ const outcome = (e) => `<span class="arch-${e.ending}">${OUTCOME[e.ending]}</spa
 // endings of docs/story.md («Right code», «Wrong code»: a wrong code is carried out too, so it is not «Rejected»)
 // (2026-11-28, on «CODE_ 427 · Right»: «non è che si capisca tanto eh»: one thing per line, each with its name. The
 // outcome in the words of the cases kept on this computer, js/history.js; «CODE SENT_» is the label of the ending)
-const SHEET_OUTCOME = { right: 'Right code', wrong: 'Wrong code', timeout: 'Time up', abandoned: 'Abandoned' };
+// («Correct code», not «Right code»: 2026-11-30, «"OUTCOME_ Right code" > Correct code»; the export says the same, js/history.js)
+const SHEET_OUTCOME = { right: 'Correct code', wrong: 'Wrong code', timeout: 'Time up', abandoned: 'Abandoned' };
 // (2026-11-28, on «OUTCOME_ Time up · CODE SENT_ None · QUESTIONS SENT_ 2 of 2 · OXYGEN LEFT_ 00:00»: «se time up ovvio
 // che ossigeno 0». A row that the outcome already says is not written: when the time is up there is no oxygen left,
 // and no code was sent, so the sheet says the outcome and the questions)

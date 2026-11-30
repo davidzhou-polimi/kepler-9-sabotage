@@ -139,7 +139,7 @@ function view() {
     // a question is built on one line of Mission Control's, the sentence from the start, the part being filled lit
     // (decided 2026-11-30, «A · La frase dall'inizio»)
     askForm: 'line',
-    endKey: state.phase === 'ending' && !(state.ending === 'wrong' && state.endBeat === 1) ? 'close' : null,
+    endKey: state.phase === 'ending' && !beatOne() ? 'close' : null,
     // the file of the case that has just closed, alone; then NOVA's next call under it
     cases: onArchive ? {
       // the archive of the cases closed on this console (decided 2026-11-30): a row each, CLOSED or ABANDONED; a row
@@ -154,6 +154,9 @@ function view() {
   };
 }
 // NOVA's lines after the code, or when the oxygen is over (texts.js): a wrong code comes in two beats
+// a code sent comes in two beats, with a wait after «Restarting the oxygen recycler…»; the oxygen over, in one
+const twoBeats = () => endingBeats(state.ending, '')[1].length > 0;
+const beatOne = () => twoBeats() && state.endBeat === 1;
 const replyLines = () => { const [first, then] = endingBeats(state.ending, state.sentCode); return state.endBeat === 1 ? first : [...first, ...then]; };
 // the case that has just closed, as its file writes it
 const closedCase = () => ({ code: state.code, ending: state.ending, sent: state.sentCode, asked: state.log.length, left: remaining(), log: state.log });
@@ -755,7 +758,9 @@ function speak(quiet) {
 // beats (update 3): the code carried out, a pause, then the warning, in the red emergency state. When her last line
 // has been read the windows go out one after the other, last come first out, each closing into its line of light
 // (winfx.js), and the file of the case comes alone.
-const END_PAUSE = 1500;  // between the two beats of a wrong code
+// between the two beats of a code sent, after «Restarting the oxygen recycler…» (1500 ms for a wrong code only until
+// 2026-11-30: «serve un po' di attesa dopo, un po' di suspence»)
+const END_PAUSE = 2500;
 const OUT_GAP = 70;      // between one window going out and the next
 const CALL_AFTER = 60000; // NOVA's next call comes by itself if the incident report is never opened
 let endSpeech = null;    // { key, t0 }: the beat she is writing and when she started
@@ -772,8 +777,8 @@ function speakEnd() {
   const key = `${state.code}:e${state.endBeat}`;
   if (!endSpeech || endSpeech.key !== key) endSpeech = { key, t0: performance.now() };
   const into = performance.now() - endSpeech.t0;
-  const second = state.ending === 'wrong' && state.endBeat === 2;
-  const mine = second ? rows.slice(endingBeats('wrong', state.sentCode)[0].length) : rows;
+  const second = twoBeats() && state.endBeat === 2;
+  const mine = second ? rows.slice(endingBeats(state.ending, state.sentCode)[0].length) : rows;
   const { ms } = typeNodes(mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: into });
   // (CLOSE CASE comes when she has written her last line, lighting up as the buttons do)
   const keyRow = root.querySelector('.win-term .term > .tl-keys');
@@ -781,7 +786,7 @@ function speakEnd() {
     keyRow.style.visibility = 'hidden';
     endKeyTimer = setTimeout(() => { keyRow.style.visibility = ''; keyRow.querySelectorAll('.btn').forEach((b) => b.classList.add('btn-in')); }, ms - into);
   }
-  const first = state.ending === 'wrong' && state.endBeat === 1;
+  const first = beatOne();
   // (after her last line the console waits for CLOSE CASE, in the place of QUESTION and CODE: decided 2026-11-30, «A ·
   // CLOSE CASE», after «altrimenti non faccio in tempo a leggere»; it used to close by itself 2.2 s later)
   if (!first) return;
@@ -891,7 +896,7 @@ function endGame(kind) {
   state.askStep = 0;
   state.codeStep = kind === 'timeout' ? 0 : 3; // (3: the code is in the conversation, sent; when the time is up none was)
   if (!wideQuery.matches) state.tab = 'ask';   // on a phone her channel is the one on the screen
-  state.endBeat = kind === 'wrong' ? 1 : 2;
+  state.endBeat = endingBeats(kind, '')[1].length ? 1 : 2;
   endSpeech = null;
   render.keepScroll = true;
   render();
@@ -1006,7 +1011,7 @@ const ACTIONS = {
     scr.append(t);
     toastTimer = setTimeout(() => { t.classList.add('is-going'); setTimeout(() => t.remove(), 220); }, 2000);
   },
-  'close-case': () => { if (state.phase === 'ending' && !(state.ending === 'wrong' && state.endBeat === 1)) closeConsole(); },
+  'close-case': () => { if (state.phase === 'ending' && !beatOne()) closeConsole(); },
   // INCIDENT REPORT in the file of the closed case, and the − that closes it again; NOVA's next call comes once it
   // has been opened (2026-11-28: «e se il nuovo caso apparisse dopo aver aperto l'incident report?»)
   'file-report': () => {

@@ -34,7 +34,7 @@ test('one row per game, oldest first, with the questions, the answers, the code,
   assert.equal(rows[0], CSV_HEADER.join(','));
   assert.equal(rows.length, 4);
   const cell = (s) => (/[",]/.test(s) ? `"${s}"` : s);
-  assert.equal(rows[1], ['K9-AB12', '2026-12-06', '14:05', cell(questionText(q1)), ANSWERS.yes, cell(questionText(q2)), ANSWERS.no, '227', 'Right code', '04:15'].join(','));
+  assert.equal(rows[1], ['K9-AB12', '2026-12-06', '14:05', cell(questionText(q1)), ANSWERS.yes, cell(questionText(q2)), ANSWERS.no, '227', 'Correct code', '04:15'].join(','));
   assert.equal(rows[2], ['K9-QQ11', '2026-12-06', '14:06', '', '', '', '', '', 'Not finished', '08:32'].join(','));
   assert.equal(rows[3], ['K9-ZZ99', '2026-12-06', '15:05', cell(questionText(q2)), ANSWERS.no, '', '', '', 'Time up', '00:00'].join(','));
 });
