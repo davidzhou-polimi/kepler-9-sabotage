@@ -1946,3 +1946,11 @@ select:focus-visible { outline: 2px solid var(--cyan); }
 .file-by b { font-weight: 600; }
 .win-red .file-by { color: var(--red); }
 .arch-abandoned, .arch-row .arch-abandoned { color: var(--amber); }
+/* the case left open on one row, under NOVA's call (proposal, review of 2026-11-30) */
+.held-bar .win-body { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 6px 8px 6px 0; }
+.held-bar .btn { min-height: 36px; }
+/* The two tabs as long as the tab of every window (proposal, review of 2026-11-30: «sicuramente non queste linguette,
+   non hai ripreso la forma della linguetta che abbiamo»): the drawing «norm» measured on the tab of every window was
+   as tall and as cut, but as short as its name; here each is 214 px to where it comes down, as every tab is, and on a
+   window too narrow for two (a phone) both share its width */
+.wins-b1 .win.tabs2-game { --t1: min(214px, calc((100% - 2 * var(--ws) - var(--g)) / 2)); --t2: var(--t1); }

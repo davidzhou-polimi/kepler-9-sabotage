@@ -2007,6 +2007,21 @@ const R1130_WAY = {
   ],
 };
 
+
+const shot3 = (name, caption) => cap(caption, `<img src="docs/design/2026-11-30-review3/${name}.webp" alt="" width="720" loading="lazy" style="display:block;border:1px solid var(--line)">`);
+const R1130_ROUND3 = {
+  id: 'r1130-giro-3', title: 'Revisione, terzo giro: caso aperto, linguette, archivio, abbandonato',
+  over: '«non so, ma se invece dei pulsanti fisici "briefing e map" avessimo un piccolo pannello led lì, touch, che cambia il menu, così risolviamo i problemi una volta per tutti? comunque il caso aperto meglio sopra, se lo teniamo così, se invece roviamo il modo di compattarlo a una riga, potrebbe stare bene anche sotto?» · «sicuramente non queste linguette, non hai ripreso la forma della linguetta che abbiamo» · «se tanto lo stato è scritto nel caso, non lo mostrerei già fuori, cioè prima di aprire il caso, o quantomeno non ripeterei mission ogni volta, anche perché sono casi, non missioni: la schermata finale quando si perde, o si vince, deve riferirsi alla missione di kepler-9, ma per la console, è caso chiuso con successo o fallito.» (continua nella revisione, quarto giro)',
+  quote: '',
+  context: 'Il terzo giro com\'era, schermata per schermata. Nessuna scelta: le quattro linguette sono bocciate, il resto continua nel quarto giro.',
+  dirs: [
+    { key: 'sotto', title: 'Il caso aperto sotto la chiamata', note: '', frames: [1, 2, 3, 4].map((n) => shot3(`caso-sotto-${n}`, `Schermata ${n}`)) },
+    { key: 'linguette', title: 'Le quattro linguette (bocciate)', note: '', frames: [1, 3, 5, 7].map((n) => shot3(`linguette-${n}`, `Schermata ${n}`)) },
+    { key: 'archivio', title: 'Come si arriva all\'archivio', note: '', frames: [1, 2, 4].map((n) => shot3(`archivio-${n}`, `Schermata ${n}`)) },
+    { key: 'abbandonato', title: 'La parola per un caso abbandonato', note: '', frames: [1, 2, 3, 4].map((n) => shot3(`abbandonato-${n}`, `Schermata ${n}`)) },
+  ],
+};
+
 // ---------- page ----------
 
 // mocks.html is the archive: what is decided, done or sent back, with every round (2026-11-30: «Do not show old cases,
@@ -2016,7 +2031,7 @@ const R1130_WAY = {
 const ONLY = new URLSearchParams(location.search).get('only');
 const only = (list) => (ONLY ? list.filter((b) => ONLY.split(',').includes(b.id)) : list);
 const NOTES = only([BTN2, MAPTEXT, PORTRAITS]);
-const DECIDED = only([R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
+const DECIDED = only([R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
 const root = document.getElementById('mocks');
 if (root) {
 root.innerHTML = `

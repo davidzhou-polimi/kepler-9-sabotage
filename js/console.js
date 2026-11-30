@@ -217,8 +217,23 @@ function deckShell(view, screenFn) {
   const onArchive = view.cases?.tab === 'archive';
   const archiveKey = !view.archiveKey ? '' : (view.archiveKey === 2 ? key2('CASES', 'cases', { on: !playing && !onArchive, live: !playing, cls: 'cs-key-cases' }) : '')
     + key2('ARCHIVE', 'archive', { on: onArchive, live: !playing, cls: 'cs-key-archive' });
+  // view.ledPanel (proposal, review of 2026-11-30: «se invece dei pulsanti fisici "briefing e map" avessimo un piccolo
+  // pannello led lì, touch, che cambia il menu, così risolviamo i problemi una volta per tutti?»): the keys of the
+  // channels become one small touch panel of light on the bar, whose menu changes with what the console is doing:
+  // during a case the channels, on the empty console CASES and ARCHIVE. 'row': one line of words, the one chosen
+  // lit in full; 'cells': each word in a lit cell of its own
+  if (view.ledPanel) {
+    const item = (label, act, v, on, live = true) => `<button type="button" class="cs-pi ${on ? 'is-on' : ''}" ${live ? `data-act="${act}" data-v="${v}"` : 'disabled'} aria-pressed="${on}">${label}</button>`;
+    const menu = playing
+      ? (view.wide ? [['BRIEFING', 'briefing'], ['MAP', 'map']] : [['REPORTS', 'reports'], ['MAP', 'map'], ['NOVA', 'ask'], ['BRIEFING', 'briefing']])
+        .map(([l, v]) => item(l, 'tab', v, tab === v && (!avail || avail[v]), !avail || avail[v])).join('')
+      : item('CASES', 'home-tab', 'cases', !onArchive) + item('ARCHIVE', 'home-tab', 'archive', onArchive);
+    const panel = `<div class="cs-panel cs-panel-${view.ledPanel}" role="group" aria-label="Console menu">${menu}</div>`;
+    return deckShell({ ...view, ledPanel: null, panelHtml: panel }, screenFn);
+  }
+  const keysHtml = view.panelHtml || `${keys}${archiveKey}${code}`;
   // on a phone the keys share one row, however many they are; from six on, two rows
-  const nKeys = (`${keys}${archiveKey}${code}`.match(/cs-key2/g) || []).length;
+  const nKeys = view.panelHtml ? 1 : (`${keys}${archiveKey}${code}`.match(/cs-key2/g) || []).length;
   const link = style === 'scifi'
     ? '<span class="cs-link"><span class="cs-o2-label">LINK</span><span class="cs-link-bars"><i class="on"></i><i class="on is-flick"></i><i></i><i></i><i></i></span></span>'
     : '<span class="cs-link"><span class="cs-gauge"><i></i></span><span class="cs-o2-label">LINK</span></span>';
@@ -241,7 +256,7 @@ function deckShell(view, screenFn) {
     ${style === 'pixel' ? '<div class="cs-bezel">' : ''}<div class="cs-screen"><div class="cs-scroll">${inner}</div><div class="cs-fx" aria-hidden="true"></div></div>${style === 'pixel' ? '</div>' : ''}
     <div class="cs-bar">
       ${bar === 'min' ? '' : `<div class="cs-instr">${instr}${powerKey(playing)}</div>`}
-      <div class="cs-keyrow" style="--keys:${nKeys > 5 ? Math.ceil(nKeys / 2) : nKeys}">${keys}${archiveKey}${code}${bar === 'min' ? powerKey(playing) : ''}</div>
+      <div class="cs-keyrow" style="--keys:${nKeys > 5 ? Math.ceil(nKeys / 2) : nKeys}">${keysHtml}${bar === 'min' ? powerKey(playing) : ''}</div>
     </div>
   </div>`;
 }

@@ -776,3 +776,30 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .cs-deck.deck-pixel:not(.is-wide) .cs-power-px { width: calc(7 * var(--px) * 1.5); height: calc(7 * var(--px) * 1.5); }
 /* the alarm of the last minute keeps to the glass */
 .alarm .deck-pixel .cs-screen::after { box-shadow: inset 0 0 0 calc(2 * var(--px)) var(--red), inset 0 0 160px 24px rgba(228, 91, 97, 0.5); }
+
+/* ---------- the menu as a small touch panel of light (proposal, review of 2026-11-30) ---------- */
+/* «se invece dei pulsanti fisici "briefing e map" avessimo un piccolo pannello led lì, touch, che cambia il menu»:
+   a recessed dark glass on the bar, where the keys were; its words are lit like the console's LEDs */
+.cs-panel {
+  order: 1; display: flex; align-items: stretch; min-height: 52px; padding: 5px; border-radius: 4px; background: #03060a;
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px #0b1119;
+}
+.cs-pi {
+  display: grid; place-items: center; min-width: 96px; padding: 4px 14px 2px; border: 0; background: none; cursor: pointer;
+  font-family: var(--fd), 'IBM Plex Mono', monospace; font-size: calc(var(--ds) * 18px); line-height: 1; letter-spacing: 0.06em;
+  color: rgba(67, 217, 210, 0.42);
+}
+.cs-pi:hover, .cs-pi:focus-visible { color: var(--star); outline: none; }
+.cs-pi:disabled { color: rgba(67, 217, 210, 0.14); cursor: default; }
+/* row: the words in one line, the one chosen lit in full */
+.cs-panel-row .cs-pi.is-on { color: var(--deep); background: var(--cyan); box-shadow: 0 0 12px rgba(67, 217, 210, 0.55); }
+.cs-panel-row .cs-pi + .cs-pi { box-shadow: -1px 0 0 rgba(67, 217, 210, 0.12); }
+.cs-panel-row .cs-pi.is-on, .cs-panel-row .cs-pi.is-on + .cs-pi { box-shadow: 0 0 12px rgba(67, 217, 210, 0.55); }
+.cs-panel-row .cs-pi.is-on + .cs-pi:not(.is-on) { box-shadow: none; }
+/* cells: each word in a lit cell, the one chosen brighter and framed */
+.cs-panel-cells { gap: 4px; }
+.cs-panel-cells .cs-pi { background: #08121b; box-shadow: inset 0 0 0 1px rgba(67, 217, 210, 0.16); }
+.cs-panel-cells .cs-pi.is-on { color: var(--cyan); background: rgba(67, 217, 210, 0.14); box-shadow: inset 0 0 0 1px var(--cyan), 0 0 10px rgba(67, 217, 210, 0.35); text-shadow: 0 0 6px rgba(67, 217, 210, 0.8); }
+.cs-deck:not(.is-wide) .cs-panel { width: 100%; }
+.cs-deck:not(.is-wide) .cs-pi { flex: 1; min-width: 0; padding: 4px 4px 2px; font-size: calc(var(--ds) * clamp(12px, 3.6cqi, 16px)); }
