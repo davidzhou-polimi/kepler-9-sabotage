@@ -50,11 +50,12 @@ const HOLO_MS = 1700; // the hologram goes on building while the text after it i
 //   grow: what is not written yet takes no room, so that what holds it gets longer as it is written (NOVA's conversation:
 //         2026-11-30, «si dovrebbe allungare lo scroll man mano che scrive, invece ora prepara subito lo spazio in cui ci
 //         andrà il testo»); follow: the scroller kept at its last line while it grows, if it was there
-export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0, cursor = false, onDone = null, grow = false, follow = null } = {}) {
+//   pause: ms to wait after a root before the next one is written (her lines: the time to read the one just written)
+export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0, cursor = false, onDone = null, grow = false, follow = null, pause = null } = {}) {
   roots = roots.filter(Boolean);
   if (!roots.length) { onDone?.(); return { ms: 0, stop() {} }; }
   running.get(roots[0])?.();
-  const steps = roots.flatMap((r) => stepsOf(r));
+  const steps = roots.flatMap((r, i) => stepsOf(r).map((s) => ({ ...s, root: i })));
   for (const s of steps) {
     if (s.text) s.ms = (s.text.nodeValue.length / cps) * 1000;
     if (s.atom) s.ms = s.atom.matches(BAR) ? 90 + barShare(s.atom) * 440 : s.atom.matches('.holo') ? 260 : s.atom.matches('img, svg') ? 70 : s.atom.matches(KEY) ? keyMs(s.atom) : 0;
@@ -62,7 +63,11 @@ export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0
   const total = steps.reduce((a, s) => a + (s.ms || 0), 0);
   const k = max && total > max ? max / total : 1;
   let end = 0;
-  for (const s of steps) { s.at = end; s.ms = (s.ms || 0) * k; end += s.ms; }
+  let prev = 0;
+  for (const s of steps) {
+    if (pause && s.root !== prev) { end += pause(roots[prev]) || 0; prev = s.root; }
+    s.at = end; s.ms = (s.ms || 0) * k; end += s.ms;
+  }
   for (const s of steps) if (s.atom && s.atom.matches('.holo')) end = Math.max(end, s.at + HOLO_MS);
   if (still() || offset >= end) {
     // nothing to animate: with reduced motion the next thing still waits the time the typing would have taken

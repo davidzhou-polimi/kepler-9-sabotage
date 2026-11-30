@@ -274,14 +274,15 @@ function render() {
   void root.offsetHeight; // (the styles with the fade in place, before transitions are allowed again)
   root.classList.remove('is-drawing');
   if (consoleOff) paintOff();
-  arrive(quiet);
+  const resumed = render.resumed; render.resumed = false;
+  arrive(quiet, resumed);
   reopen(before, quiet);
   lightPanel(quiet, words0);
   leaveTitle(title0, titleBox, before);
   openModal();
   slideTitle(titleBox);
   glide(before);
-  speak(quiet);
+  speak(quiet || resumed);
   speakEnd();
   typeIn(root);
   if (typing) focusCode();
@@ -319,7 +320,7 @@ const winKey = (w) => (w.matches('.win-term') ? 'nova' : w.matches('.win-held') 
   : w.matches('.win-cases, .win-archive') ? 'cases' : w.matches('.win-code') ? 'code' : w.matches('.win-questions') ? 'questions' : w.matches('.win-oxygen') ? 'oxygen'
     : w.matches('.win-report') ? `report-${w.querySelector('[data-p]')?.dataset.p}` : null);
 
-function arrive(quiet) {
+function arrive(quiet, resumed = false) {
   const live = root.querySelector('.screen-live');
   if (!live) return;
   const now = performance.now();
@@ -348,7 +349,10 @@ function arrive(quiet) {
     // The reports come one at a time (2026-11-25: «i report vorrei che compaiano uno alla volta»): while NOVA attaches
     // them, each when she starts writing its name; otherwise (a phone, the first time REPORTS shows them) in a row
     let wait = 0;
-    if (fresh && key.startsWith('report-')) {
+    // (a case taken up again: her window first, then what she names in her briefing, in its order: the case notes and
+    // the map, the reports one after the other, the questions and the oxygen)
+    if (fresh && resumed) wait = key === 'nova' ? 0 : key.startsWith('report-') ? 300 + (nth++) * 240 : ['questions', 'oxygen'].includes(key) ? 1300 : 150;
+    else if (fresh && key.startsWith('report-')) {
       wait = said?.id === 'reports' && writing ? PACE.lead + ((4 + said.text.length + nth * 20) / NOVA_CPS) * 1000 : nth * 240;
       nth += 1;
     }
@@ -356,7 +360,8 @@ function arrive(quiet) {
       w.classList.add('win-arrive');
       w.style.animationDelay = `${-Math.round(into)}ms`;
       // her request is written at the speed of her writing, not filled in like a file
-      const speech = key === 'nova' ? { cps: NOVA_CPS, max: 0, cursor: true } : {};
+      // (a case taken up again: her conversation is there already, written fast with the rest)
+      const speech = key === 'nova' && !resumed ? { cps: NOVA_CPS, max: 0, cursor: true } : {};
       // the case notes are Mission Control's: the window opens with its title, each note is written on its own (below)
       return OPEN_MS + typeWindow(w, { ...speech, titleOnly: key === 'notes', offset: Math.max(0, into - OPEN_MS) }).ms;
     }, wait);
@@ -884,7 +889,7 @@ function speak(quiet) {
   // (after SKIP BRIEFING: the rest of the briefing, fast, until the conversation goes on)
   if (fast && (fast.key ??= speech.key) !== speech.key) fast = null;
   if (fast) { typeNodes(rows.slice(fast.from), { cps: NOVA_CPS * SKIP_CPS, max: SKIP_MS, cursor: true, offset: now - speech.t0, ...growing() }); return; }
-  typeNodes(mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: now - speech.t0, ...growing() });
+  typeNodes(mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: now - speech.t0, pause: readPause, ...growing() });
 }
 
 // ---------- NOVA closes the case ----------
@@ -918,7 +923,7 @@ function speakEnd() {
   const into = performance.now() - endSpeech.t0;
   const second = twoBeats() && state.endBeat === 2;
   const mine = second ? rows.slice(endingBeats(state.ending, state.sentCode)[0].length) : rows;
-  const { ms } = typeNodes(mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: into, ...growing() });
+  const { ms } = typeNodes(mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: into, pause: readPause, ...growing() });
   // (CLOSE CASE comes when she has written her last line, lighting up as the buttons do)
   const keyRow = root.querySelector('.win-term .term > .tl-keys');
   // (until then it takes no room: the conversation gets longer only with what she writes)
@@ -1054,7 +1059,10 @@ const ACTIONS = {
   ack: () => { state.hold = false; state.stage += 1; again(); }, // COPY after one of her lines (?pace=c)
   skip: () => cutBriefing(), // SKIP BRIEFING, on Mission Control's line while she writes
   home: goHome,
-  continue: () => { state.phase = state.resume; state.resume = null; render.quiet = true; render(); },
+  // CONTINUE: the case comes back as a case that starts, its windows opening one after the other and written, her
+  // conversation written fast, not again at her pace (2026-11-30: «se riprendo un caso aperto, le finestre esistono già, non
+  // compaiono come quando avvio un caso nuovo»; until then it was there at once)
+  continue: () => { state.phase = state.resume; state.resume = null; seen.clear(); arrivals.clear(); render.resumed = true; render(); },
   quit: () => { state.quitOpen = true; again(); },
   'cancel-quit': () => closeModal(() => { state.quitOpen = false; again(); }),
   'confirm-quit': () => closeModal(() => { state.quitOpen = false; togglePower(); }),
@@ -1177,6 +1185,10 @@ const replyWait = () => 700 + Math.random() * 900;
 // her conversation gets longer as she writes, and stays at its last line (2026-11-30: «si dovrebbe allungare lo scroll man
 // mano che scrive, invece ora prepara subito lo spazio in cui ci andrà il testo»)
 const growing = () => ({ grow: true, follow: root.querySelector('.win-term .win-body') });
+// after each of her lines in a reply, the time to read it before the next one comes, as in her briefing (2026-11-30: «per
+// ogni risposta di nova, potresti applicare quella cosa che fai nel briefing? quindi delay della durata della frase per
+// leggere?»); what follows a line of hers, the keys under it included, waits as long
+const readPause = (row) => (row.matches('.tl-nova, .tl-reply') ? (row.querySelector('.tl-txt')?.textContent.length || 0) * (PACE.read || 14) + BEAT : 0);
 const SKIP_CPS = 10, SKIP_MS = 1200; // times her speed, and never longer than this however much is left
 let fast = null; // { from: the first row written fast, key: the moment of the conversation it belongs to }
 function cutBriefing() {
