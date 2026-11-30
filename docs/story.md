@@ -83,7 +83,7 @@ After the ending, the console shows what really happened in that case:
 
 ## The saboteur
 
-Any of the four can be the saboteur, and it changes from case to case. Only the solution says how the rival company got them:
+Any of the four can be the saboteur, and it changes from case to case. On a console, the saboteurs of the last two cases come up at a third of the chance of the others, never ruled out, so the same name does not keep coming back and the last culprit is never a sure clue (agreed 2026-11-30). Only the solution says how the rival company got them:
 - a human was paid by the rival company;
 - ECHO-7 was hacked by the rival company from outside the station.
 

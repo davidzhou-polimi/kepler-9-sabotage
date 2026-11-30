@@ -1,5 +1,5 @@
 // NOVA: game state, events, timer, persistence, developer tools.
-import { generateCase, randomCode, normalizeCode, answer, checkCode, PEOPLE, HATCH_NAME } from './generator.js';
+import { generateCase, nextCode, normalizeCode, answer, checkCode, PEOPLE, HATCH_NAME } from './generator.js';
 import { BRIEFING_PARTS, BRIEFING_DONE, codeFlagText, endingBeats } from './texts.js';
 import { screen, newState, liveSide, fmtClock, MAX_QUESTIONS, OXYGEN_MS, esc } from './ui.js';
 import { initFontSwitch } from './fonts.js';
@@ -107,6 +107,11 @@ function archiveList() {
     .filter((g) => !(live && g.at === state.startedAt && g.code === state.code))
     .map((g) => ({ code: g.code, ending: g.ending || 'abandoned', sent: g.sent, asked: (g.log || []).length, left: g.left, log: g.log || [], at: g.at }))
     .sort((x, y) => y.at - x.at);
+}
+// the codes of the last cases on this console, newest first: the one being played, then the archive (for nextCode)
+function recentCodes() {
+  const kept = loadGames().sort((x, y) => y.at - x.at).map((g) => g.code);
+  return state.code && kept[0] !== state.code ? [state.code, ...kept] : kept;
 }
 function view() {
   const closed = state.phase === 'closed';
@@ -232,7 +237,7 @@ function render() {
   const titleBox = title0?.getBoundingClientRect();
   startClock();
   // the case that is calling has its number before ACCEPT: NOVA names her station with it (2026-11-30)
-  if (!state.nextCode) state.nextCode = randomCode();
+  if (!state.nextCode) state.nextCode = nextCode(recentCodes());
   // the model sways on the page's clock, not from the moment it was drawn: drawing it again leaves it where it was
   root.style.setProperty('--holo-t', `${-Math.round((((performance.now() + swayShift) % 10000) + 10000) % 10000)}ms`);
   root.innerHTML = screen(view());
@@ -837,7 +842,7 @@ function newGame(code) {
   const calling = state.nextCode;
   state = newState();
   state.font = keepFont;
-  state.code = code || calling || randomCode();
+  state.code = code || calling || nextCode(recentCodes());
   state.startedAt = Date.now(); // (the date and time of the game in the export)
   theCase = generateCase(state.code);
   // (the oxygen does not run yet: it starts with the line in which NOVA says it does, see startClock)

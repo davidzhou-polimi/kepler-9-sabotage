@@ -53,6 +53,25 @@ export function randomCode(rand = Math.random) {
   return `K9-${s}`;
 }
 
+/**
+ * The code of the next case on a console. The culprits of the last cases come up less often but are never ruled out
+ * (2026-11-30: «forse è da rivedere le probabilità con cui escano gli stessi colpevoli [...] 5 casi e prima c'è Do Yoon
+ * [...] di nuovo Do Yoon [...] di nuovo Do Yoon»; «Yes, do it» to: the culprits of the last two cases at a third of the
+ * chance of the others). Drawn at random, 3 of 5 cases with the same culprit came 41 times in 100; this way 17. Never
+ * ruled out, so the last culprit is never a sure clue. recent: the codes of the last cases, newest first.
+ */
+export function nextCode(recent = [], rand = Math.random) {
+  const last = new Set(recent.slice(0, 2).map((k) => generateCase(k).sab));
+  const w = CREW.map((p) => (last.has(p) ? 1 / 3 : 1));
+  let x = rand() * w.reduce((a, b) => a + b, 0);
+  const target = CREW.find((p, i) => (x -= w[i]) < 0) || CREW[CREW.length - 1];
+  for (let i = 0; i < 400; i++) {
+    const code = randomCode(rand);
+    if (generateCase(code).sab === target) return code;
+  }
+  return randomCode(rand);
+}
+
 /** Accepts "K9-4F7Q", "4f7q", " k9 4F7Q ". Returns the canonical code or null. */
 export function normalizeCode(input) {
   const s = String(input || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^K9/, '');

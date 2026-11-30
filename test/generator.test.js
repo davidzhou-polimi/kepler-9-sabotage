@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CREW, CODE_ALPHABET, HATCH_OF, QUESTIONS, generateCase, analyze, ask, answer, prng, randomCode, normalizeCode, solve,
-  clashPairs, trapQuestions, fmtTime, GRID, QUESTION_WINDOW, STORIES, checkCode, PEOPLE,
+  clashPairs, trapQuestions, fmtTime, GRID, QUESTION_WINDOW, STORIES, checkCode, PEOPLE, nextCode,
 } from '../js/generator.js';
 import { renderReport, solutionText, codeFlagText, endingBeats, BRIEFING_PARTS } from '../js/texts.js';
 
@@ -249,4 +249,21 @@ test('update 3: NOVA says why she needs the code; the endings name the ID locked
     }
     assert.ok(solutionText(c, { sent: wrong }).happened.includes(`${PEOPLE[p].short} was locked out by mistake.`));
   }
+});
+
+test('the culprits of the last two cases come up at a third of the chance of the others, never ruled out', () => {
+  const r = prng('culprits');
+  const a = generateCase('K9-AAAA').sab;
+  let b = a, k = 0, codeB;
+  while (b === a) { codeB = randomCode(r); b = generateCase(codeB).sab; k += 1; }
+  const n = 6000, count = Object.fromEntries(CREW.map((p) => [p, 0]));
+  for (let i = 0; i < n; i++) count[generateCase(nextCode([codeB, 'K9-AAAA', 'K9-ZZZZ'], r)).sab] += 1;
+  for (const p of CREW) {
+    const expect = p === a || p === b ? 0.125 : 0.375; // (1/3) / (2/3 + 2) and 1 / (2/3 + 2)
+    assert.ok(Math.abs(count[p] / n - expect) < 0.025, `${p}: ${count[p] / n}`);
+  }
+  // with no case before, all four alike
+  const free = Object.fromEntries(CREW.map((p) => [p, 0]));
+  for (let i = 0; i < 4000; i++) free[generateCase(nextCode([], r)).sab] += 1;
+  for (const p of CREW) assert.ok(Math.abs(free[p] / 4000 - 0.25) < 0.03);
 });
