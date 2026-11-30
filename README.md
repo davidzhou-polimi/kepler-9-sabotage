@@ -53,6 +53,12 @@ The second one draws every screen of the game on 300 cases (the request, each li
 
 Generates 3,000 seeded cases, as the game does (`CASES=10000 node --test` for more), and checks on each one: exactly one false report; exactly 2 suspects, who are the one pair of reports that can't both be true; that pair is a precise accusation against a plain denial; every question window is 10 minutes long; solvable with 2 questions, and the decisive question really separates the two; a confirmation trap about each suspect; every text renders without leftovers and without sensor data. It also prints the distributions: saboteur, liar form (accusing or denying, overall and per saboteur), report number, story (and liar form within each), saboteur in the Cargo Bay, visits.
 
+When the console's hardware changes (the frame of the monitor, the bar, its keys and lamps), write it again into `index.html`, with the site served locally, so that a browser that has never opened the console sees it with the first paint:
+
+```bash
+node tools/shell.mjs
+```
+
 ## Publish on GitHub Pages
 
 ```bash

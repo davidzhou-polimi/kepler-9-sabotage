@@ -18,8 +18,23 @@
   <link rel="stylesheet" href="css/console.css">
 </head>
 <body class="btns-b btns-d wins-b1 btnin-a">
-  <div id="app"></div>
-  <!-- the frame of the monitor and the bar, drawn at once from the copy the last visit kept (js/app.js, keepShell) -->
+  <!-- the frame of the monitor and the bar are there with the first paint: written here by tools/shell.mjs for a browser
+       that has never opened the console, replaced at once by the copy the last visit kept (js/app.js, keepShell) -->
+  <div id="app" class="is-booting"><!-- shell:start --><div class="boot boot-wide"><div class="cs cs-deck deck-retro bar-leds bar-tilt panel-long leds-power no-link-led cells-start grille-left  is-wide fx-crt">
+    <div class="cs-screen"><div class="cs-fx" aria-hidden="true"></div></div>
+    <div class="cs-bar">
+      <div class="cs-instr"><span class="cs-leds led-b" aria-hidden="true"><span class="cs-led2 led-alarm "><i></i>ALARM</span><span class="cs-led2 led-pwr is-on"><i></i>PWR</span></span><span class="cs-grille" aria-hidden="true"></span><span class="cs-plate"><i></i><b>MISSION CONTROL</b><i></i></span><button type="button" class="cs-power" data-act="power" aria-label="Power">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5V12"></path><path d="M7.2 7.4A7.5 7.5 0 1 0 16.8 7.4"></path></svg><i class="cs-power-px" aria-hidden="true"></i></button></div>
+      <div class="cs-keyrow" style="--keys:1"><div class="cs-panel cs-panel-screen" role="group" aria-label="Console menu" data-menu="empty"><div class="cs-panel-in win-arrive"></div></div></div>
+    </div>
+  </div></div><div class="boot boot-narrow"><div class="cs cs-deck deck-retro bar-leds bar-tilt panel-long leds-power no-link-led cells-start grille-left   fx-crt">
+    <div class="cs-screen"><div class="cs-fx" aria-hidden="true"></div></div>
+    <div class="cs-bar">
+      <div class="cs-instr"><span class="cs-leds led-b" aria-hidden="true"><span class="cs-led2 led-alarm "><i></i>ALARM</span><span class="cs-led2 led-pwr is-on"><i></i>PWR</span></span><span class="cs-grille" aria-hidden="true"></span><span class="cs-plate"><i></i><b>MISSION CONTROL</b><i></i></span><button type="button" class="cs-power" data-act="power" aria-label="Power">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5V12"></path><path d="M7.2 7.4A7.5 7.5 0 1 0 16.8 7.4"></path></svg><i class="cs-power-px" aria-hidden="true"></i></button></div>
+      <div class="cs-keyrow" style="--keys:1"><div class="cs-panel cs-panel-screen" role="group" aria-label="Console menu" data-menu="empty"><div class="cs-panel-in win-arrive"></div></div></div>
+    </div>
+  </div></div><!-- shell:end --></div>
   <script>try { var a = document.getElementById('app'), s = localStorage.getItem('k9-shell-1-' + (matchMedia('(min-width: 1000px)').matches ? 'wide' : 'narrow')); if (s) { a.innerHTML = s; a.classList.add('is-booting'); } } catch (e) {}</script>
   <noscript>NOVA needs JavaScript to run.</noscript>
   <script type="module" src="js/app.js"></script>

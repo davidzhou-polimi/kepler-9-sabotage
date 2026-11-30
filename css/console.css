@@ -1251,3 +1251,7 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
    the bar with its keys and lamps; what is written waits for the fonts */
 .is-booting .cs-screen > :not(.cs-fx), .is-booting .cs-pi, .is-booting .cs-read { visibility: hidden; }
 .is-booting .cs-led2 { color: transparent; }
+/* the two consoles written into index.html (tools/shell.mjs): the laptop's or the phone's, as js/app.js's wideQuery */
+.boot { display: contents; }
+@media (min-width: 1000px) { .boot-narrow { display: none; } }
+@media (max-width: 999.98px) { .boot-wide { display: none; } }
