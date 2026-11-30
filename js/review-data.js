@@ -51,13 +51,13 @@ const statusV = (status, extra = {}) => home({ cases: { style: 'link', tab: 'arc
 // the panel at the page's opening: its glass lights up as a window opens, with its flash, inside its bezel, and its words
 // light up one after the other (2026-11-30: «il flash che ha lo schermo [...] ce lo vedo al caricamento della pagina,
 // come di accensione»)
-const powerOn = (el) => {
+const powerOn = (el, together = false) => {
   const glass = el.querySelector('.cs-panel-in');
   if (!glass || glass.dataset.busy) return;
   glass.dataset.busy = '1';
   glass.classList.remove('win-arrive'); void glass.offsetWidth;
   glass.classList.add('win-arrive');
-  glass.querySelectorAll('.cs-pi').forEach((p, i) => { p.classList.remove('btn-in'); void p.offsetWidth; p.style.animationDelay = `${380 + i * 120}ms`; p.classList.add('btn-in'); });
+  glass.querySelectorAll('.cs-pi').forEach((p, i) => { p.classList.remove('btn-in'); void p.offsetWidth; p.style.animationDelay = `${380 + (together ? 0 : i * 120)}ms`; p.classList.add('btn-in'); });
   setTimeout(() => { glass.classList.remove('win-arrive'); delete glass.dataset.busy; }, 1600);
 };
 // a case closes: the windows go one after the other, last come first out, in the way of the proposal (kind a, b, c);
@@ -78,7 +78,7 @@ const shutAll = (el, kind) => {
   setTimeout(() => {
     if (!glass) return;
     glass.innerHTML = MENU_EMPTY.map((l, i) => `<button type="button" class="cs-pi ${i === 0 ? 'is-on' : ''}">${l}</button>`).join('');
-    glass.querySelectorAll('.cs-pi').forEach((p, i) => { p.style.animationDelay = `${120 + i * 120}ms`; p.classList.add('btn-in'); });
+    glass.querySelectorAll('.cs-pi').forEach((p) => { p.style.animationDelay = '120ms'; p.classList.add('btn-in'); });
   }, after);
   setTimeout(() => {
     wins.forEach((w) => w.classList.remove(`shut-${kind}`, 'shut-b'));
@@ -87,20 +87,60 @@ const shutAll = (el, kind) => {
   }, after + 2200);
 };
 const shotPlay = (html, caption, play) => ({ html, caption, play });
-const PANEL = { ledPanel: 'screen', barTilt: true, panelPlace: 'center' };
-const SHUT = { a: 'Il contenuto sparisce, poi la cornice si chiude nella sua riga', b: 'Sparisce tutto insieme, di colpo', c: 'Il contenuto sparisce, poi la cornice si arrotola fino al titolo' };
+const PANEL = { ledPanel: 'screen', barTilt: true, panelPlace: 'left' };
+const archV = (extra = {}) => statusV('closed', extra);
 
 const problems = [
   {
-    id: 'pannello',
-    title: 'Il pannello: nella barra sul laptop, sotto lo schermo sul telefono',
-    text: `<p><q>io intendevo solo su mobile, su desktop rimane inline, magari centrato? prova a mettere a destra della targhetta i led, al centro il display menu, targhetta e le righe a sinistra, non ti so dire l'ordine, fai come ha più senso</q> · <q>nell'animazione del pannello non c'è il bordo del pannello</q> · <q>sui pulsanti, lo smusso, non riprende l'outline?</q> · <q>il display su tutta la barra, in mobile, invece, fa scomparire gli altri elementi.</q></p>
-      <p>Sul laptop: a sinistra la griglia e la targhetta, al centro il pannello, a destra i LED e l'accensione. Così la targhetta, il pezzo fisso, sta con la griglia, e le spie con il pulsante che accende. Sul telefono il pannello ha la sua riga sotto lo schermo, e sotto restano griglia, LED e accensione (il difetto era mio: la riga del pannello si prendeva tutta l'altezza). Ora il bordo resta durante l'accensione, perché si accende solo il vetro dentro, e gli angoli smussati hanno il loro contorno. Guarda l'accensione nel primo riquadro.</p>`,
+    id: 'led',
+    title: 'Sul laptop: il pannello a sinistra, e i LED',
+    text: `<p><q>su desktop, tienei pannello extra a sinistra. la targhetta non ricordo per cosa era stata aggiunta... i led teniamo vicino al poweronoff o come prima?</q></p>
+      <p>Il pannello torna a sinistra, dove c'erano i tasti. La targhetta: il 2026-11-24 hai scelto la barra <q>B, le spie con la griglia e la targhetta</q>; era una scritta MISSION CONTROL sulla barra, e il 2026-11-25 l'ho rifatta come una targhetta avvitata, dopo <q>questa parte della macchina non mi convince</q>. Non fa niente: è il nome della console, come su un apparecchio vero. Sui LED la mia posizione è B, vicino all'accensione: PWR è la spia di quel pulsante, e a destra restano insieme le cose accese. Gli angoli smussati ora hanno il contorno anche sulla voce scelta: la regola della voce scelta ridisegnava lo sfondo e perdeva le diagonali (l'ho misurato ingrandito 5 volte).</p>`,
     screens: [
-      shotPlay(L(live({ tab: 'map' }, PANEL)), 'Laptop: all\'apertura della pagina il pannello si accende', powerOn),
-      shot(L(empty(undefined, PANEL)), 'Laptop: console vuota'),
-      shotPlay(P(live({ tab: 'ask' }, PANEL)), 'Telefono: all\'apertura della pagina', powerOn),
-      shot(P(empty(undefined, PANEL)), 'Telefono: console vuota'),
+      shot(L(live({ tab: 'map' }, PANEL)), 'A · Come prima: griglia e LED dopo il pannello, targhetta e accensione a destra'),
+      shot(L(live({ tab: 'map' }, { ...PANEL, ledsBy: 'power' })), 'B · I LED vicino all\'accensione'),
+      shot(L(empty(undefined, { ...PANEL, ledsBy: 'power' })), 'B · Console vuota'),
+      shot(P(live({ tab: 'ask' }, PANEL)), 'Telefono, com\'è deciso: il pannello sotto lo schermo'),
+    ],
+    options: [
+      { key: 'A', label: 'A · LED come prima' },
+      { key: 'B', label: 'B · LED vicino all\'accensione', rec: true },
+    ],
+  },
+  {
+    id: 'accensione',
+    title: 'Come si accendono le voci del pannello',
+    text: `<p><q>per la comparsa dei pulsanti prova anche a far comparire tutti insieme, altrimenti troppa roba</q></p>
+      <p>All'apertura della pagina il vetro del pannello si accende con il suo lampo, dentro la cornice; poi le voci. A: una dopo l'altra, com'era. B: tutte insieme. La mia posizione: B, perché il pannello è un oggetto solo e così si accende in un gesto.</p>`,
+    screens: [
+      shotPlay(L(live({ tab: 'map' }, { ...PANEL, ledsBy: 'power' })), 'A · Una dopo l\'altra', (el) => powerOn(el, false)),
+      shotPlay(L(live({ tab: 'map' }, { ...PANEL, ledsBy: 'power' })), 'B · Tutte insieme', (el) => powerOn(el, true)),
+      shotPlay(P(live({ tab: 'ask' }, PANEL)), 'B · Telefono', (el) => powerOn(el, true)),
+    ],
+    options: [
+      { key: 'A', label: 'A · Una dopo l\'altra' },
+      { key: 'B', label: 'B · Tutte insieme', rec: true },
+    ],
+  },
+  {
+    id: 'chiusura',
+    title: 'La chiusura A, con la cornice intera',
+    text: `<p><q>chiusura è meglio A, ma rimane il fatto che si vede solo il bordo destro e sinistro, top e bottom sono tagliati</q></p>
+      <p>Prima la cornice veniva tagliata dall'alto e dal basso, quindi restavano solo i lati. Ora è la cornice stessa che si abbassa verso la sua riga, con i quattro lati sempre disegnati; il contenuto sparisce di colpo come prima, e le voci del pannello spariscono e si accendono quelle nuove, tutte insieme.</p>`,
+    screens: [shotPlay(L(live({ tab: 'map' }, { ...PANEL, ledsBy: 'power' })), 'A · Un caso si chiude', (el) => shutAll(el, 'a'))],
+    options: [
+      { key: 'A', label: 'A · Così', rec: true },
+      { key: 'B', label: 'B · Da correggere (scrivi cosa nei commenti)' },
+    ],
+  },
+  {
+    id: 'scheda',
+    title: 'La scheda: i colori, e il caso abbandonato',
+    text: `<p><q>closed magari rosso se missione fallita, e successful del colore di successo, non ricordo qual è</q> · <q>se ho abbandonato un caso, quasi sicuramente è failed la missione... c'era un timer dell'ossigeno voglio dire</q></p>
+      <p>Il colore del successo nella console è il ciano: è quello di MISSION SUCCESSFUL. Quindi CLOSED è ciano se la missione è riuscita e rosso se è fallita; ABANDONED è rosso, perché la missione di un caso abbandonato è fallita, e dentro MISSION OUTCOME_ dice Failed. Anche il pulsante INCIDENT REPORT è rosso quando la missione è fallita.</p>`,
+    screens: [
+      shot(L(archV()), 'L\'archivio'),
+      shot(L(archV({ expand: ABANDONED.code, docs: [] })), 'Il caso abbandonato, aperto'),
     ],
     options: [
       { key: 'A', label: 'A · Così', rec: true },
@@ -108,31 +148,17 @@ const problems = [
     ],
   },
   {
-    id: 'chiusura',
-    title: 'Una chiusura netta',
-    text: `<p><q>un po' lento, poi sembra che ci sia qualcosa di invisibile che li nasconde, non è il contenuto che sparisce, e poi la finestra si restringe. poi non ha senso sui testi... impegnati a fare questa cosa bene</q> · <q>B orrendo</q> · <q>C carino ma non ha senso, io voglio una chiusura netta, non glitch.</q></p>
-      <p>Il brief, dalle tue frasi: netta, veloce, il contenuto che sparisce davvero (non coperto), niente lampi e niente sfarfallii. In tutte e tre il contenuto di una finestra sparisce in un colpo solo, e le finestre vanno via una ogni 70 millesimi, l'ultima arrivata per prima; nel pannello le voci spariscono di colpo e si accendono quelle nuove. Cambia solo la cornice: A si chiude nella sua riga in 0,14 s; B sparisce con il contenuto; C si arrotola fino al titolo in 0,14 s. Prima le sei chiusure duravano quasi il doppio. La mia posizione: A, perché è l'apertura al contrario senza il lampo, e il testo non viene mai tagliato.</p>`,
-    screens: ['a', 'b', 'c'].map((k) => shotPlay(L(live({ tab: 'map' }, PANEL)), `${k.toUpperCase()} · ${SHUT[k]}`, (el) => shutAll(el, k))),
-    options: [
-      { key: 'A', label: `A · ${SHUT.a}`, rec: true },
-      { key: 'B', label: `B · ${SHUT.b}` },
-      { key: 'C', label: `C · ${SHUT.c}` },
-    ],
-  },
-  {
-    id: 'scheda',
-    title: 'La scheda: CLOSED o ABANDONED sulla riga',
-    text: `<p><q>c'è ancora ripetizione tra case e mission, dicono la stessa cosa: come risolviamo. diciamo che se vogliamo la linea del case, può essere solo closed o abandoned no?</q></p>
-      <p>Sviluppo la tua: sulla riga del caso solo CLOSED o ABANDONED, che è lo stato del caso; dentro, MISSION OUTCOME_ dice com'è andata la missione: Successful o Failed. Per l'abbandonato «Unknown» resta una parola mia, da approvare. La mia posizione: A.</p>`,
+    id: 'rapporto',
+    title: 'Il rapporto sull\'incidente, nell\'archivio',
+    text: `<p><q>sul pulsante incident report dell'archivio, io ricordavo in realtà che non c'era più e che si mostrava il report direttamente?</q></p>
+      <p>Nelle fonti non c'è: il 2026-11-30 hai scelto <q>A · La riga si apre sul posto, la finestra si allunga</q>, dove sotto la riga c'erano la scheda, i quattro rapporti e il pulsante INCIDENT REPORT. Sviluppo la tua idea: aprendo un caso, il rapporto sull'incidente è già scritto sotto i quattro rapporti, senza pulsante. La mia posizione: A. Nell'archivio si apre un caso proprio per rileggere cosa è successo; costa che la finestra diventa lunga e scorre subito.</p>`,
     screens: [
-      shot(L(statusV('closed')), 'L\'archivio'),
-      shot(L(statusV('closed', { expand: ARCH2[0].code, docs: [] })), 'Un caso riuscito, aperto'),
-      shot(L(statusV('closed', { expand: ARCH2[1].code, docs: [] })), 'Un caso fallito, aperto'),
-      shot(L(statusV('closed', { expand: ABANDONED.code, docs: [] })), 'Il caso abbandonato, aperto'),
+      shot(L(archV({ expand: ARCH2[1].code, docs: [], reportDirect: true })), 'A · Il rapporto già scritto (la finestra scorre)'),
+      shot(L(archV({ expand: ARCH2[1].code, docs: [] })), 'B · Con il pulsante, com\'era'),
     ],
     options: [
-      { key: 'A', label: 'A · CLOSED o ABANDONED fuori, MISSION OUTCOME_ dentro', rec: true },
-      { key: 'B', label: 'B · Da correggere (scrivi cosa nei commenti)' },
+      { key: 'A', label: 'A · Il rapporto già scritto, senza pulsante', rec: true },
+      { key: 'B', label: 'B · Dietro il pulsante INCIDENT REPORT' },
     ],
   },
 ];
@@ -147,5 +173,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30g', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (settimo giro)', problems, onScreen,
+  id: 'kepler-9-2026-11-30h', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (ottavo giro)', problems, onScreen,
 }));

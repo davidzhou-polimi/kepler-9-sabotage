@@ -2069,6 +2069,21 @@ const R1130_ROUND6 = {
   ],
 };
 
+
+const shot7 = (name, caption) => cap(caption, `<img src="docs/design/2026-11-30-review7/${name}.webp" alt="" width="720" loading="lazy" style="display:block;border:1px solid var(--line)">`);
+const R1130_ROUND7 = {
+  id: 'r1130-giro-7', title: 'Revisione, settimo giro: pannello al centro, chiusura netta, CLOSED o ABANDONED',
+  decided: 'sul telefono il pannello sotto lo schermo; la chiusura A, da correggere', chosen: [],
+  answer: '«ma non hai risolto nulla» (gli angoli della voce scelta) · «per la comparsa dei pulsanti prova anche a far comparire tutti insieme, altrimenti troppa roba» · «su desktop, tienei pannello extra a sinistra. la targhetta non ricordo per cosa era stata aggiunta... i led teniamo vicino al poweronoff o come prima?» · «su mobile va bene il nuovo layout» · «chiusura è meglio A, ma rimane il fatto che si vede solo il bordo destro e sinistro, top e bottom sono tagliati» · «closed magari rosso se missione fallita, e successful del colore di successo, non ricordo qual è» · «sul pulsante incident report dell\'archivio, io ricordavo in realtà che non c\'era più e che si mostrava il report direttamente?» · «se ho abbandonato un caso, quasi sicuramente è failed la missione... c\'era un timer dell\'ossigeno voglio dire»',
+  quote: '',
+  context: 'Il settimo giro com\'era, schermata per schermata (i riquadri del pannello e della chiusura sono presi a metà delle loro animazioni). Continua nell\'ottavo giro.',
+  dirs: [
+    { key: 'pannello', title: 'Il pannello al centro della barra sul laptop; sul telefono sotto lo schermo (scelto)', note: '', frames: [2, 4].map((n) => shot7(`pannello-${n}`, `Schermata ${n}`)) },
+    { key: 'chiusura', title: 'Chiusura netta: A, B, C', note: '', frames: [1, 2, 3].map((n) => shot7(`chiusura-${n}`, `Schermata ${n}`)) },
+    { key: 'scheda', title: 'CLOSED o ABANDONED sulla riga', note: '', frames: [1, 4].map((n) => shot7(`scheda-${n}`, `Schermata ${n}`)) },
+  ],
+};
+
 // ---------- page ----------
 
 // mocks.html is the archive: what is decided, done or sent back, with every round (2026-11-30: «Do not show old cases,
@@ -2078,7 +2093,7 @@ const R1130_ROUND6 = {
 const ONLY = new URLSearchParams(location.search).get('only');
 const only = (list) => (ONLY ? list.filter((b) => ONLY.split(',').includes(b.id)) : list);
 const NOTES = only([BTN2, MAPTEXT, PORTRAITS]);
-const DECIDED = only([R1130_ROUND6, R1130_ROUND5, R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
+const DECIDED = only([R1130_ROUND7, R1130_ROUND6, R1130_ROUND5, R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
 const root = document.getElementById('mocks');
 if (root) {
 root.innerHTML = `

@@ -887,10 +887,12 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .cs-panel-in { flex: 1; display: flex; align-items: stretch; gap: inherit; min-width: 0; }
 /* the cut corners keep their outline: the diagonal is as thick as the straight sides look («sui pulsanti, lo smusso, non
    riprende l'outline? quindi agli angoli manca l'outline, almeno di quello selezionato») */
-.cs-panel-screen .cs-pi {
+/* (measured at 5x, 2026-11-30, after «ma non hai risolto nulla»: the chosen word lost its diagonals, because the rule of the
+   chosen word set the whole background and dropped them; every word now draws them, the chosen one too) */
+.cs-panel-screen .cs-pi, .cs-panel-screen .cs-pi.is-on {
   background:
-    linear-gradient(135deg, transparent 5.2px, var(--bc) 5.2px 6.9px, transparent 6.9px) top left / 14px 14px no-repeat,
-    linear-gradient(315deg, transparent 5.2px, var(--bc) 5.2px 6.9px, transparent 6.9px) bottom right / 14px 14px no-repeat,
+    linear-gradient(135deg, transparent 5.3px, var(--bc) 5.3px 6.8px, transparent 6.8px) top left / 14px 14px no-repeat,
+    linear-gradient(315deg, transparent 5.3px, var(--bc) 5.3px 6.8px, transparent 6.8px) bottom right / 14px 14px no-repeat,
     var(--bg);
 }
 /* panel-center: on a laptop the panel stays on the bar, in the middle; the grille and the plate on its left, the LEDs and
@@ -903,7 +905,7 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .panel-center.is-wide .cs-leds { order: 4; }
 .panel-center.is-wide .cs-power { order: 5; }
 .panel-center.is-wide .cs-pi { min-width: 120px; }
-.panel-center:not(.is-wide) .cs-keyrow { order: -1; }
+:is(.panel-center, .panel-left):not(.is-wide) .cs-keyrow { order: -1; }
 /* the plate stays on a laptop narrower than 1180 px when the panel is in the middle: the grille gives way first */
 @container (max-width: 1180px) { .panel-center.is-wide .cs-plate { display: inline-flex; } .panel-center.is-wide .cs-grille { flex-basis: 60px; } }
 
@@ -914,9 +916,18 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
      shut-b: the frame goes with it, at once
      shut-c: the empty frame rolls up to its title, in 0.14 s, and goes */
 .shut-a > *, .shut-c > .win-body { visibility: hidden; }
-.shut-a { animation: shut-a 0.14s cubic-bezier(0.55, 0, 0.9, 0.4) both; }
-@keyframes shut-a { 0% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(50% 0 50% 0); } }
+.shut-a { animation: shut-a 0.14s cubic-bezier(0.55, 0, 0.9, 0.4) both; transform-origin: 50% 50%; }
+/* (the empty frame itself gets lower, its four sides all drawn, down to its line: 2026-11-30, «si vede solo il bordo
+   destro e sinistro, top e bottom sono tagliati», when the frame was cut instead) */
+@keyframes shut-a { 0% { transform: none; opacity: 1; } 99% { transform: scaleY(0.02); opacity: 1; } 100% { transform: scaleY(0.02); opacity: 0; } }
 .shut-b { visibility: hidden; }
 .shut-c { animation: shut-c 0.14s cubic-bezier(0.55, 0, 0.9, 0.4) both; }
 @keyframes shut-c { 0% { clip-path: inset(0 0 0 0); } 99% { clip-path: inset(0 0 calc(100% - 38px) 0); } 100% { clip-path: inset(0 0 100% 0); } }
 @media (prefers-reduced-motion: reduce) { .shut-a, .shut-c { animation: none !important; visibility: hidden; } }
+
+/* Eighth round (review of 2026-11-30): on a laptop the panel is on the left of the bar, where the keys were («su desktop,
+   tieni il pannello extra a sinistra»); leds-power: the LEDs beside the power button, the plate before them («i led
+   teniamo vicino al poweronoff o come prima?») */
+.panel-left.is-wide .cs-panel { order: 1; }
+.leds-power.is-wide .cs-leds { order: 5; }
+.leds-power.is-wide .cs-power { order: 6; }

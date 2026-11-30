@@ -1110,7 +1110,7 @@ const CASE_SHORT = { right: 'SUCCESSFUL', wrong: 'FAILED', timeout: 'FAILED', ab
 // the outcome of the mission itself, inside the sheet, when the row outside says the case's (2026-11-30: «sulla riga case,
 // c'è l'outcome del caso, dentro, mission outcome, riferito alla missione in sé»; Unknown: a case left, whose crew the
 // console never heard of again: a proposal)
-const MISSION_OUTCOME = { right: 'Successful', wrong: 'Failed', timeout: 'Failed', abandoned: 'Unknown' };
+const MISSION_OUTCOME = { right: 'Successful', wrong: 'Failed', timeout: 'Failed', abandoned: 'Failed' }; // (abandoned: «se ho abbandonato un caso, quasi sicuramente è failed la missione... c'era un timer dell'ossigeno»)
 //   status: the sheet starts with STATUS_ (the archive's row then says nothing)
 //   outcome: false when the archive's row already says it (2026-11-30, «l'outcome del caso è già fuori, non serve ripetere»)
 const fileSum = (e, { status = false, outcome = true } = {}) => `<dl class="notes file-sum">
@@ -1154,18 +1154,22 @@ export function casesPanel(k) {
   const caseId = (code) => `<b class="case-id">CASE ${esc(code)}</b>`;
   const list = () => `<div class="term arch">${archive.map((e) => {
     const isOpen = expand === e.code;
-    const line = `<button type="button" class="att arch-row" data-act="archive-case" data-code="${esc(e.code)}" aria-expanded="${isOpen}"><span>${isOpen ? '&minus;' : '+'} CASE ${esc(e.code)}</span>${k.status === 'inside' ? '' : k.status === 'closed' ? `<span class="arch-${e.ending === 'abandoned' ? 'abandoned' : 'closed'}">${e.ending === 'abandoned' ? 'ABANDONED' : 'CLOSED'}</span>` : k.status === 'short' || k.status === 'mission' ? `<span class="arch-${e.ending}">${CASE_SHORT[e.ending]}</span>` : outcome(e)}</button>`;
+    const line = `<button type="button" class="att arch-row" data-act="archive-case" data-code="${esc(e.code)}" aria-expanded="${isOpen}"><span>${isOpen ? '&minus;' : '+'} CASE ${esc(e.code)}</span>${k.status === 'inside' ? '' : k.status === 'closed' ? `<span class="arch-${e.ending === 'right' ? 'right' : 'wrong'}">${e.ending === 'abandoned' ? 'ABANDONED' : 'CLOSED'}</span>` : k.status === 'short' || k.status === 'mission' ? `<span class="arch-${e.ending}">${CASE_SHORT[e.ending]}</span>` : outcome(e)}</button>`;
     const sum = fileSum(e, { status: k.status === 'inside', outcome: k.status === 'mission' || k.status === 'closed' ? 'mission' : k.status !== 'short' });
     if (!isOpen) return line;
     // k.docs (second round): under the row, what the file of the case holds: the sheet, the four reports as lines,
     // and the incident report, which opens there too (before, in a window over the screen)
     if (k.docs) {
-      const foot = k.report
+      // k.reportDirect (proposal, review of 2026-11-30: «sul pulsante incident report dell'archivio, io ricordavo in realtà
+      // che non c'era più e che si mostrava il report direttamente?»): the incident report is written under the reports, no button
+      const foot = k.reportDirect
+        ? `<div class="file-report">${incidentBody(k.fileC, { log: e.log || [], sentCode: e.sent })}</div>`
+        : k.report
         ? `<div class="file-report">${incidentBody(k.fileC, { log: e.log || [], sentCode: e.sent })}</div><div class="rep-foot"><button type="button" class="rep-toggle" data-act="file-report" aria-expanded="true" aria-label="Close the incident report">&minus;</button></div>`
-        : `<div class="actions">${btn('INCIDENT REPORT', 'file-report', { cls: e.ending === 'wrong' || e.ending === 'timeout' ? 'btn-danger' : 'btn-primary' })}</div>`;
+        : `<div class="actions">${btn('INCIDENT REPORT', 'file-report', { cls: e.ending === 'right' ? 'btn-primary' : 'btn-danger' })}</div>`;
       return `${line}<div class="arch-open">${sum}${fileDocs(k.fileC, k.docs, k.docStyle)}${foot}</div>`;
     }
-    return `${line}<div class="arch-open">${fileSum(e)}<div class="actions">${btn('INCIDENT REPORT', 'file-report', { cls: e.ending === 'wrong' || e.ending === 'timeout' ? 'btn-danger' : 'btn-primary' })}</div></div>`;
+    return `${line}<div class="arch-open">${fileSum(e)}<div class="actions">${btn('INCIDENT REPORT', 'file-report', { cls: e.ending === 'right' ? 'btn-primary' : 'btn-danger' })}</div></div>`;
   }).join('')}</div>`;
   // 'tabs2' (2026-11-28: «proverei anche una finestra con due linguette, e selezionando la linguetta cambia il
   // contenuto»): one window with two tabs, CASES and ARCHIVE; the one chosen is open onto what is inside
