@@ -3,7 +3,8 @@
 // game's own, drawn by the same functions as the game and the archive (js/mocks.js); where a proposal changes only a
 // text, the screen of today is drawn and that text is changed on it (fix()).
 import { mountReview } from '../review/review.js';
-import { phone, laptop, chosen, liveState, BASE, HELD, ARCH2 } from './mocks.js';
+import { generateCase } from './generator.js';
+import { phone, laptop, chosen, liveState, BASE, HELD, ARCH2, OPENCASE, CALL } from './mocks.js';
 
 // the console as the game is today (js/app.js): the code from NOVA's conversation, asked about in a window, no red key
 const game = (extra = {}) => chosen({ codeAlt: 'nova', noCodeKey: true, codeAsk: 'modal', ...extra });
@@ -36,40 +37,78 @@ function reveal(el, text) {
 }
 const shot = (html, caption, changes = [], then = null) => ({ html, caption, after: (el) => { fix(el, changes); then?.(el); } });
 
+// the four drawings of the window with two tabs, as they were (2026-11-28; the first one, two low bumps with a notch,
+// is only in the frozen image docs/design/2026-11-28-tabs/02-inbox2.webp)
+const TABS = [['cut', 'Una linguetta tagliata da una diagonale'], ['trap', 'Due trapezi adiacenti'], ['norm', 'Due linguette del gioco'], ['tall', 'La linguetta del gioco, alta quanto il nome']];
+const tabsK = (tabs, tab = 'cases') => ({ style: 'tabs2', tabs, tab, open: OPENCASE, incoming: CALL, archive: ARCH2 });
+// a case left open when a new one was accepted, in the archive (the word is the proposal of this round)
+const ABANDONED = { code: 'K9-QT3N', ending: 'abandoned', sent: null, asked: 1, left: 0, log: [] };
+const ARCH3 = [ARCH2[0], ABANDONED, ...ARCH2.slice(1)];
+const abandonedV = (extra = {}) => home({ cases: { style: 'link', tab: 'archive', archive: ARCH3, fileC: generateCase(ABANDONED.code), ...extra } });
+const wordB = [['MISSION ABANDONED', 'CASE ABANDONED']];
+
 const problems = [
   {
-    id: 'archivio',
-    title: 'Come si arriva all\'archivio, senza tasti',
-    text: `<p><q>non mi piace nessuno dei due, ho paura che aggiungere tasti interferisca poi col gioco vero, perché archivio è una cosa estra, fuori dal gioco. map e reports sono funzioni primarie.</q></p>
-      <p>Il brief è il tuo: niente tasti, e l'archivio fuori dal gioco, solo a console vuota, mai durante un caso. Tre modi, dal più visibile al meno. La mia posizione: A, una riga sola, che chi gioca nota solo se la cerca. Le linguette e i tasti sono nell'archivio delle tavole.</p>`,
+    id: 'caso-sotto',
+    title: 'Il caso aperto sotto la chiamata di NOVA',
+    text: `<p><q>forse il caso esistente in corso lo imagino sotto quello Nova on Kepler-9</q></p>
+      <p>Sviluppo la tua idea: la chiamata di NOVA in alto, il caso lasciato aperto sotto, ridotto alla striscia di oggi. Oggi è il contrario. La mia posizione: A, la tua. La chiamata è la cosa nuova a cui rispondere, e il caso aperto resta lì per chi ricarica la pagina per sbaglio.</p>`,
     screens: [
-      shot(L(home({ saved: HELD, cases: { style: 'link', archive: ARCH2 } })), 'A · Laptop: «ARCHIVE · 4» a destra del titolo della chiamata'),
-      shot(L(home({ saved: HELD, cases: { style: 'link', tab: 'archive', archive: ARCH2 } })), 'A · Toccato: l\'archivio al posto della chiamata, «CASES» per tornare'),
-      shot(P(home({ saved: HELD, cases: { style: 'link', archive: ARCH2 } })), 'A · Telefono'),
-      shot(L(home({ saved: HELD, cases: { style: 'stack', archive: ARCH2 } })), 'B · Laptop: l\'archivio chiuso, sotto la chiamata'),
-      shot(L(home({ saved: HELD, cases: { style: 'stack', archive: ARCH2, fold: true } })), 'B · L\'archivio aperto sul posto (la colonna scorre)'),
-      shot(P(home({ saved: HELD, cases: { style: 'stack', archive: ARCH2 } })), 'B · Telefono'),
-      shot(L(home({ saved: HELD })), 'C · La console vuota come oggi: l\'archivio non c\'è'),
+      shot(L(home({ saved: HELD, heldBelow: true })), 'A · Laptop: la chiamata sopra, il caso aperto sotto'),
+      shot(P(home({ saved: HELD, heldBelow: true })), 'A · Telefono'),
+      shot(L(home({ saved: HELD })), 'B · Oggi: il caso aperto sopra'),
+      shot(P(home({ saved: HELD })), 'B · Oggi, telefono'),
     ],
     options: [
-      { key: 'A', label: 'A · Una riga, «ARCHIVE · 4», nella finestra della chiamata', rec: true, note: 'Solo a console vuota. L\'archivio prende il posto della chiamata; «CASES» torna indietro.' },
-      { key: 'B', label: 'B · L\'archivio come striscia chiusa sotto la chiamata', note: 'Si apre sul posto, come un rapporto. Una finestra in più sulla console vuota.' },
-      { key: 'C', label: 'C · Solo negli strumenti di sviluppo', note: 'Chi gioca non lo vede mai; lo apre chi gestisce la console, accanto a «Export CSV».' },
+      { key: 'A', label: 'A · Il caso aperto sotto la chiamata', rec: true, note: 'La tua idea.' },
+      { key: 'B', label: 'B · Sopra, come oggi' },
     ],
   },
   {
-    id: 'caso-aperto',
-    title: 'Il caso aperto, quando ne accetti uno nuovo',
-    text: `<p><q>considerando che teniamo un caso aperto solo per permettere a ricariche della pagina accidentali, di riprendere il gioco, se avvii un gioco nuovo, il caso vecchio non lo puoi più riprendere, cosa cambia tra entrare nell'archivio o solo nell'export?</q></p>
-      <p>Alla tua domanda: per chi gioca, solo se il caso abbandonato compare nell'elenco dell'archivio. Nell'export c'è comunque, come «Not finished». Nell'archivio comparirebbe con un esito che non ha avuto, oppure con un esito nuovo, «Not finished», da scrivere anche nella scheda del caso.</p>
-      <p>La mia posizione: B. Con la tua lettura (il caso aperto serve solo a riprendere dopo una ricarica) non c'è niente da archiviare: si perde, come oggi, e resta solo nell'export.</p>`,
+    id: 'linguette',
+    title: 'Le linguette: quale si avvicina di più',
+    text: `<p><q>quella cosa delle linguette perché non è più stata fatta?</q></p>
+      <p>Perché il 2026-11-28 hai scritto <q>le linguette bocciamo, orrende</q>, e l'ho letto come un no all'idea, non a quel disegno. Ne ho fatti quattro, tutti bocciati: prima di un quinto mi serve sapere cosa non andava. Qui ci sono i quattro disegni, ognuno con CASES e con ARCHIVE. Scegli quello che si avvicina di più e scrivi nei commenti cosa cambieresti; se non va nessuno, scegli «Nessuna». Non ho una posizione: è il brief che mi manca.</p>`,
+    screens: TABS.flatMap(([k, name], i) => [
+      shot(L(home({ cases: tabsK(k) })), `${'ABCD'[i]} · ${name}: CASES`),
+      shot(P(home({ cases: tabsK(k, 'archive') })), `${'ABCD'[i]} · ${name}: ARCHIVE, telefono`),
+    ]),
+    options: [
+      ...TABS.map(([k, name], i) => ({ key: 'ABCD'[i], label: `${'ABCD'[i]} · ${name}` })),
+      { key: 'E', label: 'E · Nessuna: le linguette no' },
+    ],
+  },
+  {
+    id: 'archivio',
+    title: 'Come si arriva all\'archivio, senza tasti',
+    text: `<p><q>B no, perché aggiunge troppe finestre</q></p>
+      <p>Restano A e C, e le linguette se dal problema prima ne esce un disegno che va. Qui A è disegnata con il caso aperto sotto la chiamata, come nella tua idea. La mia posizione: A.</p>`,
     screens: [
-      shot(L(home({ saved: HELD })), 'Laptop: il caso aperto e la chiamata nuova'),
-      shot(P(home({ saved: HELD })), 'Telefono'),
+      shot(L(home({ saved: HELD, heldBelow: true, cases: { style: 'link', archive: ARCH2 } })), 'A · Laptop: «ARCHIVE · 4» a destra del titolo della chiamata'),
+      shot(L(home({ saved: HELD, heldBelow: true, cases: { style: 'link', tab: 'archive', archive: ARCH2 } })), 'A · Toccato: l\'archivio al posto della chiamata, «CASES» per tornare'),
+      shot(P(home({ saved: HELD, heldBelow: true, cases: { style: 'link', archive: ARCH2 } })), 'A · Telefono'),
+      shot(L(home({ saved: HELD, heldBelow: true })), 'C · La console vuota senza archivio'),
     ],
     options: [
-      { key: 'A', label: 'A · Entra nell\'archivio, come «Not finished»', note: 'Un esito in più nell\'elenco e nella scheda del caso.' },
-      { key: 'B', label: 'B · Si perde, come oggi, e resta nell\'export', rec: true, note: 'Nell\'archivio solo i casi chiusi da un codice o dal tempo.' },
+      { key: 'A', label: 'A · Una riga, «ARCHIVE · 4», nella finestra della chiamata', rec: true, note: 'Solo a console vuota. L\'archivio prende il posto della chiamata; «CASES» torna indietro.' },
+      { key: 'C', label: 'C · Solo negli strumenti di sviluppo', note: 'Chi gioca non lo vede mai.' },
+      { key: 'L', label: 'L · Le linguette, con il disegno del problema prima' },
+    ],
+  },
+  {
+    id: 'abbandonato',
+    title: 'La parola per un caso abbandonato',
+    text: `<p><q>bah terrei abbandonato come stato nuovo, e ci sta</q></p>
+      <p>Un caso lasciato aperto quando ne accetti uno nuovo entra nell'archivio come abbandonato. Nella riga e in cima alla scheda, la parola accanto a MISSION SUCCESSFUL e MISSION FAILED; nella scheda <b>OUTCOME_ Abandoned</b>, accanto a «Right code», «Wrong code», «Time up», e poi solo le domande, come per il tempo scaduto. Il colore è l'ambra, perché il caso non è finito né bene né male. La mia posizione: A, perché sta nella stessa colonna degli altri esiti e si legge come loro.</p>`,
+    screens: [
+      shot(L(abandonedV()), 'A · L\'archivio'),
+      shot(L(abandonedV({ expand: ABANDONED.code, docs: [] })), 'A · La riga aperta'),
+      shot(L(abandonedV()), 'B · L\'archivio', wordB),
+      shot(L(abandonedV({ expand: ABANDONED.code, docs: [] })), 'B · La riga aperta', wordB),
+    ],
+    options: [
+      { key: 'A', label: 'A · «MISSION ABANDONED»', rec: true, note: 'Come MISSION SUCCESSFUL e MISSION FAILED.' },
+      { key: 'B', label: 'B · «CASE ABANDONED»', note: 'Come il segno CASE CLOSED.' },
     ],
   },
 ];
@@ -84,5 +123,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30b', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (secondo giro)', problems, onScreen,
+  id: 'kepler-9-2026-11-30c', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (terzo giro)', problems, onScreen,
 }));

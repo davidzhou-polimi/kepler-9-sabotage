@@ -1984,6 +1984,29 @@ const R1130_EMPTY = {
   ],
 };
 
+
+const R1130_HELD = {
+  id: 'r1130-caso-aperto', title: 'Il caso aperto, quando ne accetti uno nuovo (revisione)',
+  decided: 'A, entra nell\'archivio, come stato nuovo: abbandonato', chosen: 'A', answer: 'A · Entra nell\'archivio, come «Not finished» · «bah terrei abbandonato come stato nuovo, e ci sta»',
+  quote: '«considerando che teniamo un caso aperto solo per permettere a ricariche della pagina accidentali, di riprendere il gioco, se avvii un gioco nuovo, il caso vecchio non lo puoi più riprendere, cosa cambia tra entrare nell\'archivio o solo nell\'export?»',
+  context: 'Un caso lasciato aperto quando ne accetti uno nuovo entra nell\'archivio con un esito suo, abbandonato; la parola è nel terzo giro della revisione. Si costruisce con l\'archivio nel gioco. Le immagini sono la revisione com\'era (primo giro).',
+  dirs: [
+    { key: 'A', title: 'A · Entra nell\'archivio', note: '', frames: [1, 2].map((n) => shotOf(`caso-aperto-${n}`, `Revisione, schermata ${n}`)) },
+    { key: 'B', title: 'B · Si perde, come oggi, e resta nell\'export', note: '', frames: [] },
+  ],
+};
+const R1130_WAY = {
+  id: 'r1130-archivio-2', title: 'Come si arriva all\'archivio, senza tasti (revisione, secondo giro)',
+  over: '«B no, perché aggiunge troppe finestre, quella cosa delle linguette perché non è più stata fatta? forse il caso esistente in corso lo imagino sotto quello Nova on Kepler-9» (continua nella revisione, terzo giro)',
+  quote: '«non mi piace nessuno dei due, ho paura che aggiungere tasti interferisca poi col gioco vero, perché archivio è una cosa estra, fuori dal gioco. map e reports sono funzioni primarie.»',
+  context: 'Secondo giro: senza tasti, l\'archivio fuori dal gioco. B, la striscia sotto la chiamata, è bocciata; A e C restano nel terzo giro.',
+  dirs: [
+    { key: 'A', title: 'A · Una riga, «ARCHIVE · 4», nella finestra della chiamata', note: '', frames: [homeL('Laptop', { style: 'link', archive: ARCH2 }, { saved: HELD, noCodeKey: true }), homeL('Toccato', { style: 'link', tab: 'archive', archive: ARCH2 }, { saved: HELD, noCodeKey: true })] },
+    { key: 'B', title: 'B · L\'archivio come striscia chiusa sotto la chiamata (bocciata)', note: '', frames: [homeL('Laptop', { style: 'stack', archive: ARCH2 }, { saved: HELD, noCodeKey: true }), homeL('Aperto', { style: 'stack', archive: ARCH2, fold: true }, { saved: HELD, noCodeKey: true })] },
+    { key: 'C', title: 'C · Solo negli strumenti di sviluppo', note: '', frames: [] },
+  ],
+};
+
 // ---------- page ----------
 
 // mocks.html is the archive: what is decided, done or sent back, with every round (2026-11-30: «Do not show old cases,
@@ -1993,7 +2016,7 @@ const R1130_EMPTY = {
 const ONLY = new URLSearchParams(location.search).get('only');
 const only = (list) => (ONLY ? list.filter((b) => ONLY.split(',').includes(b.id)) : list);
 const NOTES = only([BTN2, MAPTEXT, PORTRAITS]);
-const DECIDED = only([R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
+const DECIDED = only([R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
 const root = document.getElementById('mocks');
 if (root) {
 root.innerHTML = `
@@ -2247,4 +2270,4 @@ root.querySelectorAll('[data-scroll]').forEach((frame) => {
 
 }
 
-export { phone, laptop, cap, chosen, liveState, BASE, HELD, ARCH2 };
+export { phone, laptop, cap, chosen, liveState, BASE, HELD, ARCH2, OPENCASE, CALL };

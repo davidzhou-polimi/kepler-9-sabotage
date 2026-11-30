@@ -725,7 +725,10 @@ function askTerm(state, mode, detail, intro = null) {
           return `<div class="req-two">${win('NOVA ON KEPLER-9', `<div class="term">${row('nova', esc(s.last || hello(intro.next).text))}<div class="tl-accept">${openTag}${cont}</div></div>`, { cls: 'win-ask win-term' })}
             ${call(`CASE ${esc(intro.next)} · INCOMING TRANSMISSION`)}</div>`;
         }
-        return `${win(`CASE ${esc(s.code)}`, `<div class="held-row"><span class="hc-tag hc-tag-still">OXYGEN&nbsp;<span data-timer>${fmtClock(s.remainingMs)}</span></span>${cont}</div>`, { cls: 'win-held' })}${call('INCOMING TRANSMISSION')}`;
+        const held = win(`CASE ${esc(s.code)}`, `<div class="held-row"><span class="hc-tag hc-tag-still">OXYGEN&nbsp;<span data-timer>${fmtClock(s.remainingMs)}</span></span>${cont}</div>`, { cls: 'win-held' });
+        // intro.heldBelow (proposal, review of 2026-11-30: «forse il caso esistente in corso lo imagino sotto quello Nova
+        // on Kepler-9»): the case left open stands under NOVA's call, not above it
+        return intro.heldBelow ? `${call('INCOMING TRANSMISSION')}${held}` : `${held}${call('INCOMING TRANSMISSION')}`;
       }
       const open = s ? `<div class="tl-accept tl-open">${openTag}${cont}</div>` : '';
       return win('NOVA ON KEPLER-9', `<div class="term">${briefing}${open}
@@ -1074,21 +1077,23 @@ export function screenSolution(view) {
 // insieme, e poi archivio separato» · «vorrei un mock dettagliato su cosa succede dopo aver cliccato su un caso, come e
 // cosa si apre» · «alla fine del gioco direi case k9-7uq8 e poi l'esito, quindi mission failed o altro»).
 // A closed case is a record { code, ending, sent, asked, left, log }: everything else comes again from its number.
-const OUTCOME = { right: 'MISSION SUCCESSFUL', wrong: 'MISSION FAILED', timeout: 'MISSION FAILED' };
+// abandoned: a case left open when a new one was accepted (decided 2026-11-30: «A · Entra nell'archivio, come «Not
+// finished»» with «bah terrei abbandonato come stato nuovo, e ci sta»; its words are proposals until approved)
+const OUTCOME = { right: 'MISSION SUCCESSFUL', wrong: 'MISSION FAILED', timeout: 'MISSION FAILED', abandoned: 'MISSION ABANDONED' };
 const outcome = (e) => `<span class="arch-${e.ending}">${OUTCOME[e.ending]}</span>`;
 // the labels are the ones of the case notes and of the QUESTIONS window; the words after the figures come from the
 // endings of docs/story.md («Right code», «Wrong code»: a wrong code is carried out too, so it is not «Rejected»)
 // (2026-11-28, on «CODE_ 427 · Right»: «non è che si capisca tanto eh»: one thing per line, each with its name. The
 // outcome in the words of the cases kept on this computer, js/history.js; «CODE SENT_» is the label of the ending)
-const SHEET_OUTCOME = { right: 'Right code', wrong: 'Wrong code', timeout: 'Time up' };
+const SHEET_OUTCOME = { right: 'Right code', wrong: 'Wrong code', timeout: 'Time up', abandoned: 'Abandoned' };
 // (2026-11-28, on «OUTCOME_ Time up · CODE SENT_ None · QUESTIONS SENT_ 2 of 2 · OXYGEN LEFT_ 00:00»: «se time up ovvio
 // che ossigeno 0». A row that the outcome already says is not written: when the time is up there is no oxygen left,
 // and no code was sent, so the sheet says the outcome and the questions)
 const fileSum = (e) => `<dl class="notes file-sum">
     <div><dt>OUTCOME_</dt><dd>${SHEET_OUTCOME[e.ending]}</dd></div>
-    ${e.ending === 'timeout' ? '' : `<div><dt>CODE SENT_</dt><dd>${esc(e.sent)}</dd></div>`}
+    ${e.ending === 'timeout' || e.ending === 'abandoned' ? '' : `<div><dt>CODE SENT_</dt><dd>${esc(e.sent)}</dd></div>`}
     <div><dt>QUESTIONS SENT_</dt><dd>${e.asked} of ${MAX_QUESTIONS}</dd></div>
-    ${e.ending === 'timeout' ? '' : `<div><dt>OXYGEN LEFT_</dt><dd>${fmtClock(e.left)}</dd></div>`}</dl>`;
+    ${e.ending === 'timeout' || e.ending === 'abandoned' ? '' : `<div><dt>OXYGEN LEFT_</dt><dd>${fmtClock(e.left)}</dd></div>`}</dl>`;
 // The four reports of a closed case inside its file, as lines that open in place: the lines NOVA attaches them with
 // in her conversation, and the + and − of the archive's rows (second round, 2026-11-28: «dei casi vecchi ha senso
 // permettere di rivedere i report» · «non puoi accostare finestra rossa di missione fallita ai report della crew,
@@ -1131,10 +1136,10 @@ export function casesPanel(k) {
     if (k.docs) {
       const foot = k.report
         ? `<div class="file-report">${incidentBody(k.fileC, { log: e.log || [], sentCode: e.sent })}</div><div class="rep-foot"><button type="button" class="rep-toggle" data-act="file-report" aria-expanded="true" aria-label="Close the incident report">&minus;</button></div>`
-        : `<div class="actions">${btn('INCIDENT REPORT', 'file-report', { cls: e.ending === 'right' ? 'btn-primary' : 'btn-danger' })}</div>`;
+        : `<div class="actions">${btn('INCIDENT REPORT', 'file-report', { cls: e.ending === 'wrong' || e.ending === 'timeout' ? 'btn-danger' : 'btn-primary' })}</div>`;
       return `${line}<div class="arch-open">${fileSum(e)}${fileDocs(k.fileC, k.docs, k.docStyle)}${foot}</div>`;
     }
-    return `${line}<div class="arch-open">${fileSum(e)}<div class="actions">${btn('INCIDENT REPORT', 'file-report', { cls: e.ending === 'right' ? 'btn-primary' : 'btn-danger' })}</div></div>`;
+    return `${line}<div class="arch-open">${fileSum(e)}<div class="actions">${btn('INCIDENT REPORT', 'file-report', { cls: e.ending === 'wrong' || e.ending === 'timeout' ? 'btn-danger' : 'btn-primary' })}</div></div>`;
   }).join('')}</div>`;
   // 'tabs2' (2026-11-28: «proverei anche una finestra con due linguette, e selezionando la linguetta cambia il
   // contenuto»): one window with two tabs, CASES and ARCHIVE; the one chosen is open onto what is inside
@@ -1238,7 +1243,7 @@ export function screenLive(view) {
   //   'nova': there is no CODE key: CODE stands beside NEW QUESTION in her conversation, and she answers the code there
   //           (view.reply: her lines; 2026-11-26)
   const codeAlt = stage >= BRIEFING_DONE ? view.codeAlt || '' : '';
-  const chat = askTerm(state, 'thread', detail, { stage, c, saved: view.saved, ack: view.ack, homeAlt: view.homeAlt, next: view.nextCode, codeHere: codeAlt === 'chat' && state.tab === 'code', codeNova: codeAlt === 'nova', codeAsk: view.codeAsk, reply: view.reply, archived: Boolean(view.archived) });
+  const chat = askTerm(state, 'thread', detail, { stage, c, saved: view.saved, ack: view.ack, homeAlt: view.homeAlt, heldBelow: Boolean(view.heldBelow), next: view.nextCode, codeHere: codeAlt === 'chat' && state.tab === 'code', codeNova: codeAlt === 'nova', codeAsk: view.codeAsk, reply: view.reply, archived: Boolean(view.archived) });
   // at the start NOVA's terminal stands alone in the middle of the empty console
   if (stage < 0) {
     // view.archive (proposal, mocks only until chosen): the cases closed on this console, beside her request
