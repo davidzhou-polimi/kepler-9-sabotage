@@ -1334,7 +1334,9 @@ const noteAt = (id, i) => {
 // On a laptop, what stands under the meters in the left column: the case while NOVA writes it; once she has finished
 // the map takes its place and stays, and BRIEFING, MAP and CODE put the case, the map or the code there
 // (2026-11-25: «cambia alla mappa dai, così l'utente vede che si può cambiare, e la mappa è più scenografica»)
-export const liveSide = (tab, stage) => (tab === 'map' && stage >= briefingAt('sensors') ? 'map' : tab === 'code' && stage >= briefingAt('code') ? 'code' : tab === 'briefing' ? 'briefing' : stage >= BRIEFING_DONE ? 'map' : 'briefing');
+// noting: Mission Control is still writing the case notes; the map takes their place only when they are written (2026-12-01:
+// «la mappa compare dopo che l'operatore ha finito di scrivere gli appunti»)
+export const liveSide = (tab, stage, noting = false) => (tab === 'map' && stage >= briefingAt('sensors') ? 'map' : tab === 'code' && stage >= briefingAt('code') ? 'code' : tab === 'briefing' ? 'briefing' : stage >= BRIEFING_DONE && !noting ? 'map' : 'briefing');
 
 // The archive of the cases closed on this console (proposal, mocks only until one is chosen; 2026-11-25: «sarebbe
 // interessante una history dei casi svolti, sotto forma di archivio consultabile, così regge anche il ci sono più
@@ -1447,7 +1449,7 @@ export function screenLive(view) {
   const strips = view.codeAsk === 'banner' && ask ? `<div class="live-strips">${critical}${ask}</div>` : critical;
   if (wide) {
     // (with the code at the right or in her conversation, the map stays under the meters while the code is typed)
-    const side = incident && tab !== 'map' && tab !== 'briefing' ? incident : { map: model, code, briefing: notes }[liveSide(codeAlt && tab === 'code' ? 'map' : tab, stage)] || notes;
+    const side = incident && tab !== 'map' && tab !== 'briefing' ? incident : { map: model, code, briefing: notes }[liveSide(codeAlt && tab === 'code' ? 'map' : tab, stage, Boolean(view.noting))] || notes;
     const codeSide = codeAlt === 'side' && tab === 'code' ? code : '';
     // three columns from the start, and NOVA's channel is the middle one: it never moves. On its left, when the
     // case opens, the meters and under them the case, the map or the code; on its right the reports (2026-11-25:

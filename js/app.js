@@ -131,6 +131,7 @@ function view() {
     barMeters: 'glass', noCritStrip: true, archiveCount: archive.length,
     powerAct: true, // the power key works on the empty console too: off, and on again
     notesNext: true, // the next note's name, written as soon as the one before is finished
+    noting: state.phase === 'play' && notesFree > performance.now(), // (the map waits for the notes to be written)
     off: consoleOff, // (the PWR lamp out)
     flow: 'live', endLive: true,
     stage: state.phase === 'play' || state.phase === 'ending' ? state.stage : -1,
@@ -288,6 +289,12 @@ function render() {
   typeIn(root);
   if (typing) focusCode();
   if (DEV) renderDev();
+  // the briefing over and the notes still being written: when they are, the map takes their place, as a window goes
+  // and another comes
+  clearTimeout(notesTimer);
+  if (state.phase === 'play' && state.stage >= BRIEFING_DONE && notesFree > performance.now()) {
+    notesTimer = setTimeout(() => { if (state.phase === 'play' && !swapping) swapTo(() => {}); }, notesFree - performance.now() + 400);
+  }
   save();
 }
 
@@ -316,6 +323,7 @@ const OPEN_MS = 380;
 // at each of hers)
 const NOTE_CPS = 7;
 let notesFree = 0; // when Mission Control has finished writing what is already under way in the notes
+let notesTimer = 0;
 const noteNamed = new Map(); // note → when the console has finished writing its name (the cursor waits there after)
 const seen = new Set();       // what has already come in this game
 const arrivals = new Map();   // key → { t0, ms }: what is still arriving, so that drawing the page again takes it up
@@ -1152,7 +1160,7 @@ const ACTIONS = {
     const v = el.dataset.v;
     const wide = wideQuery.matches;
     swapTo(() => {
-      state.tab = wide && liveSide(state.tab, state.stage) === v ? 'ask' : v;
+      state.tab = wide && liveSide(state.tab, state.stage, notesFree > performance.now()) === v ? 'ask' : v;
       state.confirming = false;
     }, () => { render.keepScroll = wide; });
   },
