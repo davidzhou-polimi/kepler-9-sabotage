@@ -6,6 +6,7 @@ import { mountReview } from '../review/review.js';
 import { generateCase } from './generator.js';
 import { BRIEFING_DONE } from './texts.js';
 import { phone, laptop, chosen, liveState, BASE, HELD, ARCH2 } from './mocks.js';
+import { shutWindow } from './winfx.js';
 
 // the console as the game is today (js/app.js): the code from NOVA's conversation, asked about in a window, no red key
 const game = (extra = {}) => chosen({ codeAlt: 'nova', noCodeKey: true, codeAsk: 'modal', ...extra });
@@ -73,7 +74,7 @@ const shutAll = (el, kind) => {
   const before = glass?.innerHTML;
   const GAP = 70;
   // (what is not a window, the title and the hint of the reports column, simply goes)
-  wins.forEach((w, i) => setTimeout(() => w.classList.add(w.matches('.win') ? `shut-${kind}` : 'shut-b'), i * GAP));
+  wins.forEach((w, i) => setTimeout(() => { if (kind === 'real' && w.matches('.win')) shutWindow(w); else w.classList.add(w.matches('.win') ? `shut-${kind}` : 'shut-b'); }, i * GAP));
   const after = wins.length * GAP + 160;
   setTimeout(() => {
     if (!glass) return;
@@ -81,84 +82,46 @@ const shutAll = (el, kind) => {
     glass.querySelectorAll('.cs-pi').forEach((p) => { p.style.animationDelay = '120ms'; p.classList.add('btn-in'); });
   }, after);
   setTimeout(() => {
-    wins.forEach((w) => w.classList.remove(`shut-${kind}`, 'shut-b'));
+    wins.forEach((w) => { w.classList.remove(`shut-${kind}`, 'shut-b'); w.style.visibility = ''; });
     if (glass) glass.innerHTML = before;
     delete frame.dataset.busy;
   }, after + 2200);
 };
 const shotPlay = (html, caption, play) => ({ html, caption, play });
-const PANEL = { ledPanel: 'screen', barTilt: true, panelPlace: 'left' };
-const archV = (extra = {}) => statusV('closed', extra);
+const PANEL = { ledPanel: 'screen', barTilt: true, panelPlace: 'left', ledsBy: 'power' };
+const LONG = { ...PANEL, panelPlace: 'long' };
 
 const problems = [
   {
-    id: 'led',
-    title: 'Sul laptop: il pannello a sinistra, e i LED',
-    text: `<p><q>su desktop, tienei pannello extra a sinistra. la targhetta non ricordo per cosa era stata aggiunta... i led teniamo vicino al poweronoff o come prima?</q></p>
-      <p>Il pannello torna a sinistra, dove c'erano i tasti. La targhetta: il 2026-11-24 hai scelto la barra <q>B, le spie con la griglia e la targhetta</q>; era una scritta MISSION CONTROL sulla barra, e il 2026-11-25 l'ho rifatta come una targhetta avvitata, dopo <q>questa parte della macchina non mi convince</q>. Non fa niente: è il nome della console, come su un apparecchio vero. Sui LED la mia posizione è B, vicino all'accensione: PWR è la spia di quel pulsante, e a destra restano insieme le cose accese. Gli angoli smussati ora hanno il contorno anche sulla voce scelta: la regola della voce scelta ridisegnava lo sfondo e perdeva le diagonali (l'ho misurato ingrandito 5 volte).</p>`,
+    id: 'pannello-lungo',
+    title: 'Il pannello lungo tutta la barra, senza la targhetta',
+    text: `<p><q>e se il secondo pannello fosse lungo tutta la barra? la targhetta magari la togliamo?</q></p>
+      <p>Sviluppo la tua idea, sul laptop: il pannello va dal bordo sinistro fino ai LED, la targhetta non c'è più e nemmeno la griglia, che non avrebbe più posto; a destra restano i LED e l'accensione (B, come hai scelto). Due modi per le voci: A, si dividono tutta la lunghezza; B, restano larghe come oggi, a sinistra, e il resto del vetro è vuoto. La mia posizione: B. Con due sole voci, A le fa lunghe mezzo schermo, e con B il pannello resta uno schermo con il suo menu. Sul telefono non cambia niente.</p>`,
     screens: [
-      shot(L(live({ tab: 'map' }, PANEL)), 'A · Come prima: griglia e LED dopo il pannello, targhetta e accensione a destra'),
-      shot(L(live({ tab: 'map' }, { ...PANEL, ledsBy: 'power' })), 'B · I LED vicino all\'accensione'),
-      shot(L(empty(undefined, { ...PANEL, ledsBy: 'power' })), 'B · Console vuota'),
-      shot(P(live({ tab: 'ask' }, PANEL)), 'Telefono, com\'è deciso: il pannello sotto lo schermo'),
+      shot(L(live({ tab: 'map' }, { ...LONG, panelCells: 'fill' })), 'A · Le voci si dividono la lunghezza'),
+      shot(L(empty(undefined, { ...LONG, panelCells: 'fill' })), 'A · Console vuota'),
+      shot(L(live({ tab: 'map' }, { ...LONG, panelCells: 'start' })), 'B · Le voci a sinistra, il resto del vetro vuoto'),
+      shot(L(empty(undefined, { ...LONG, panelCells: 'start' })), 'B · Console vuota'),
+      shot(L(live({ tab: 'map' }, PANEL)), 'Com\'è deciso adesso: il pannello a sinistra, la targhetta, i LED vicino all\'accensione'),
     ],
     options: [
-      { key: 'A', label: 'A · LED come prima' },
-      { key: 'B', label: 'B · LED vicino all\'accensione', rec: true },
-    ],
-  },
-  {
-    id: 'accensione',
-    title: 'Come si accendono le voci del pannello',
-    text: `<p><q>per la comparsa dei pulsanti prova anche a far comparire tutti insieme, altrimenti troppa roba</q></p>
-      <p>All'apertura della pagina il vetro del pannello si accende con il suo lampo, dentro la cornice; poi le voci. A: una dopo l'altra, com'era. B: tutte insieme. La mia posizione: B, perché il pannello è un oggetto solo e così si accende in un gesto.</p>`,
-    screens: [
-      shotPlay(L(live({ tab: 'map' }, { ...PANEL, ledsBy: 'power' })), 'A · Una dopo l\'altra', (el) => powerOn(el, false)),
-      shotPlay(L(live({ tab: 'map' }, { ...PANEL, ledsBy: 'power' })), 'B · Tutte insieme', (el) => powerOn(el, true)),
-      shotPlay(P(live({ tab: 'ask' }, PANEL)), 'B · Telefono', (el) => powerOn(el, true)),
-    ],
-    options: [
-      { key: 'A', label: 'A · Una dopo l\'altra' },
-      { key: 'B', label: 'B · Tutte insieme', rec: true },
+      { key: 'A', label: 'A · Le voci su tutta la lunghezza' },
+      { key: 'B', label: 'B · Le voci a sinistra', rec: true },
+      { key: 'C', label: 'C · No, come è deciso adesso' },
     ],
   },
   {
     id: 'chiusura',
-    title: 'La chiusura A, con la cornice intera',
-    text: `<p><q>chiusura è meglio A, ma rimane il fatto che si vede solo il bordo destro e sinistro, top e bottom sono tagliati</q></p>
-      <p>Prima la cornice veniva tagliata dall'alto e dal basso, quindi restavano solo i lati. Ora è la cornice stessa che si abbassa verso la sua riga, con i quattro lati sempre disegnati; il contenuto sparisce di colpo come prima, e le voci del pannello spariscono e si accendono quelle nuove, tutte insieme.</p>`,
-    screens: [shotPlay(L(live({ tab: 'map' }, { ...PANEL, ledsBy: 'power' })), 'A · Un caso si chiude', (el) => shutAll(el, 'a'))],
-    options: [
-      { key: 'A', label: 'A · Così', rec: true },
-      { key: 'B', label: 'B · Da correggere (scrivi cosa nei commenti)' },
-    ],
-  },
-  {
-    id: 'scheda',
-    title: 'La scheda: i colori, e il caso abbandonato',
-    text: `<p><q>closed magari rosso se missione fallita, e successful del colore di successo, non ricordo qual è</q> · <q>se ho abbandonato un caso, quasi sicuramente è failed la missione... c'era un timer dell'ossigeno voglio dire</q></p>
-      <p>Il colore del successo nella console è il ciano: è quello di MISSION SUCCESSFUL. Quindi CLOSED è ciano se la missione è riuscita e rosso se è fallita; ABANDONED è rosso, perché la missione di un caso abbandonato è fallita, e dentro MISSION OUTCOME_ dice Failed. Anche il pulsante INCIDENT REPORT è rosso quando la missione è fallita.</p>`,
+    title: 'La chiusura A: la cornice che si abbassa davvero',
+    text: `<p><q>spero che tu non stia solo schiacciando le finestre, perché l'impressione è quela</q></p>
+      <p>Sì, le schiacciavo: tutta la finestra veniva ridotta in altezza, e così anche le sue linee diventavano sottili. Ora no. Il contenuto sparisce di colpo; al suo posto resta la cornice vuota, che viene ridisegnata a ogni altezza come una finestra di quell'altezza: la linguetta, gli angoli smussati e le linee dello stesso spessore, mentre si abbassa verso il centro fino alla sua riga, in 0,16 s. Guardala qui; parte da sola e «Guarda» la ripete.</p>`,
     screens: [
-      shot(L(archV()), 'L\'archivio'),
-      shot(L(archV({ expand: ABANDONED.code, docs: [] })), 'Il caso abbandonato, aperto'),
+      shotPlay(L(live({ tab: 'map' }, PANEL)), 'Laptop: un caso si chiude', (el) => shutAll(el, 'real')),
+      shotPlay(P(live({ tab: 'ask' }, PANEL)), 'Telefono: un caso si chiude', (el) => shutAll(el, 'real')),
     ],
     options: [
       { key: 'A', label: 'A · Così', rec: true },
       { key: 'B', label: 'B · Da correggere (scrivi cosa nei commenti)' },
-    ],
-  },
-  {
-    id: 'rapporto',
-    title: 'Il rapporto sull\'incidente, nell\'archivio',
-    text: `<p><q>sul pulsante incident report dell'archivio, io ricordavo in realtà che non c'era più e che si mostrava il report direttamente?</q></p>
-      <p>Nelle fonti non c'è: il 2026-11-30 hai scelto <q>A · La riga si apre sul posto, la finestra si allunga</q>, dove sotto la riga c'erano la scheda, i quattro rapporti e il pulsante INCIDENT REPORT. Sviluppo la tua idea: aprendo un caso, il rapporto sull'incidente è già scritto sotto i quattro rapporti, senza pulsante. La mia posizione: A. Nell'archivio si apre un caso proprio per rileggere cosa è successo; costa che la finestra diventa lunga e scorre subito.</p>`,
-    screens: [
-      shot(L(archV({ expand: ARCH2[1].code, docs: [], reportDirect: true })), 'A · Il rapporto già scritto (la finestra scorre)'),
-      shot(L(archV({ expand: ARCH2[1].code, docs: [] })), 'B · Con il pulsante, com\'era'),
-    ],
-    options: [
-      { key: 'A', label: 'A · Il rapporto già scritto, senza pulsante', rec: true },
-      { key: 'B', label: 'B · Dietro il pulsante INCIDENT REPORT' },
     ],
   },
 ];
@@ -173,5 +136,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30h', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (ottavo giro)', problems, onScreen,
+  id: 'kepler-9-2026-11-30i', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (nono giro)', problems, onScreen,
 }));

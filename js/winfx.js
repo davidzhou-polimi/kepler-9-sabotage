@@ -173,3 +173,27 @@ export function closeWindow(win) {
     setTimeout(end, 600); // (an element that is not drawn never ends its animation)
   });
 }
+
+// A window shuts, sharp (proposal, review of 2026-11-30, closing A corrected: «spero che tu non stia solo schiacciando
+// le finestre, perché l'impressione è quela»; before, the whole window was squashed, its lines thinner as it went). What
+// is in it goes at once; its empty frame then gets lower towards its middle, drawn again at every height as a window of
+// that height is (the tab, the cut corners, lines of the same width), down to its line, and goes. The frame that moves
+// is a copy of the window without what is in it, over the window, which keeps its room, hidden.
+export function shutWindow(win, { ms = 160 } = {}) {
+  return new Promise((done) => {
+    const host = win.offsetParent;
+    win.querySelectorAll('.fx-root').forEach((r) => running.get(r)?.());
+    if (!host || still()) { win.style.visibility = 'hidden'; done(); return; }
+    const frame = win.cloneNode(false);
+    frame.removeAttribute('id');
+    frame.classList.remove('win-arrive', 'win-leave');
+    frame.setAttribute('aria-hidden', 'true');
+    const x = win.offsetLeft, y = win.offsetTop, w = win.offsetWidth, h = win.offsetHeight;
+    Object.assign(frame.style, { position: 'absolute', left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, margin: '0', padding: '0', pointerEvents: 'none', animation: 'none', visibility: 'visible' });
+    host.appendChild(frame);
+    win.style.visibility = 'hidden';
+    const end = Math.min(h, 22);
+    frame.animate([{ top: `${y}px`, height: `${h}px` }, { top: `${y + (h - end) / 2}px`, height: `${end}px` }], { duration: ms, easing: 'cubic-bezier(0.55, 0, 0.9, 0.4)', fill: 'forwards' })
+      .finished.then(() => { frame.remove(); done(); }, () => { frame.remove(); done(); });
+  });
+}

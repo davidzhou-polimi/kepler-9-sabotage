@@ -905,7 +905,7 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .panel-center.is-wide .cs-leds { order: 4; }
 .panel-center.is-wide .cs-power { order: 5; }
 .panel-center.is-wide .cs-pi { min-width: 120px; }
-:is(.panel-center, .panel-left):not(.is-wide) .cs-keyrow { order: -1; }
+:is(.panel-center, .panel-left, .panel-long):not(.is-wide) .cs-keyrow { order: -1; }
 /* the plate stays on a laptop narrower than 1180 px when the panel is in the middle: the grille gives way first */
 @container (max-width: 1180px) { .panel-center.is-wide .cs-plate { display: inline-flex; } .panel-center.is-wide .cs-grille { flex-basis: 60px; } }
 
@@ -931,3 +931,13 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .panel-left.is-wide .cs-panel { order: 1; }
 .leds-power.is-wide .cs-leds { order: 5; }
 .leds-power.is-wide .cs-power { order: 6; }
+
+/* Ninth round (review of 2026-11-30): the panel along the whole bar on a laptop, without the plate («e se il secondo
+   pannello fosse lungo tutta la barra? la targhetta magari la togliamo?»), the LEDs and the power button at its right.
+   cells-fill: its words share its length; cells-start: they keep their width, on the left of the glass */
+.panel-long.is-wide .cs-panel { order: 1; flex: 1; }
+.panel-long.is-wide :is(.cs-plate, .cs-grille) { display: none; }
+.panel-long.is-wide .cs-leds { order: 5; }
+.panel-long.is-wide .cs-power { order: 6; }
+.panel-long.cells-fill .cs-pi { flex: 1; }
+.panel-long.cells-start.is-wide .cs-pi { flex: none; min-width: 140px; }

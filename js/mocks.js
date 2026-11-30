@@ -2084,6 +2084,22 @@ const R1130_ROUND7 = {
   ],
 };
 
+
+const shot8 = (name, caption) => cap(caption, `<img src="docs/design/2026-11-30-review8/${name}.webp" alt="" width="720" loading="lazy" style="display:block;border:1px solid var(--line)">`);
+const R1130_ROUND8 = {
+  id: 'r1130-giro-8', title: 'Revisione, ottavo giro: LED, voci del pannello, chiusura, scheda, rapporto',
+  decided: 'LED vicino all\'accensione; voci tutte insieme; colori della scheda; rapporto già scritto', chosen: [],
+  answer: '1 · B · LED vicino all\'accensione, con «e se il secondo pannello fosse lungo tutta la barra? la targhetta magari la togliamo?» · 2 · B · Tutte insieme · 3 · B · Da correggere: «spero che tu non stia solo schiacciando le finestre, perché l\'impressione è quela» · 4 · A · Così · 5 · A · Il rapporto già scritto, senza pulsante',
+  quote: '',
+  context: 'L\'ottavo giro com\'era, schermata per schermata (l\'accensione e la chiusura prese a metà). Il pannello lungo e la chiusura continuano nel nono giro.',
+  dirs: [
+    { key: 'led', title: 'I LED (scelto B, vicino all\'accensione)', note: '', frames: [1, 2].map((n) => shot8(`led-${n}`, `Schermata ${n}`)) },
+    { key: 'chiusura', title: 'La chiusura A schiacciata (da correggere)', note: '', frames: [1].map((n) => shot8(`chiusura-${n}`, `Schermata ${n}`)) },
+    { key: 'scheda', title: 'I colori della scheda (scelti)', note: '', frames: [1, 2].map((n) => shot8(`scheda-${n}`, `Schermata ${n}`)) },
+    { key: 'rapporto', title: 'Il rapporto già scritto (scelto)', note: '', frames: [1].map((n) => shot8(`rapporto-${n}`, `Schermata ${n}`)) },
+  ],
+};
+
 // ---------- page ----------
 
 // mocks.html is the archive: what is decided, done or sent back, with every round (2026-11-30: «Do not show old cases,
@@ -2093,7 +2109,7 @@ const R1130_ROUND7 = {
 const ONLY = new URLSearchParams(location.search).get('only');
 const only = (list) => (ONLY ? list.filter((b) => ONLY.split(',').includes(b.id)) : list);
 const NOTES = only([BTN2, MAPTEXT, PORTRAITS]);
-const DECIDED = only([R1130_ROUND7, R1130_ROUND6, R1130_ROUND5, R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
+const DECIDED = only([R1130_ROUND8, R1130_ROUND7, R1130_ROUND6, R1130_ROUND5, R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
 const root = document.getElementById('mocks');
 if (root) {
 root.innerHTML = `
