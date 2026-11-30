@@ -31,6 +31,8 @@
 .rv-prev { left: 8px; } .rv-next { right: 8px; }
 .rv-cap { display: flex; justify-content: space-between; gap: 16px; font: 500 12px var(--rv-mono); letter-spacing: 0.04em; color: var(--rv-dim); }
 .rv-cap b { color: var(--rv-ink); font-weight: 500; }
+.rv-cap b { flex: 1; }
+.rv-play { padding: 3px 10px; border: 0; background: var(--rv-accent); color: #10131a; font: 600 12px var(--rv-mono); cursor: pointer; }
 
 /* the proposals */
 .rv-h { margin: 0; font: 600 12px var(--rv-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--rv-dim); }

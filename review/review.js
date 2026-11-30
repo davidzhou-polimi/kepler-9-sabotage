@@ -11,7 +11,8 @@
 //   title,                   the name of the review, at the top of the text to copy
 //   problems: [{
 //     id, title, text,       text: HTML (paragraphs)
-//     screens: [{ html, caption, after(el) }],   after: called once the screen is on the page (to scroll, to fix)
+//     screens: [{ html, caption, after(el), play(el) }],   after: called once the screen is on the page (to scroll, to fix);
+//                            play: the screen moves (a transition); a «Guarda» button under it plays it, and it plays once by itself
 //     options: [{ key, label, note, rec }],      rec: the proposal recommended
 //   }],
 //   onScreen(el),            called for every screen once it is on the page, before after()
@@ -76,7 +77,7 @@ export function mountReview(el, cfg) {
             <div class="rv-fit"><div class="rv-shot">${sc ? sc.html : ''}</div></div>
             <button type="button" class="rv-arrow rv-next" data-rv="right" aria-label="Schermata successiva" ${s >= x.screens.length - 1 ? 'disabled' : ''}>&rsaquo;</button>
           </div>
-          <div class="rv-cap"><b>${sc ? sc.caption : ''}</b><span>${x.screens.length ? `${s + 1}/${x.screens.length}` : ''}</span></div>
+          <div class="rv-cap"><b>${sc ? sc.caption : ''}</b>${sc?.play ? '<button type="button" class="rv-play" data-rv="play">Guarda</button>' : ''}<span>${x.screens.length ? `${s + 1}/${x.screens.length}` : ''}</span></div>
         </div>
       </section>
       <aside class="rv-right">
@@ -93,6 +94,7 @@ export function mountReview(el, cfg) {
       sc.after?.(shot);
     }
     fit();
+    if (sc?.play) setTimeout(() => { if (main.contains(shot)) sc.play(shot); }, 600);
   }
   // the screen as large as the view lets it be, whole
   function fit() {
@@ -116,6 +118,7 @@ export function mountReview(el, cfg) {
     const k = b.dataset.rv;
     if (k === 'left') screen(-1);
     if (k === 'right') screen(1);
+    if (k === 'play') { const sc = problems[p]?.screens[s]; const shot = main.querySelector('.rv-shot'); if (sc?.play && shot) sc.play(shot); }
     if (k === 'up') go(p - 1);
     if (k === 'down') go(p + 1);
     if (k === 'copy') {

@@ -385,7 +385,7 @@ export function mapSvg(sel, { act = 'map-sel', only = null, cls = '', detail = {
       </div>`;
     };
     // detail.noproj: the same model without the ring and the beam of the projector (inside NOVA's conversation)
-    return `<div class="holo holo-3 holo-x holo-${detail.holo} ${detail.noproj ? 'holo-noproj' : ''} ${plan ? `holo-plan holo-plan-${detail.plan}` : ''}">
+    return `<div class="holo holo-3 holo-x holo-${detail.holo} ${detail.noproj ? 'holo-noproj' : ''} ${detail.flat ? 'is-flat is-laid' : ''} ${plan ? `holo-plan holo-plan-${detail.plan}` : ''}">
       <div class="holo-stage">${svg}<div class="h-boxes" aria-hidden="true">${['C', 'B', 'N', 'K', 'M', 'L'].map((m) => (plan ? planBox(m, sel, plan.g, pc) : box(m))).join('')}</div></div>
       ${detail.noproj ? '' : '<div class="holo-beam" aria-hidden="true"></div>'}
       <div class="holo-scan" aria-hidden="true"></div>
@@ -685,7 +685,9 @@ function askTerm(state, mode, detail, intro = null) {
   const past = state.log.map((e, i) => row('mc', esc(questionText(e.q)))
     + row('nova', `<span class="a a-${e.ans} ${i === state.log.length - 1 ? 'type-me' : ''}" data-type-key="ans-${i}">${esc(ANSWERS[e.ans])}</span>`)).join('');
   const place = d.what ? (HATCH_NAME[d.what] ? `${HATCH_NAME[d.what]} hatch` : MOD_NAME[d.what]) : '';
-  const model = mapSvg(d.what, { act: 'draft-place', cls: 'map-pick', detail: opens ? { ...detail, noproj: true } : detail });
+  // (in her conversation the model lies flat, always: 2026-11-30, «quando faccio una domanda, la mappa compare in chat,
+  // secondo me lì dovrebbe stare piatta e basta»)
+  const model = mapSvg(d.what, { act: 'draft-place', cls: 'map-pick', detail: opens ? { ...detail, noproj: true, flat: true } : detail });
   const send = `<div class="actions">${btn('SEND QUESTION', 'send-question', { cls: 'btn-primary', disabled: !d.what })}<span class="note">Uses 1 of ${MAX_QUESTIONS}. ${left} left.</span></div>`;
   // (her first line names the station by the number of its case: the one calling, or the one open)
   const station = intro?.stage < 0 ? intro?.next || intro?.c?.code : intro?.c?.code || intro?.next;
@@ -1099,12 +1101,13 @@ const SHEET_OUTCOME = { right: 'Right code', wrong: 'Wrong code', timeout: 'Time
 const CASE_STATE = { right: 'Closed · Successful', wrong: 'Closed · Failed', timeout: 'Closed · Failed', abandoned: 'Abandoned' };
 const CASE_SHORT = { right: 'SUCCESSFUL', wrong: 'FAILED', timeout: 'FAILED', abandoned: 'ABANDONED' };
 //   status: the sheet starts with STATUS_ (the archive's row then says nothing)
-const fileSum = (e, { status = false } = {}) => `<dl class="notes file-sum">
+//   outcome: false when the archive's row already says it (2026-11-30, «l'outcome del caso è già fuori, non serve ripetere»)
+const fileSum = (e, { status = false, outcome = true } = {}) => `<dl class="notes file-sum">
     ${status ? `<div><dt>STATUS_</dt><dd class="arch-${e.ending}">${CASE_STATE[e.ending]}</dd></div>` : ''}
-    ${status && e.ending === 'abandoned' ? '' : `<div><dt>OUTCOME_</dt><dd>${SHEET_OUTCOME[e.ending]}</dd></div>`}
+    ${!outcome || (status && e.ending === 'abandoned') ? '' : `<div><dt>OUTCOME_</dt><dd>${SHEET_OUTCOME[e.ending]}</dd></div>`}
     ${e.ending === 'timeout' || e.ending === 'abandoned' ? '' : `<div><dt>CODE SENT_</dt><dd>${esc(e.sent)}</dd></div>`}
     <div><dt>QUESTIONS SENT_</dt><dd>${e.asked} of ${MAX_QUESTIONS}</dd></div>
-    ${e.ending === 'timeout' || e.ending === 'abandoned' ? '' : `<div><dt>OXYGEN LEFT_</dt><dd>${fmtClock(e.left)}</dd></div>`}</dl>`;
+    ${e.ending === 'timeout' ? '' : `<div><dt>OXYGEN LEFT_</dt><dd>${fmtClock(e.left)}</dd></div>`}</dl>`;
 // The four reports of a closed case inside its file, as lines that open in place: the lines NOVA attaches them with
 // in her conversation, and the + and − of the archive's rows (second round, 2026-11-28: «dei casi vecchi ha senso
 // permettere di rivedere i report» · «non puoi accostare finestra rossa di missione fallita ai report della crew,
@@ -1141,7 +1144,7 @@ export function casesPanel(k) {
   const list = () => `<div class="term arch">${archive.map((e) => {
     const isOpen = expand === e.code;
     const line = `<button type="button" class="att arch-row" data-act="archive-case" data-code="${esc(e.code)}" aria-expanded="${isOpen}"><span>${isOpen ? '&minus;' : '+'} CASE ${esc(e.code)}</span>${k.status === 'inside' ? '' : k.status === 'short' ? `<span class="arch-${e.ending}">${CASE_SHORT[e.ending]}</span>` : outcome(e)}</button>`;
-    const sum = fileSum(e, { status: k.status === 'inside' });
+    const sum = fileSum(e, { status: k.status === 'inside', outcome: k.status !== 'short' });
     if (!isOpen) return line;
     // k.docs (second round): under the row, what the file of the case holds: the sheet, the four reports as lines,
     // and the incident report, which opens there too (before, in a window over the screen)

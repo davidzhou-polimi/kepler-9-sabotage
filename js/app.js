@@ -175,6 +175,10 @@ function render() {
   const was = chat0 ? { top: chat0.scrollTop, end: chat0.scrollHeight - chat0.clientHeight - chat0.scrollTop < 4, h: chat0.scrollHeight } : null;
   const before = places();
   const typing = document.activeElement?.dataset?.field === 'code'; // the code was being typed: the new line keeps the focus
+  // nothing fades in while the page is drawn again: the windows that scroll are drawn already faded under their title
+  // (2026-11-30: «quando seleziono una zona sulla mappa [...] l'intestazione, dove c'è la sfumatura, che flasha?»:
+  // measured, the new conversation was laid out once without its fade, which then ran in over 0.15 s at every tap)
+  root.classList.add('is-drawing');
   const title0 = root.querySelector('.home-title');
   const titleBox = title0?.getBoundingClientRect();
   startClock();
@@ -193,6 +197,8 @@ function render() {
   // the conversation rests at its last line; it stays where the player left it only if nothing was added to it
   if (chat) chat.scrollTop = keep && was && !was.end && chat.scrollHeight === was.h ? was.top : chat.scrollHeight;
   root.querySelectorAll('.win-body').forEach(markScrolled);
+  void root.offsetHeight; // (the styles with the fade in place, before transitions are allowed again)
+  root.classList.remove('is-drawing');
   arrive(quiet);
   leaveTitle(title0, titleBox, before);
   glide(before);
@@ -345,7 +351,7 @@ let flatHolo = null; // 'map' (the one in its window) or 'pick' (the one NOVA sh
 const holoKey = (h) => (h.closest('.win-map') ? 'map' : 'pick');
 function layFlat() {
   root.querySelectorAll('.holo').forEach((h) => {
-    h.classList.toggle('is-flat', holoKey(h) === flatHolo);
+    h.classList.toggle('is-flat', h.classList.contains('is-laid') || holoKey(h) === flatHolo); // (is-laid: always flat, ui.js)
     holdModel(h); // (the model a finger is turning keeps its position when the screen is drawn again)
   });
 }

@@ -2022,6 +2022,22 @@ const R1130_ROUND3 = {
   ],
 };
 
+
+const shot4 = (name, caption) => cap(caption, `<img src="docs/design/2026-11-30-review4/${name}.webp" alt="" width="720" loading="lazy" style="display:block;border:1px solid var(--line)">`);
+const R1130_ROUND4 = {
+  id: 'r1130-giro-4', title: 'Revisione, quarto giro: pannello, caso aperto, linguette, archivio, stato',
+  decided: 'caso aperto sopra; linguette no; archivio dal pannello; stato fuori in una parola', chosen: [],
+  answer: '2 · A · Sopra, come oggi · 3 · B · Nessuna: le linguette no · 4 · P · Il pannello di luce · 5 · B · Fuori una parola, senza MISSION, con «outcome > mission outcome: successful | failed, l\'outcome del caso è già fuori, non serve ripetere» e «il tempo non lo includiamo più? era importante» · 1 · da scegliere, con «il pannello display con le opzioni, me lo immagino con lo stesso sfondo dello schermo, i pulsanti devono essere come quelli dello schermo principale» e «comunque per il pulsante direi che vanno bene quelli della proposta B. poi ricordi di applicare effetti di transizione di entrata e uscita anche a questo pannello di schermo»',
+  quote: '',
+  context: 'Il quarto giro com\'era, schermata per schermata. Il pannello e la scheda continuano nel quinto giro.',
+  dirs: [
+    { key: 'pannello', title: 'Il pannello di luce: A una riga, B celle (scelte le celle per i pulsanti)', note: '', frames: [1, 3, 6, 8].map((n) => shot4(`pannello-${n}`, `Schermata ${n}`)) },
+    { key: 'caso', title: 'Il caso aperto: sopra (scelto) o una riga sotto', note: '', frames: [1, 3].map((n) => shot4(`caso-aperto-${n}`, `Schermata ${n}`)) },
+    { key: 'linguette', title: 'Le linguette lunghe come quella del gioco (bocciate)', note: '', frames: [1, 3].map((n) => shot4(`linguette-${n}`, `Schermata ${n}`)) },
+    { key: 'stato', title: 'Lo stato: A dentro, B fuori in una parola (scelta)', note: '', frames: [1, 3, 4, 5].map((n) => shot4(`stato-${n}`, `Schermata ${n}`)) },
+  ],
+};
+
 // ---------- page ----------
 
 // mocks.html is the archive: what is decided, done or sent back, with every round (2026-11-30: «Do not show old cases,
@@ -2031,7 +2047,7 @@ const R1130_ROUND3 = {
 const ONLY = new URLSearchParams(location.search).get('only');
 const only = (list) => (ONLY ? list.filter((b) => ONLY.split(',').includes(b.id)) : list);
 const NOTES = only([BTN2, MAPTEXT, PORTRAITS]);
-const DECIDED = only([R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
+const DECIDED = only([R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
 const root = document.getElementById('mocks');
 if (root) {
 root.innerHTML = `

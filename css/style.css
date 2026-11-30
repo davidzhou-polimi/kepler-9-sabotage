@@ -1954,3 +1954,4 @@ select:focus-visible { outline: 2px solid var(--cyan); }
    as tall and as cut, but as short as its name; here each is 214 px to where it comes down, as every tab is, and on a
    window too narrow for two (a phone) both share its width */
 .wins-b1 .win.tabs2-game { --t1: min(214px, calc((100% - 2 * var(--ws) - var(--g)) / 2)); --t2: var(--t1); }
+.is-drawing .win-body { transition: none !important; }
