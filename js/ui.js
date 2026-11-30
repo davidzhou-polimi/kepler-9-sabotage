@@ -332,7 +332,10 @@ export function mapSvg(sel, { act = 'map-sel', only = null, cls = '', detail = {
   // doesn't put the question on the link (2026-11-28: «non rendiamo life support selezionabile, è offline per diamine»;
   // before, NOVA refused it and the question counted). In the map window they are still tapped for their readout.
   const offline = (id) => act !== 'map-sel' && (id === 'L' || id === 'L-K');
-  const tap = (kind, id, label) => (only && only !== kind ? 'class-dim' : offline(id) ? '' : `data-act="${act}" data-id="${id}" tabindex="0" role="button" aria-label="${label}"`);
+  // (2026-11-30: «rendiamo il live support non selezionabile e quando provi a selezionarlo, Nova ti dice: guarda, è
+  // offline, i sensori sono offline»: in her conversation a tap on them is answered, and chooses nothing)
+  const offTap = (id, label) => (act === 'draft-place' ? `data-act="draft-off" data-id="${id}" tabindex="0" role="button" aria-label="${label}: sensors offline"` : '');
+  const tap = (kind, id, label) => (only && only !== kind ? 'class-dim' : offline(id) ? offTap(id, label) : `data-act="${act}" data-id="${id}" tabindex="0" role="button" aria-label="${label}"`);
   const room = (m) => {
     const [x, y, w, h] = ROOMS[m];
     const off = m === 'L';
@@ -777,7 +780,10 @@ function askTerm(state, mode, detail, intro = null) {
   } else {
     const times = GRID.slice(0, -2).map((a) => `<button type="button" class="chip ${a === d.a ? 'is-on' : ''}" data-act="draft-time" data-v="${a}">${fmtTime(a)}&ndash;${fmtTime(a + 10)}</button>`).join('');
     const edit = (v, label) => `<button type="button" class="tl-edit" data-act="ask-step" data-v="${v}">${label}</button>`;
-    live = step === 0 ? quiet : (opens ? row('mc', 'New question') : '') + row('nova', hint, step === 1 ? model : '')
+    // (state.offTap: Life Support was tapped; she says its sensors are offline, and the model stays under her last line)
+    // (once said, her line stays in the conversation while the question is being built)
+    const offline = state.offTap ? row('nova', hint) + row('nova', 'The Life Support sensors are offline.', step === 1 ? model : '', 'tl-off') : '';
+    live = step === 0 ? quiet : (opens ? row('mc', 'New question') : '') + (offline || row('nova', hint, step === 1 ? model : ''))
       + (step > 1 ? row('mc', edit(1, esc(place))) + row('nova', 'Which 10 minutes?', step === 2 ? `<div class="tw-keys">${times}</div>` : '') : '')
       + (step > 2 ? row('mc', edit(2, `${fmtTime(d.a)}&ndash;${fmtTime(d.b)}`)) + row('mc', `${esc(questionText(q))}<span class="tl-cur"></span>`, send, 'tl-draft') : '');
   }

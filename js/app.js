@@ -495,6 +495,7 @@ const PACE = PACES[params.get('pace')] || PACES.b;
 const NOVA_CPS = PACE.cps;
 const BEAT = PACE.beat;
 let speech = null;     // { key, t0 }: what she is writing now and when she started
+let offT0 = null;      // when she started her line about Life Support's offline sensors
 let nextTimer = 0;
 const lineMs = (stage) => {
   if (stage === 0) return 150; // her first line is the request, already written: a beat, then she goes on
@@ -538,6 +539,12 @@ function speak(quiet) {
   const base = `${state.code}:q${state.log.length}`;
   const key = `${base}:c${state.codeStep ? 1 : 0}`;
   if (!speech || speech.key !== key) speech = { key, t0: quiet || (!state.codeStep && speech?.key === `${base}:c1`) ? -Infinity : now };
+  // her line about Life Support's offline sensors is written as she writes, once
+  if (state.offTap) {
+    offT0 ??= now;
+    const off = term?.querySelector(':scope > .tl-off .tl-txt');
+    if (off) typeNodes([off], { cps: NOVA_CPS, max: 0, cursor: true, offset: now - offT0 });
+  } else offT0 = null;
   if (!rows.length || (state.askStep || 0) !== 0) { speech.t0 = -Infinity; return; }
   const lastQ = rows.findLastIndex((r) => r.matches('.tl-mc:not(.tl-draft)'));
   const mine = lastQ >= 0 ? rows.slice(lastQ + 1) : rows.slice(-2);
@@ -713,7 +720,9 @@ const ACTIONS = {
   'close-modal': () => { state.profile = null; again(); },
   'map-sel': (el) => { state.mapSel = el.dataset.id; again(); },
   // a question to NOVA: the place, the 10 minutes, then it is sent (state.askStep: 0 none started, 1, 2, 3)
-  'ask-step': (el) => { state.askStep = Number(el.dataset.v); state.codeStep = 0; again(); },
+  'ask-step': (el) => { state.askStep = Number(el.dataset.v); state.codeStep = 0; state.offTap = false; again(); },
+  // Life Support (or its hatch) tapped on the map of a question: NOVA says its sensors are offline; nothing is chosen
+  'draft-off': () => { if (state.offTap) return; state.offTap = true; again(); },
   // CODE, beside NEW QUESTION: the code is typed on Mission Control's line (1); CANCEL goes back to the questions (0)
   'code-step': (el) => {
     state.codeStep = Number(el.dataset.v);
@@ -744,6 +753,7 @@ const ACTIONS = {
     if (!d.what || d.a == null) return;
     const q = { kind: d.kind, what: d.what, a: d.a, b: d.b };
     state.log.push({ q, ans: answer(theCase, q) });
+    state.offTap = false;
     state.draft = freshDraft();
     state.askStep = 0;
     again();

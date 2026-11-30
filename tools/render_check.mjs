@@ -60,6 +60,7 @@ for (let i = 0; i < CASES; i += 1) {
   const q = { kind, what, a, b: a + 10 };
   check(`${code} ask 1`, view({ ...base(), askStep: 1 }, c));
   check(`${code} ask 2`, view({ ...base(), askStep: 2, draft: { kind, what, a: null, b: null } }, c));
+  check(`${code} ask, Life Support tapped`, view({ ...base(), askStep: 1, offTap: true }, c));
   check(`${code} ask 3`, view({ ...base(), askStep: 3, draft: q }, c));
   const log = [{ q, ans: answer(c, q) }];
   check(`${code} answered`, view({ ...base(), log }, c));

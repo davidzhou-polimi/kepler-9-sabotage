@@ -151,6 +151,21 @@ const problems = [
       { key: 'B', label: 'B · Così, ma un\'altra parola per l\'abbandonato (scrivila)' },
     ],
   },
+  {
+    id: 'life-support',
+    title: 'Quando tocchi Life Support in una domanda',
+    text: `<p><q>semplicemente rendiamo il live support non selezionabile e quando provi a selezionarlo, Nova ti dice: guarda, è offline, i sensori sono offline. Però se Nova ti scrive la mappa come compare? Ok, penso che la mappa può rimanere sotto e compare quindi la scritta di Nova. Va bene, va bene.</q></p>
+      <p>Nel gioco da adesso, in locale: Life Support e il suo portello non si scelgono, e toccandoli NOVA scrive una riga; la mappa passa sotto la sua riga, e la riga resta nella conversazione finché la domanda non parte. Non conta come lettura. La frase la ricavo dal briefing (<q>The Life Support sensors were cut from inside.</q>) e dalla scritta sulla mappa (SENSORS OFFLINE): <b>«The Life Support sensors are offline.»</b> È nuova, da approvare.</p>`,
+    screens: [
+      shot(L(live({ tab: 'map', askStep: 1, offTap: true })), 'Laptop: toccato Life Support'),
+      shot(P(live({ tab: 'ask', askStep: 1, offTap: true }), { scroll: 'bottom' }), 'Telefono'),
+      shot(L(live({ tab: 'map', askStep: 2, offTap: true, draft: { kind: 'hatch', what: 'N-K', a: null, b: null } })), 'Poi scelto un portello: la riga resta'),
+    ],
+    options: [
+      { key: 'A', label: 'A · «The Life Support sensors are offline.»', rec: true },
+      { key: 'B', label: 'B · Un\'altra frase (scrivila nei commenti)' },
+    ],
+  },
 ];
 
 // in the console NOVA's conversation rests at its last line, and a frame starts where its board asked
