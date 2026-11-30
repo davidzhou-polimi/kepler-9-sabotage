@@ -95,44 +95,19 @@ const E = { ...LONG, panelCells: 'start', keepGrille: 'left' };
 
 const problems = [
   {
-    id: 'pannello-lungo',
-    title: 'Il pannello lungo tutta la barra, senza la targhetta',
-    text: `<p><q>e se il secondo pannello fosse lungo tutta la barra? la targhetta magari la togliamo?</q></p>
-      <p>Secondo promemoria. Sopra i rapporti non ci sono più CREW REPORTS e «Tap a card for the profile.», come hai detto, e nella console vuota le due finestre sono a 14 px come altrove (erano a 26, il doppio). La barra resta rettangolare. Sviluppo la tua idea, sul laptop: il pannello va dal bordo sinistro fino ai LED, la targhetta non c'è più e nemmeno la griglia, che non avrebbe più posto; a destra restano i LED e l'accensione (B, come hai scelto). Due modi per le voci: A, si dividono tutta la lunghezza; B, restano larghe come oggi, a sinistra, e il resto del vetro è vuoto. La mia posizione: B. Con due sole voci, A le fa lunghe mezzo schermo, e con B il pannello resta uno schermo con il suo menu. Sul telefono non cambia niente.</p>`,
+    id: 'question',
+    title: 'QUESTION al posto di NEW QUESTION',
+    text: `<p><q>perché il pulsante new question ha bordi rossi? comunque forse funziona anche scriverci solo Question invece di New question.</q></p>
+      <p>I bordi rossi erano un difetto: nell'ultimo minuto la console cambiava il colore dei pulsanti, mentre avevi deciso che le finestre non si ricolorano. Ora restano ciano; corretto nel gioco. Sulla parola, la mia posizione è sì: <b>QUESTION</b> accanto a <b>CODE</b> sono due nomi della stessa forma, una cosa che mandi a NOVA, e la riga che resta nella conversazione diventa «Question», come resta «Code». Il pulsante non deve dire «new»: ogni domanda è nuova.</p>`,
     screens: [
-      shot(L(live({ tab: 'map' }, { ...LONG, panelCells: 'fill' })), 'A · Le voci si dividono la lunghezza'),
-      shot(L(empty(undefined, { ...LONG, panelCells: 'fill' })), 'A · Console vuota'),
-      shot(L(live({ tab: 'map' }, { ...LONG, panelCells: 'start' })), 'B · Le voci a sinistra, il resto del vetro vuoto'),
-      shot(L(empty(undefined, { ...LONG, panelCells: 'start' })), 'B · Console vuota'),
-      shot(L(live({ tab: 'map' }, { ...LONG, panelCells: 'start', keepGrille: true })), 'D · Come B, con la griglia di ventilazione'),
-      shot(L(empty(undefined, { ...LONG, panelCells: 'start', keepGrille: true })), 'D · Console vuota'),
-      shot(L(live({ tab: 'map' }, { ...LONG, panelCells: 'start', keepGrille: 'left' })), 'E · La griglia a sinistra, larga quanto LED e accensione: il pannello al centro'),
-      shot(L(empty(undefined, { ...LONG, panelCells: 'start', keepGrille: 'left' })), 'E · Console vuota'),
-      shot(L(live({ tab: 'map' }, PANEL)), 'Com\'è deciso adesso: il pannello a sinistra, la targhetta, i LED vicino all\'accensione'),
+      shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass', noLinkLed: true })), 'Oggi: NEW QUESTION'),
+      shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass', noLinkLed: true })), 'Proposta: QUESTION', [['NEW QUESTION', 'QUESTION']]),
+      shot(L(live({ tab: 'map', askStep: 1 }, { ...E, barMeters: 'glass', noLinkLed: true })), 'Proposta: la riga che resta, «Question»', [['New question', 'Question']]),
+      shot(P(live({ tab: 'ask' }, { ...E, noLinkLed: true })), 'Proposta: telefono', [['NEW QUESTION', 'QUESTION']]),
     ],
     options: [
-      { key: 'A', label: 'A · Le voci su tutta la lunghezza' },
-      { key: 'B', label: 'B · Le voci a sinistra', rec: true },
-      { key: 'D', label: 'D · Le voci a sinistra, e la griglia di ventilazione prima dei LED' },
-      { key: 'E', label: 'E · La griglia a sinistra, larga quanto LED e accensione, il pannello al centro' },
-      { key: 'C', label: 'C · No, come è deciso adesso' },
-    ],
-  },
-  {
-    id: 'barra-misure',
-    title: 'Domande e ossigeno nel pannello, accanto alle voci',
-    text: `<p><q>farei mock per avere domande e ossigeno nella barra di E</q> · <q>ma cosa hai capito, vanno nella barra accanto alle voci, la barra di ventilazione rimane</q> · <q>devi adattare il design però</q> · <q>quella barra di ossigeno la voglio più imponente, visibile, che occupa tutto lo spazio rimanente, a destra le domande</q></p>
-      <p>Sulla barra di E la griglia resta a sinistra. Durante un caso le finestre QUESTIONS e OXYGEN lasciano lo schermo e vanno nel pannello, dopo le voci, come due celle con il contorno delle voci ma smussate su tutti e quattro gli angoli, come le finestre e le schede (<q>il box per le info e schede solitamente è smussato in tutti gli angoli</q>), e spente, perché non sono tasti: in ciascuna il nome della finestra che sostituisce, nel font dei titoli. L'ossigeno prende tutto lo spazio che resta, con il tempo grande e una barra alta; le domande stanno in fondo a destra. Nell'ultimo minuto l'ossigeno diventa rosso, come sullo schermo. Sul telefono le due celle sono una seconda riga del pannello, sotto le voci. A console vuota il pannello ha solo CASES e ARCHIVE.</p>`,
-    screens: [
-      shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass' })), 'Laptop'),
-      shot(L(live({ tab: 'map' }, { ...E, barMeters: 'glass', remainingMs: 48000 }), { cls: `${BASE} alarm emergency` }), 'Laptop, ultimo minuto'),
-      shot(P(live({ tab: 'ask' }, { ...E, barMeters: 'glass' })), 'Telefono'),
-      shot(L(live({ tab: 'map' }, E)), 'Oggi, con la barra di E: le misure sullo schermo'),
-    ],
-    options: [
-      { key: 'A', label: 'A · Così', rec: true },
-      { key: 'B', label: 'B · Da correggere (scrivi cosa nei commenti)' },
-      { key: 'C', label: 'C · No, restano sullo schermo' },
+      { key: 'A', label: 'A · QUESTION, e «Question» nella conversazione', rec: true },
+      { key: 'B', label: 'B · NEW QUESTION, come oggi' },
     ],
   },
 ];
@@ -147,5 +122,5 @@ const onScreen = (el) => {
 };
 
 document.fonts.ready.then(() => mountReview(document.getElementById('review'), {
-  id: 'kepler-9-2026-11-30k', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (undicesimo giro)', problems, onScreen,
+  id: 'kepler-9-2026-11-30l', title: 'NOVA // Kepler-9 Sabotage · da decidere, 2026-11-30 (dodicesimo giro)', problems, onScreen,
 }));

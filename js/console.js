@@ -224,19 +224,23 @@ function deckShell(view, screenFn) {
   // lit in full; 'cells': each word in a lit cell of its own
   if (view.ledPanel) {
     const item = (label, act, v, on, live = true) => `<button type="button" class="cs-pi ${on ? 'is-on' : ''}" ${live ? `data-act="${act}" data-v="${v}"` : 'disabled'} aria-pressed="${on}">${label}</button>`;
-    const menu = playing
+    // (the menu of a case stays while NOVA closes it; the one of the empty console comes with the file of the case.
+    // ARCHIVE is off while there is nothing in it: view.archiveCount)
+    const inCase = playing || state.phase === 'ending';
+    const menu = inCase
       ? (view.wide ? [['BRIEFING', 'briefing'], ['MAP', 'map']] : [['REPORTS', 'reports'], ['MAP', 'map'], ['NOVA', 'ask'], ['BRIEFING', 'briefing']])
         .map(([l, v]) => item(l, 'tab', v, tab === v && (!avail || avail[v]), !avail || avail[v])).join('')
-      : item('CASES', 'home-tab', 'cases', !onArchive) + item('ARCHIVE', 'home-tab', 'archive', onArchive);
+      : item('CASES', 'home-tab', 'cases', !onArchive) + item('ARCHIVE', 'home-tab', 'archive', onArchive, view.archiveCount !== 0);
     // (the words stand on an inner glass: what moves is the glass, the bezel around it stays drawn)
-    const panel = `<div class="cs-panel cs-panel-${view.ledPanel}" role="group" aria-label="Console menu"><div class="cs-panel-in">${menu}</div></div>`;
+    const panel = `<div class="cs-panel cs-panel-${view.ledPanel}" role="group" aria-label="Console menu" data-menu="${inCase ? 'case' : 'empty'}"><div class="cs-panel-in">${menu}</div></div>`;
     return deckShell({ ...view, ledPanel: null, panelHtml: panel }, screenFn);
   }
   // view.barMeters (proposal, review of 2026-11-30: «farei mock per avere domande e ossigeno nella barra di E»): the
   // questions and the oxygen as a small readout on the bar while a case is open. 'slot': in the place of the grille, as
   // wide as it (the panel stays in the middle); 'glass': at the right end of the panel's glass
   const meterRead = (() => {
-    if (!view.barMeters || !playing || !filling || stage < briefingAt('oxygen')) return '';
+    // (on a laptop only: on a phone they stay on the screen, 2026-11-30: «oppure meglio, su mobile stanno sullo schermo principale»)
+    if (!view.barMeters || !view.wide || !playing || !filling || stage < briefingAt('oxygen')) return '';
     const left = MAXQ - state.log.length;
     const on = Math.ceil(Math.max(0, view.remainingMs / OXYGEN_MS) * 20);
     // in the glass, two cells drawn as the panel's words are (the cut corners, the outline), each with the name of the
@@ -262,7 +266,7 @@ function deckShell(view, screenFn) {
   const grille = '<span class="cs-grille" aria-hidden="true"></span><span class="cs-brand">MISSION CONTROL</span>';
   const led = (label, cls) => `<span class="cs-led2 ${cls}"><i></i>${label}</span>`;
   // view.ledStyle: 'a' a dome on its collar, seen from above; 'b' pushed out like the keys (proposals)
-  const leds = `<span class="cs-leds led-${view.ledStyle || 'a'}" aria-hidden="true">${led('PWR', 'is-on')}${led('LINK', 'is-warn')}${led('ALARM', critical(view) ? 'is-alarm' : '')}</span>`;
+  const leds = `<span class="cs-leds led-${view.ledStyle || 'a'}" aria-hidden="true">${led('PWR', 'is-on')}${view.noLinkLed ? '' : led('LINK', 'is-warn')}${led('ALARM', critical(view) ? 'is-alarm' : '')}</span>`;
   const instr = {
     // the plate as a real nameplate, screwed on («questa parte della macchina non mi convince», 2026-11-25: it was
     // a line of text floating on the bar)
@@ -275,7 +279,7 @@ function deckShell(view, screenFn) {
   // view.barTilt (proposal, review of 2026-11-30: «il pannello sotto fisico, lo percepisco leggermente inclinato, infatti
   // le lucine sono rivolte verso l'alto e pure il pulsante di accensione, secondo me il display, la targhetta, le viti,
   // che seguono invece una logica 2d, vanno aggiornate»): everything on the bar seen from the same height as the LEDs
-  return `<div class="cs cs-deck deck-${style} bar-${bar} ${view.barTilt ? 'bar-tilt' : ''} ${view.panelPlace ? `panel-${view.panelPlace}` : ''} ${view.ledsBy ? `leds-${view.ledsBy}` : ''} ${view.panelCells ? `cells-${view.panelCells}` : ''} ${view.keepGrille ? `grille-${view.keepGrille === 'left' ? 'left' : 'keep'}` : ''} ${view.barTrap ? `bar-trap trap-${view.barTrap}` : ''} ${view.wide ? 'is-wide' : ''} ${fxClass(view)}">
+  return `<div class="cs cs-deck deck-${style} bar-${bar} ${view.barTilt ? 'bar-tilt' : ''} ${view.panelPlace ? `panel-${view.panelPlace}` : ''} ${view.ledsBy ? `leds-${view.ledsBy}` : ''} ${view.noLinkLed ? 'no-link-led' : ''} ${view.panelCells ? `cells-${view.panelCells}` : ''} ${view.keepGrille ? `grille-${view.keepGrille === 'left' ? 'left' : 'keep'}` : ''} ${view.barTrap ? `bar-trap trap-${view.barTrap}` : ''} ${view.wide ? 'is-wide' : ''} ${fxClass(view)}">
     ${style === 'pixel' ? '<div class="cs-bezel">' : ''}<div class="cs-screen"><div class="cs-scroll">${inner}</div><div class="cs-fx" aria-hidden="true"></div></div>${style === 'pixel' ? '</div>' : ''}
     <div class="cs-bar">
       ${bar === 'min' ? '' : `<div class="cs-instr">${view.barMeters === 'slot' && meterRead ? instr.replace('<span class="cs-grille" aria-hidden="true"></span>', meterRead) : instr}${powerKey(playing)}</div>`}

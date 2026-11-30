@@ -22,6 +22,7 @@ const reply = (s) => { const [first, then] = endingBeats(s.ending, s.sentCode); 
 const view = (state, c, extra = {}) => ({
   state, c, remainingMs: 6 * 60000, dev: false,
   shell: 'deck', deck: 'retro', fx: ['crt'], deckBar: 'leds', ledStyle: 'b', barTilt: true, flow: 'live', endLive: true,
+  ledPanel: 'screen', panelPlace: 'long', panelCells: 'start', keepGrille: 'left', ledsBy: 'power', noLinkLed: true, barMeters: 'glass', noCritStrip: true,
   stage: state.phase === 'play' || state.phase === 'ending' ? state.stage : -1,
   codeAlt: 'nova', noCodeKey: true, codeAsk: 'modal',
   reply: state.phase === 'ending' ? reply(state) : null,
@@ -87,6 +88,10 @@ for (let i = 0; i < CASES; i += 1) {
     check(`${code} closed ${ending}, report`, view({ ...end, phase: 'closed', fileReport: true, callNext: true }, c));
     check(`${code} closed ${ending}, call`, view({ ...end, phase: 'closed', callNext: true }, c));
   }
+  // the archive of the empty console: a row closed, one abandoned, one open with its reports and incident report
+  const kept = [{ code, ending: 'right', sent: sent.right, asked: 1, left: 200000, log }, { code: randomCode(), ending: 'abandoned', sent: null, asked: 0, left: 300000, log: [] }];
+  check(`${code} archive`, view({ ...newState(), homeTab: 'archive' }, null, { archiveCount: 2, cases: { style: 'key', tab: 'archive', archive: kept, status: 'closed' } }));
+  check(`${code} archive, case open`, view({ ...newState(), homeTab: 'archive' }, null, { archiveCount: 2, cases: { style: 'key', tab: 'archive', archive: kept, status: 'closed', expand: code, docs: [c.order[i % 4]], docStyle: 'rows', reportDirect: true, fileC: c } }));
   check(`${code} ending wrong, first beat`, view({ ...base(), phase: 'ending', ending: 'wrong', endBeat: 1, codeStep: 3, sentCode: sent.wrong, codeInput: sent.wrong, log }, c));
 }
 

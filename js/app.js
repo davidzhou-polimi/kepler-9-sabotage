@@ -99,12 +99,31 @@ function startClock() {
 // the case comes alone; the next call comes once its incident report has been opened (decided 2026-11-28, boards
 // "codeflow" and "codeask": «per il codice, propongo che sia un'opzione vicino a new question, code, così si invia a
 // nova il codice che procede a bloccare [...] infine si chiude tutto e arriva case closed, poi arriva nuovo caso»).
+// The cases closed on this console, newest first, from the ones kept for the export (history.js). A case left open when
+// a new one was accepted is ABANDONED (decided 2026-11-30); the case still open or being played is not in it
+function archiveList() {
+  const live = state.phase === 'play' || state.phase === 'ending' || state.resume;
+  return loadGames()
+    .filter((g) => !(live && g.at === state.startedAt && g.code === state.code))
+    .map((g) => ({ code: g.code, ending: g.ending || 'abandoned', sent: g.sent, asked: (g.log || []).length, left: g.left, log: g.log || [], at: g.at }))
+    .sort((x, y) => y.at - x.at);
+}
 function view() {
   const closed = state.phase === 'closed';
+  const archive = state.phase === 'home' || closed ? archiveList() : [];
+  const onArchive = (state.phase === 'home' || closed) && state.homeTab === 'archive' && archive.length > 0;
   return {
     state, c: theCase, wide: wideQuery.matches, remainingMs: remaining(), dev: DEV,
     shell: 'deck', deck: 'retro', fx: ['crt'], deckBar: 'leds', ledStyle: 'b',
     barTilt: true, // (the bar seen from above, as its LEDs: «A · Tutto visto dall'alto», review of 2026-11-30)
+    // The bar, decided in the review of 2026-11-30: the keys are a small touch panel of light whose menu changes with the
+    // console (a case: its channels; the empty console: CASES and ARCHIVE), drawn as a little screen with the words in
+    // cells; on a laptop it runs along the bar, its words on the left, the ventilation grille on its left as wide as the
+    // LEDs and the power button on its right, so it stands in the middle; no plate, no LINK LED; on a laptop the
+    // questions and the oxygen are in it, after the words; on a phone it has its row under the screen and the questions
+    // and the oxygen stay on the screen. No strip in the last minute
+    ledPanel: 'screen', panelPlace: 'long', panelCells: 'start', keepGrille: 'left', ledsBy: 'power', noLinkLed: true,
+    barMeters: 'glass', noCritStrip: true, archiveCount: archive.length,
     flow: 'live', endLive: true,
     stage: state.phase === 'play' || state.phase === 'ending' ? state.stage : -1,
     nextCode: state.nextCode,
@@ -112,7 +131,12 @@ function view() {
     codeAlt: 'nova', noCodeKey: true, codeAsk: 'modal',
     reply: state.phase === 'ending' ? replyLines() : null,
     // the file of the case that has just closed, alone; then NOVA's next call under it
-    cases: closed ? { style: 'key', only: !state.callNext, last: closedCase(), fileC: theCase, report: Boolean(state.fileReport) } : null,
+    cases: onArchive ? {
+      // the archive of the cases closed on this console (decided 2026-11-30): a row each, CLOSED or ABANDONED; a row
+      // opens in place, with the sheet (MISSION OUTCOME_), the four reports as lines and the incident report written
+      style: 'key', tab: 'archive', archive, expand: state.archOpen, docs: state.archOpen ? state.archDocs || [] : null,
+      docStyle: 'rows', reportDirect: true, status: 'closed', fileC: state.archOpen ? generateCase(state.archOpen) : null,
+    } : closed ? { style: 'key', only: !state.callNext, last: closedCase(), fileC: theCase, report: Boolean(state.fileReport) } : null,
     quitOpen: state.quitOpen,
     saved: state.resume ? { code: state.code, phase: state.resume, remainingMs: remaining() } : null,
     ack: PACE.ack ? { hold: Boolean(state.hold) } : null,
@@ -201,6 +225,7 @@ function render() {
   void root.offsetHeight; // (the styles with the fade in place, before transitions are allowed again)
   root.classList.remove('is-drawing');
   arrive(quiet);
+  lightPanel(quiet);
   leaveTitle(title0, titleBox, before);
   glide(before);
   speak(quiet);
@@ -309,6 +334,24 @@ function arrive(quiet) {
       });
     });
   });
+}
+
+// ---------- the panel of the bar ----------
+
+// The menu panel lights up when the page opens, its glass with the flash of a window opening and its words all together;
+// when its menu changes (a case is accepted, a case closes) the new words light up together, without the flash
+// (decided 2026-11-30: «il flash che ha lo schermo [...] ce lo vedo al caricamento della pagina, come di accensione [...]
+// quando cambiano i pulsanti invece non lo metterei» · «B · Tutte insieme»)
+let lastMenu = null;
+function lightPanel(quiet) {
+  const panel = root.querySelector('.cs-panel');
+  const menu = panel?.dataset.menu || null;
+  if (panel && menu !== lastMenu && !still()) {
+    const first = lastMenu === null;
+    if (first) panel.querySelector('.cs-panel-in')?.classList.add('win-arrive');
+    if (first || !quiet) panel.querySelectorAll('.cs-pi').forEach((p) => { p.style.animationDelay = first ? '380ms' : '0ms'; p.classList.add('btn-in'); });
+  }
+  lastMenu = menu;
 }
 
 // ---------- windows that move ----------
@@ -597,6 +640,7 @@ function closeConsole() {
   const shut = (w) => (w.matches('.win') ? shutWindow(w) : Promise.resolve(void (w.style.visibility = 'hidden')));
   out.forEach((w, i) => setTimeout(() => shut(w), i * OUT_GAP));
   setTimeout(() => (term ? shut(term) : Promise.resolve()).then(() => {
+    root.querySelectorAll('.cs-pi').forEach((p) => { p.style.visibility = 'hidden'; }); // (the words of the case go at once)
     closing = false;
     if (state.phase !== 'ending') return;
     state.phase = 'closed';
@@ -780,6 +824,10 @@ const ACTIONS = {
     state.sentCode = state.codeInput;
     endGame(r.right ? 'right' : 'wrong');
   },
+  // CASES and ARCHIVE on the panel of the empty console; a row of the archive opens and closes; a report inside it too
+  'home-tab': (el) => { state.homeTab = el.dataset.v; state.archOpen = null; state.archDocs = []; render(); },
+  'archive-case': (el) => { const k = el.dataset.code; state.archOpen = state.archOpen === k ? null : k; state.archDocs = []; render.keepScroll = true; render(); },
+  'file-doc': (el) => { const p = el.dataset.p; const d = state.archDocs || []; state.archDocs = d.includes(p) ? d.filter((x) => x !== p) : [...d, p]; again(); },
   // INCIDENT REPORT in the file of the closed case, and the − that closes it again; NOVA's next call comes once it
   // has been opened (2026-11-28: «e se il nuovo caso apparisse dopo aver aperto l'incident report?»)
   'file-report': () => {
@@ -860,7 +908,7 @@ function renderDev() {
           <button type="button" data-dev="minus">−1 min</button></div>` : '<p>No case loaded.</p>'}
       <div class="dev-row"><input name="seed" placeholder="K9-XXXX" value=""><button type="button" data-dev="load">Load seed</button>
         <button type="button" data-dev="new">New case</button></div>
-      <div class="dev-row">Cases kept on this computer: ${loadGames().length}<button type="button" data-dev="export">Export CSV</button></div>
+      <div class="dev-row">Cases kept on this computer: ${loadGames().length}<button type="button" data-dev="export">Export CSV</button><button type="button" data-dev="clear">Clear</button></div>
       <p class="dev-note">Font: key F or ?font=1–4</p>
     </div>`;
 }
@@ -879,6 +927,13 @@ function onDevClick(e) {
   if (k === 'speed') setSpeed(Number(b.dataset.v));
   if (k === 'minus') { state.timer.elapsed += 60000; }
   if (k === 'export') { exportGames(); return; }
+  // the archive of a shared console is emptied here, not by the players (decided 2026-11-30, «B · Si svuota dagli
+  // strumenti di sviluppo»); it is the same list as the export, so export first
+  if (k === 'clear') {
+    if (!confirm('Delete every case kept on this computer? Export them first.')) return;
+    try { localStorage.removeItem(HISTORY_STORE); } catch { /* ignore */ }
+    state.homeTab = 'cases'; state.archOpen = null;
+  }
   if (k === 'new') { newGame(); return; }
   if (k === 'load') {
     const code = normalizeCode(devEl.querySelector('input[name=seed]').value);

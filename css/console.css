@@ -1103,3 +1103,14 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
     linear-gradient(45deg, transparent 5.3px, var(--bc) 5.3px 6.8px, transparent 6.8px) bottom left / 14px 14px no-repeat,
     var(--bg);
 }
+
+/* Decided in the review of 2026-11-30 (eleventh round). The LINK LED is gone: the story has no damaged link any more
+   («il led link va tolto, e adattare lunghezza della barra di ventilazione»), so the grille on the left is as wide as the
+   two LEDs left, their gap and the power button (--rw: 90 + 18 + 44), and the panel stays in the middle */
+.panel-long.grille-left.no-link-led.is-wide { --rw: 152px; }
+/* the red frame of the last minute follows the screen's rounded corners («il lampeggio rosso ci sta, però gli angoli non
+   sono arrotondati come lo schermo») */
+.alarm .cs-deck .cs-screen::after { border-radius: inherit; }
+/* the buttons keep their colours in the last minute, as the windows do (decided 2026-11-23: «B+C · Non ricolorare tutte
+   le finestre»; 2026-11-30: «perché il pulsante new question ha bordi rossi?») */
+.alarm .cs-deck .cs-screen { --accent: var(--cyan); }

@@ -133,3 +133,7 @@ The eighth round of the review, as it was answered. Decided: the LEDs by the pow
 ## 2026-11-30-review9
 
 The ninth round of the review, as it was answered. Decided: the bar stays rectangular («C · No, rettangolare» was his answer to the trapezoid); closing A («A · Così»), in the game since: at the end of a case each window's content goes at once and its empty frame, drawn again at every height, gets lower to its line, one window every 70 ms. Unanswered, kept for the tenth round: the panel along the whole bar.
+
+## 2026-11-30-review11
+
+The tenth and eleventh rounds of the review, as they were answered, and what went into the game: the bar of E (the panel along the bar, its words on the left, the grille on the left as wide as the LEDs and the power button, the panel in the middle, no plate, no LINK LED); the panel as a little screen lighting up with a flash when the page opens and changing its menu without it, its words all together; the questions and the oxygen in the panel on a laptop, on the screen on a phone («oppure meglio, su mobile stanno sullo schermo principale»); no strip in the last minute, its red frame following the screen's corners, the buttons keeping their colours; no CREW REPORTS title and hint; the empty console's windows 14 px apart; the archive from the panel. Twelfth round, open: QUESTION in place of NEW QUESTION (his «forse»).

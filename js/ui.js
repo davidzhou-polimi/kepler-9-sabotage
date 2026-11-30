@@ -1326,7 +1326,7 @@ export function screenLive(view) {
       <span class="status-num">${leftQ}/${MAX_QUESTIONS}</span></div>`, { cls: 'win-meter win-questions' }) : '';
   // the questions come first, so they stand on the left
   // (view.barMeters, proposal: the questions and the oxygen are on the bar, not on the screen)
-  const meters = !view.barMeters && (oxygen || questions) ? `<div class="live-meters">${questions}${oxygen}</div>` : '';
+  const meters = !(view.barMeters && wide) && (oxygen || questions) ? `<div class="live-meters">${questions}${oxygen}</div>` : '';
   // the case notes: the name of each note on the left, and on its right one fact per line (2026-11-25: «se riscrivi
   // il testo riformattato, riesci ad allungare la finestra per combaciare più o meno la chat di nova?»)
   const noteLines = (id, text) => text.split(' · ').map((l, i, all) => `<span data-at="${noteAt(id, i)}">${l.replace(/ (\S+)$/, '&nbsp;$1')}${i === all.length - 1 && at(id) === stage ? '<span class="tl-cur"></span>' : ''}</span>`).join('');
@@ -1344,7 +1344,9 @@ export function screenLive(view) {
   // (when the oxygen has run out there is no strip: its window is red; 2026-11-28: «ossigeno finito: non mostrerei
   // barra nuova, ma il riquadro dell'ossigeno diventa tutto rosso ad esempio»)
   // (nor while NOVA is closing the case: the clock has stopped)
-  const critical = remainingMs <= 60000 && remainingMs > 0 && has('oxygen') && state.phase !== 'ending' ? `<div class="alarm-strip" role="alert">${warningIcon()}<span>OXYGEN CRITICAL // LESS&nbsp;THAN&nbsp;ONE&nbsp;MINUTE</span></div>` : '';
+  // (view.noCritStrip: no strip in the last minute, 2026-11-30: «toglierei la barra oxygen critical»; the clock, its bar and
+  // the frame of the screen turn red)
+  const critical = !view.noCritStrip && remainingMs <= 60000 && remainingMs > 0 && has('oxygen') && state.phase !== 'ending' ? `<div class="alarm-strip" role="alert">${warningIcon()}<span>OXYGEN CRITICAL // LESS&nbsp;THAN&nbsp;ONE&nbsp;MINUTE</span></div>` : '';
   // (the strips of the top of the screen: the alarm of the last minute and, in the proposal, the question on the code)
   const strips = view.codeAsk === 'banner' && ask ? `<div class="live-strips">${critical}${ask}</div>` : critical;
   if (wide) {

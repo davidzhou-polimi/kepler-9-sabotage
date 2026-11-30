@@ -2115,6 +2115,20 @@ const R1130_ROUND9 = {
   ],
 };
 
+
+const shot11 = (name, caption) => cap(caption, `<img src="docs/design/2026-11-30-review11/${name}.webp" alt="" width="720" loading="lazy" style="display:block;border:1px solid var(--line)">`);
+const R1130_ROUND11 = {
+  id: 'r1130-giro-11', title: 'Revisione, decimo e undicesimo giro: la barra di E, domande e ossigeno nel pannello',
+  decided: 'la barra di E; domande e ossigeno nel pannello sul laptop, sullo schermo sul telefono; nel gioco', chosen: [],
+  answer: '«farei mock per avere domande e ossigeno nella barra di E» · «su mobile le info sopra i pulsanti, e poi allunga sto pannello perché le voci sono troppo strette. oppure meglio, su mobile stanno sullo schermo principale.» · «il lampeggio rosso ci sta, però gli angoli non sono arrotondati come lo schermo» · «toglierei la barra oxygen critical.» · «il led link va tolto, e adattare lunghezza della barra di ventilazione» · «CREW REPORTS / Tap a card for the profile. ometterei a sto punto» · «nella console vuota, tra le due finestre, c\'è troppo spazio»',
+  quote: '',
+  context: 'Il decimo e l\'undicesimo giro com\'erano. Nel gioco dal 2026-11-30: la barra di E (il pannello lungo con le voci a sinistra, la griglia a sinistra larga quanto LED e accensione, il pannello al centro; senza targhetta e senza il LED LINK); il pannello come piccolo schermo, che si accende con il lampo all\'apertura della pagina e cambia menu senza lampo, con le voci tutte insieme; sul laptop domande e ossigeno nel pannello, sul telefono sullo schermo e il pannello sotto lo schermo; niente striscia dell\'ultimo minuto, la cornice rossa con gli angoli dello schermo e i pulsanti che restano ciano; niente CREW REPORTS sopra i rapporti; l\'archivio dal pannello, con i casi chiusi e abbandonati, svuotabile dagli strumenti di sviluppo. La barra di E l\'ho presa come scelta perché il mock delle misure l\'hai chiesto «nella barra di E».',
+  dirs: [
+    { key: 'misure', title: 'Domande e ossigeno nel pannello', note: '', frames: [1, 2, 3].map((n) => shot11(`barra-misure-${n}`, `Schermata ${n}`)) },
+    { key: 'pannello', title: 'Il pannello lungo: A, B, D, E', note: '', frames: [1, 3, 5, 7].map((n) => shot11(`pannello-lungo-${n}`, `Schermata ${n}`)) },
+  ],
+};
+
 // ---------- page ----------
 
 // mocks.html is the archive: what is decided, done or sent back, with every round (2026-11-30: «Do not show old cases,
@@ -2124,7 +2138,7 @@ const R1130_ROUND9 = {
 const ONLY = new URLSearchParams(location.search).get('only');
 const only = (list) => (ONLY ? list.filter((b) => ONLY.split(',').includes(b.id)) : list);
 const NOTES = only([BTN2, MAPTEXT, PORTRAITS]);
-const DECIDED = only([R1130_ROUND9, R1130_ROUND8, R1130_ROUND7, R1130_ROUND6, R1130_ROUND5, R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
+const DECIDED = only([R1130_ROUND11, R1130_ROUND9, R1130_ROUND8, R1130_ROUND7, R1130_ROUND6, R1130_ROUND5, R1130_ROUND4, R1130_ROUND3, R1130_HELD, R1130_WAY, R1130_KEPLER, R1130_SENSORS, R1130_EMPTY, ARCHREP, INBOX2, LIVE, CASEFILE2, CODEFLOW, CODEASK, TABS2, CASEFILE, PACE, HOMETITLE, TITLEOUT2, BTNIN, INBOX, MAPTOUCH, MAPPLAN, ENDTITLE, RESUME, TEXTFONT, TITLEOUT, CODEPLACE, ARCHIVE, MAPFIT, REPHEAD, REPCOL, PIXELDECK, SCROLLEDGE, WINFX, REPCLOSED, LIVELEFT, BARLED, ASKTERM2, MAPINFO, HOME2, ASKTERM, REPORTS3, BAR, TIME10, WINDOWS2, TIMEWIN, HOLO2, CONSOLE4, WINDOWS, REPORTS2, TIMEUI, CONSOLE3, CALLS, CONSOLE2, CONSOLE2_FX, CONSOLE_BG, CONSOLE_FX, HOLO, HOME, MAPD, BRIEF, BUTTONS, MAPQ, RESET, REPORTS, CRITICAL]);
 const root = document.getElementById('mocks');
 if (root) {
 root.innerHTML = `
