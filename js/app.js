@@ -762,7 +762,10 @@ function speak(quiet) {
 // 2026-11-30: «serve un po' di attesa dopo, un po' di suspence»)
 const END_PAUSE = 2500;
 const OUT_GAP = 70;      // between one window going out and the next
-const CALL_AFTER = 60000; // NOVA's next call comes by itself if the incident report is never opened
+// NOVA's next call comes a moment after the file of the closed case has been written, whether or not the incident report
+// is opened (2026-11-30: «il nuovo nova che scrive, lo facciamo poco dopo che è comparso la scheda mission successful,
+// anziché aprirsi dopo aver aperto l'incident report»; until then it came when the report was opened, or after a minute)
+const CALL_AFTER = 3000;
 let endSpeech = null;    // { key, t0 }: the beat she is writing and when she started
 let endTimer = 0;
 let endKeyTimer = 0;
@@ -839,7 +842,7 @@ function tick() {
     }
     if ((ms <= 60000) !== lastCritical) { render.keepScroll = true; render(); }
   }
-  // the next call does not wait for ever for the incident report to be opened
+  // the next call, a moment after the file
   if (state.phase === 'closed' && !state.callNext && Date.now() - (state.closedAt || 0) > CALL_AFTER) { state.callNext = true; again(); }
   if (state.phase === 'home' && state.resume === 'play') {
     // the request shows the oxygen of the case left open: it keeps running
@@ -1012,12 +1015,10 @@ const ACTIONS = {
     toastTimer = setTimeout(() => { t.classList.add('is-going'); setTimeout(() => t.remove(), 220); }, 2000);
   },
   'close-case': () => { if (state.phase === 'ending' && !beatOne()) closeConsole(); },
-  // INCIDENT REPORT in the file of the closed case, and the − that closes it again; NOVA's next call comes once it
-  // has been opened (2026-11-28: «e se il nuovo caso apparisse dopo aver aperto l'incident report?»)
+  // INCIDENT REPORT in the file of the closed case, and the − that closes it again
   'file-report': () => {
     if (state.phase !== 'closed') return;
     state.fileReport = !state.fileReport;
-    if (state.fileReport) state.callNext = true;
     again();
   },
 };
