@@ -856,8 +856,8 @@ function speak(quiet) {
     if (row && PACE.lead) {
       row.classList.toggle('tl-lead', into < PACE.lead);
       if (into < PACE.lead) setTimeout(() => row.classList.remove('tl-lead'), PACE.lead - into);
-      typeNodes([row.querySelector('.tl-txt'), row.querySelector('.tl-wide')], { cps: NOVA_CPS, max: 0, cursor: true, offset: into - PACE.lead });
-    } else if (row) typeNodes([row], { cps: NOVA_CPS, max: 0, cursor: true, offset: into });
+      typeNodes([row.querySelector('.tl-txt'), row.querySelector('.tl-wide')], { cps: NOVA_CPS, max: 0, cursor: true, offset: into - PACE.lead, ...growing() });
+    } else if (row) typeNodes([row], { cps: NOVA_CPS, max: 0, cursor: true, offset: into, ...growing() });
     return;
   }
   // she has finished: her last line and Mission Control's prompt are written once; after a question, her answer is
@@ -867,12 +867,12 @@ function speak(quiet) {
   // (after a question NOVA waits a moment before answering, so that the question can be read: 2026-11-30, «nova risponde
   // troppo velocemente non faccio in tempo a vedere che ha scritto, cioè dopo che ho fatto la domanda serve un breve delay»)
   const asked = state.log.length > 0 && speech?.key?.startsWith(`${state.code}:q${state.log.length - 1}:`);
-  if (!speech || speech.key !== key) speech = { key, t0: quiet || (!state.codeStep && speech?.key === `${base}:c1`) ? -Infinity : asked ? now + ANSWER_WAIT : now };
+  if (!speech || speech.key !== key) speech = { key, t0: quiet || (!state.codeStep && speech?.key === `${base}:c1`) ? -Infinity : asked ? now + replyWait() : now };
   // her line about Life Support's offline sensors is written as she writes, once
   if (state.offTap) {
-    offT0 ??= now;
+    offT0 ??= now + replyWait();
     const off = term?.querySelector(':scope > .tl-off .tl-txt');
-    if (off) typeNodes([off], { cps: NOVA_CPS, max: 0, cursor: true, offset: now - offT0 });
+    if (off) typeNodes([off], { cps: NOVA_CPS, max: 0, cursor: true, offset: now - offT0, ...growing() });
   } else offT0 = null;
   if (!rows.length || (state.askStep || 0) !== 0) { speech.t0 = -Infinity; return; }
   const lastQ = rows.findLastIndex((r) => r.matches('.tl-mc:not(.tl-draft)'));
@@ -883,8 +883,8 @@ function speak(quiet) {
   if (state.codeStep) { const rule = term?.querySelector('.code-rule'); if (rule) typeNodes([rule], { cps: NOVA_CPS * 2, max: 0, offset: now - speech.t0 }); return; }
   // (after SKIP BRIEFING: the rest of the briefing, fast, until the conversation goes on)
   if (fast && (fast.key ??= speech.key) !== speech.key) fast = null;
-  if (fast) { typeNodes(rows.slice(fast.from), { cps: NOVA_CPS * SKIP_CPS, max: SKIP_MS, cursor: true, offset: now - speech.t0 }); return; }
-  typeNodes(mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: now - speech.t0 });
+  if (fast) { typeNodes(rows.slice(fast.from), { cps: NOVA_CPS * SKIP_CPS, max: SKIP_MS, cursor: true, offset: now - speech.t0, ...growing() }); return; }
+  typeNodes(mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: now - speech.t0, ...growing() });
 }
 
 // ---------- NOVA closes the case ----------
@@ -913,11 +913,12 @@ function speakEnd() {
   if (closing) return;
   const rows = [...root.querySelectorAll('.win-term .term > .tl-reply')];
   const key = `${state.code}:e${state.endBeat}`;
-  if (!endSpeech || endSpeech.key !== key) endSpeech = { key, t0: performance.now() };
+  // (her first lines after a code sent come after her wait, as her other replies do)
+  if (!endSpeech || endSpeech.key !== key) endSpeech = { key, t0: performance.now() + (state.sentCode && state.endBeat !== 2 || (state.sentCode && !twoBeats()) ? replyWait() : 0) };
   const into = performance.now() - endSpeech.t0;
   const second = twoBeats() && state.endBeat === 2;
   const mine = second ? rows.slice(endingBeats(state.ending, state.sentCode)[0].length) : rows;
-  const { ms } = typeNodes(mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: into });
+  const { ms } = typeNodes(mine, { cps: NOVA_CPS, max: 0, cursor: true, offset: into, ...growing() });
   // (CLOSE CASE comes when she has written her last line, lighting up as the buttons do)
   const keyRow = root.querySelector('.win-term .term > .tl-keys');
   if (keyRow && ms - into > 0) {
@@ -1163,7 +1164,13 @@ const ACTIONS = {
 // name come with their usual opening (2026-11-30: «skip briefing magari non fa scattare tutto che compare all'improvviso,
 // ma fa comparire i testi scritti veloci, le finestre con la loro consueta transizione»; until then everything was there at
 // once)
-const ANSWER_WAIT = 1200; // before her answer to a question
+// Before each of her replies to what Mission Control does (a question, the code, a tap on Life Support) she waits a moment,
+// never the same (2026-11-30: «quel tempo di attesa mettilo per ogni risposta che mi dà dopo mio input: magari un range
+// così ogni volta aspetto un breve delay che non è fisso»)
+const replyWait = () => 700 + Math.random() * 900;
+// her conversation gets longer as she writes, and stays at its last line (2026-11-30: «si dovrebbe allungare lo scroll man
+// mano che scrive, invece ora prepara subito lo spazio in cui ci andrà il testo»)
+const growing = () => ({ grow: true, follow: root.querySelector('.win-term .win-body') });
 const SKIP_CPS = 10, SKIP_MS = 1200; // times her speed, and never longer than this however much is left
 let fast = null; // { from: the first row written fast, key: the moment of the conversation it belongs to }
 function cutBriefing() {

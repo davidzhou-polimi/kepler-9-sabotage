@@ -47,7 +47,10 @@ function stepsOf(root, out = []) {
 //   onDone: called once, when everything is in place (also when there is nothing to animate)
 // Returns { ms, stop }: the time the whole takes, and the function that ends it at once.
 const HOLO_MS = 1700; // the hologram goes on building while the text after it is typed
-export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0, cursor = false, onDone = null } = {}) {
+//   grow: what is not written yet takes no room, so that what holds it gets longer as it is written (NOVA's conversation:
+//         2026-11-30, «si dovrebbe allungare lo scroll man mano che scrive, invece ora prepara subito lo spazio in cui ci
+//         andrà il testo»); follow: the scroller kept at its last line while it grows, if it was there
+export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0, cursor = false, onDone = null, grow = false, follow = null } = {}) {
   roots = roots.filter(Boolean);
   if (!roots.length) { onDone?.(); return { ms: 0, stop() {} }; }
   running.get(roots[0])?.();
@@ -68,13 +71,17 @@ export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0
   }
 
   roots.forEach((r) => r.classList.add('fx-root'));
+  if (grow) {
+    roots.forEach((r) => r.classList.add('fx-grow'));
+    for (const s of steps) { const el = s.open || s.atom; if (el && !roots.includes(el)) el.classList.add('fx-wait'); }
+  }
   // each text becomes two halves: what has been typed and what has not; together they are the same line
   for (const s of steps) {
     if (s.text) {
       s.full = s.text.nodeValue;
       s.wrap = document.createElement('span');
       s.done = document.createElement('span'); s.done.className = 'fx-on';
-      s.rest = document.createElement('span'); s.rest.textContent = s.full;
+      s.rest = document.createElement('span'); s.rest.className = 'fx-rest'; s.rest.textContent = s.full;
       s.wrap.append(s.done, s.rest);
       s.text.replaceWith(s.wrap);
     }
@@ -85,6 +92,7 @@ export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0
   }
   const begin = (s, into) => {
     if (s.begun) return; s.begun = true;
+    (s.open || s.atom)?.classList.remove('fx-wait');
     if (s.open) s.open.classList.add('fx-on');
     if (s.atom) {
       s.atom.classList.add('fx-on-all');
@@ -103,17 +111,18 @@ export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0
     }
     if (s.cells) s.cells.forEach((c, i) => c.classList.toggle('on', i < Math.round(s.cells.length * f)));
   };
-  let raf = 0; let over = false;
+  let raf = 0; let over = false; let pinned = true;
   const finish = (silent = false) => {
     if (over) return; over = true;
     cancelAnimationFrame(raf);
     for (const s of steps) {
       if (s.text) s.wrap.replaceWith(s.text);
       if (s.cells) s.cells.forEach((c) => c.classList.add('on'));
-      if (s.open) s.open.classList.remove('fx-on');
-      if (s.atom) s.atom.classList.remove('fx-on-all');
+      if (s.open) s.open.classList.remove('fx-on', 'fx-wait');
+      if (s.atom) s.atom.classList.remove('fx-on-all', 'fx-wait');
     }
-    roots.forEach((r) => r.classList.remove('fx-root'));
+    roots.forEach((r) => r.classList.remove('fx-root', 'fx-grow'));
+    if (follow && pinned) follow.scrollTop = follow.scrollHeight;
     running.delete(roots[0]);
     if (!silent) onDone?.();
   };
@@ -125,11 +134,13 @@ export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0
       if (over) return;
       start ??= now - offset;
       const t = now - start;
+      if (follow) pinned = follow.scrollHeight - follow.clientHeight - follow.scrollTop < 24;
       for (const s of steps) {
         if (t < s.at) break;
         begin(s, t - s.at);
         progress(s, s.ms ? Math.min(1, (t - s.at) / s.ms) : 1);
       }
+      if (follow && pinned) follow.scrollTop = follow.scrollHeight;
       if (t >= end) finish(); else raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);

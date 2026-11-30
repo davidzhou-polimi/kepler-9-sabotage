@@ -1456,6 +1456,8 @@ select:focus-visible { outline: 2px solid var(--cyan); }
    thing when the typing reaches it, and the cursor stands after the last letter of a line NOVA is writing */
 :where(.fx-root, .fx-root *) { visibility: hidden; }
 .fx-on, .fx-on-all, .fx-on-all * { visibility: visible; }
+/* (grow: what is not written yet takes no room, js/winfx.js) */
+.fx-grow .fx-rest, .fx-grow.fx-wait, .fx-grow .fx-wait { display: none; }
 .fx-cur::after { content: '█'; margin-left: 2px; color: var(--amber); }
 /* in the game a window opens from a line when it comes (js/app.js gives it the class once) */
 .win-arrive { animation: win-in-a 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
