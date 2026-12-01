@@ -1246,6 +1246,18 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
   .cs-rcell .meter.is-fit[data-meter] { min-width: 46px; }
 }
 .cs-rcell .timer { flex: none; } /* (the clock never squashed under the bar) */
+/* the readout is red only in the last minute, also while NOVA closes the case; then it stays as it was, stopped, its
+   clock blinking (2026-12-01: «non lo farei rossa la barra, ma sì lo bloccherei, sia quando è successo sia quando è
+   fallimento, il timer lampeggia, la barra però rimane sempre lo stesso, tranne quando l'ossigeno è critico») */
+.emergency .cs-read:not(.is-crit) .cs-rcell-o2 { --bc: rgba(67, 217, 210, 0.3); }
+.emergency .cs-read:not(.is-crit) .timer { color: var(--cyan); animation: none; }
+.emergency .cs-read:not(.is-crit) .meter i { border-color: rgba(67, 217, 210, 0.45); }
+.emergency .cs-read:not(.is-crit) .meter i.on { background: var(--cyan); border-color: var(--cyan); }
+.cs-read.is-crit .cs-rcell-o2 { --bc: rgba(228, 91, 97, 0.6); }
+.cs-read.is-crit .timer { color: var(--red); animation: blink 1s steps(1) infinite; }
+.cs-read.is-crit .meter i { border-color: rgba(228, 91, 97, 0.5); }
+.cs-read.is-crit .meter i.on { background: var(--red); border-color: var(--red); }
+.cs-read.is-held .timer.timer.timer { animation: blink 1s steps(1) infinite; }
 
 /* The console while the page loads (js/app.js, keepShell): only the hardware, the frame of the monitor with its glass and
    the bar with its keys and lamps; what is written waits for the fonts */

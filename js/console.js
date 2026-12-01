@@ -254,15 +254,18 @@ function deckShell(view, screenFn) {
   // wide as it (the panel stays in the middle); 'glass': at the right end of the panel's glass
   const meterRead = (() => {
     // (on a laptop only: on a phone they stay on the screen, 2026-11-30: «oppure meglio, su mobile stanno sullo schermo principale»)
-    // (it stays while NOVA closes the case, and goes with the windows when the case is closed: 2026-12-01, «sparisce in
-    // modo strano»: it went alone, as soon as the code was sent or the time was up)
+    // (it stays while NOVA closes the case, stopped, and goes with the windows when the case is closed; 2026-12-01: «lo
+    // bloccherei, sia quando è successo sia quando è fallimento, il timer lampeggia, la barra però rimane sempre lo stesso,
+    // tranne quando l'ossigeno è critico»: is-held, the clock blinks; is-crit, red only in the last minute)
     if (!view.barMeters || !view.wide || !(playing || state.phase === 'ending') || !filling || stage < briefingAt('oxygen')) return '';
+    const held = state.phase === 'ending' ? ' is-held' : '';
+    const crit = view.remainingMs <= 60000 ? ' is-crit' : '';
     const left = MAXQ - state.log.length;
     const on = Math.ceil(Math.max(0, view.remainingMs / OXYGEN_MS) * 20);
     // in the glass, two cells drawn as the panel's words are (the cut corners, the outline), each with the name of the
     // window it takes the place of and what that window shows (2026-11-30: «devi adattare il design però»)
     if (view.barMeters === 'glass') {
-      return `<div class="cs-read cs-read-glass" role="group" aria-label="Questions and oxygen">
+      return `<div class="cs-read cs-read-glass${held}${crit}" role="group" aria-label="Questions and oxygen">
         <span class="cs-rcell cs-rcell-o2"><b>OXYGEN</b><span class="timer" data-timer>${fmtClock(view.remainingMs)}</span><span class="meter" data-meter>${Array.from({ length: 20 }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</span></span>
         ${view.panelKeys ? '' : `<span class="cs-rcell"><b>QUESTIONS</b><span class="pips">${Array.from({ length: MAXQ }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span><span class="status-num">${left}/${MAXQ}</span></span>`}</div>`;
     }

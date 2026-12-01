@@ -4,7 +4,7 @@ import { BRIEFING_PARTS, BRIEFING_DONE, codeFlagText, endingBeats } from './text
 import { screen, newState, liveSide, fmtClock, MAX_QUESTIONS, OXYGEN_MS, esc, codeShow } from './ui.js';
 import { initFontSwitch } from './fonts.js';
 import { typeIn } from './typing.js';
-import { typeNodes, typeWindow, shutWindow, still } from './winfx.js';
+import { typeNodes, typeWindow, shutWindow, still, hush, stopTyping } from './winfx.js';
 import { HISTORY_STORE, gameRecord, withRecord, historyCsv } from './history.js';
 
 const STORE = 'k9-nova-state-v2'; // v1: the interface with tabs and a status bar; its saved games are not carried over
@@ -237,6 +237,9 @@ addEventListener('resize', fitMeters);
 
 let lastCritical = null;
 function render() {
+  // (while the console goes off nothing is drawn again: her next line, the second beat of the end or the clock drew the
+  // windows again over the closing glass; 2026-12-01, «prima ho spento e di nuovo il glitch di finestre sopra»)
+  if (switching) return;
   const keep = render.keepScroll;
   const quiet = render.quiet; // nothing arrives with its effect: a game taken up again, a briefing cut short
   render.keepScroll = false;
@@ -591,12 +594,16 @@ async function togglePower() {
     return;
   }
   switching = true;
+  hush(true);
+  [nextTimer, endTimer, endKeyTimer, notesTimer].forEach(clearTimeout);
   // the power lamp goes out at once, as it comes on at once (2026-11-30: «sul led quando si accende, si accende veloce,
   // mentre quando si spegne, c'è un fade lungo, io farei accensione rapida del led»)
   root.querySelector('.cs-led2.led-pwr')?.classList.remove('is-on');
   if (!still()) {
     const wins = liveWins().map(([, w]) => w);
-    await Promise.all(wins.map((w, i) => new Promise((r) => setTimeout(r, i * OUT_GAP)).then(() => shutWindow(w))));
+    // (the readout in the panel shuts first, as when the case is closed)
+    const read = root.querySelector('.cs-panel .cs-read');
+    await Promise.all([read ? shutReadout(read) : null, ...wins.map((w, i) => new Promise((r) => setTimeout(r, (i + (read ? 1 : 0)) * OUT_GAP)).then(() => shutWindow(w)))]);
     const { off, darks } = paintOff();
     if (off) {
       off.classList.add('is-going');
@@ -618,6 +625,7 @@ async function togglePower() {
   toStart();
   consoleOff = true;
   switching = false;
+  hush(false);
   document.body.classList.add('console-off');
   render();
 }
@@ -700,7 +708,7 @@ function lightReadout(quiet, gone) {
   // right; «non compare come le voci del menu o le finestre»)
   if (read && !gone && !quiet) {
     // (its cells are its frame, seen while it opens; only what is in them waits to be written, as in a window)
-    const opening = read.animate(WIN_IN, { duration: OPEN_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    const opening = read.animate(WIN_IN, { duration: OPEN_MS, fill: 'backwards' });
     typeNodes([...read.querySelectorAll('.cs-rcell > *')], { after: [opening.finished.catch(() => {})] });
   }
   if (gone && !read) {
@@ -718,8 +726,12 @@ function lightReadout(quiet, gone) {
 }
 // the window opening from its line (css/style.css, win-in-a), and its shutting: what is in it goes at once, the cells
 // close to their line
-const WIN_IN = [{ clipPath: 'inset(50% 0 50% 0)', filter: 'brightness(3.5) saturate(0.3)' }, { clipPath: 'inset(0 0 0 0)', filter: 'brightness(1.8)', offset: 0.45 }, { clipPath: 'inset(0 0 0 0)', filter: 'none' }];
+// (the easing on each step, as CSS keyframes have it: on the whole opening it was at full height in 50 ms instead of 170,
+// and could not be seen; 2026-12-01, «LA BARRA D'OSSIGENO non sta ancora comparendo come una finestra»)
+const WIN_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+const WIN_IN = [{ clipPath: 'inset(50% 0 50% 0)', filter: 'brightness(3.5) saturate(0.3)', easing: WIN_EASE }, { clipPath: 'inset(0 0 0 0)', filter: 'brightness(1.8)', offset: 0.45, easing: WIN_EASE }, { clipPath: 'inset(0 0 0 0)', filter: 'none' }];
 function shutReadout(read) {
+  stopTyping(read);
   if (still()) { read.style.visibility = 'hidden'; return Promise.resolve(); }
   read.querySelectorAll('.cs-rcell > *').forEach((n) => { n.style.visibility = 'hidden'; });
   return read.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(50% 0 50% 0)' }], { duration: 160, easing: 'cubic-bezier(0.55, 0, 0.9, 0.4)', fill: 'forwards' }).finished

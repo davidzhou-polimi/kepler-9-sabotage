@@ -26,6 +26,15 @@ const keyMs = (el) => (!el.closest('[class*="btnin-"]') ? 0 : el.matches('.chip'
 const running = new WeakMap(); // first root → the function that stops the typing and leaves everything complete
 
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// While the console goes off nothing more is written: what was going to be written stays as it is, hidden in its
+// window (2026-12-01: «assicurati che dopo aver spento la console NON APPAIA PIU UN CAZZO DI NIENTE»)
+let hushed = false;
+export const hush = (on) => { hushed = on; };
+// stops what is being written in el (and el itself), leaving it complete: el is going
+export function stopTyping(el) {
+  if (el.classList.contains('fx-root')) running.get(el)?.();
+  el.querySelectorAll('.fx-root').forEach((r) => running.get(r)?.());
+}
 
 // The steps, in reading order: a container opens (its frame and ground show), a text is typed, an atom arrives.
 function stepsOf(root, out = []) {
@@ -73,6 +82,7 @@ const HOLO_MS = 1700; // the hologram goes on building while the text after it i
 //          le scrivo più veloci»)
 export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0, cursor = false, onDone = null, grow = false, follow = null, pause = null, human = false } = {}) {
   roots = roots.filter(Boolean);
+  if (hushed) return { ms: 0, stop() {} };
   if (!roots.length) { onDone?.(); return { ms: 0, stop() {} }; }
   running.get(roots[0])?.();
   const steps = roots.flatMap((r, i) => stepsOf(r).map((s) => ({ ...s, root: i })));
@@ -200,7 +210,7 @@ export function playWindows(frame, { skip = '' } = {}) {
 export function shutWindow(win, { ms = 160 } = {}) {
   return new Promise((done) => {
     const host = win.offsetParent;
-    win.querySelectorAll('.fx-root').forEach((r) => running.get(r)?.());
+    stopTyping(win);
     if (!host || still()) { win.style.visibility = 'hidden'; done(); return; }
     const frame = win.cloneNode(false);
     frame.removeAttribute('id');
