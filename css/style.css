@@ -1210,6 +1210,10 @@ select:focus-visible { outline: 2px solid var(--cyan); }
   background: var(--deep); border-bottom: 1px solid var(--line);
 }
 .cs-deck .screen-live:not(.live-wide) > .live-meters { margin: -4px -2px 0; padding: 6px 2px 8px; }
+/* (they start where they stay: from the top of the glass, as far down inside as before; they started 12 px under it and
+   went up as much when the channel was scrolled, 2026-12-01: «quando scrollo, finiscono leggermente in su, il margine
+   superiore si riduce, invece preferirei averli fissi») */
+.cs-deck .screen-live:not(.live-wide) > .live-meters { margin-top: calc(-1 * max(16px, env(safe-area-inset-top))); padding-top: calc(max(16px, env(safe-area-inset-top)) + 2px); }
 /* without the legend the readout follows the map directly */
 .win-map .holo + .mread { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
 

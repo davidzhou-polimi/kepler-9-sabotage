@@ -335,6 +335,11 @@ let notesTimer = 0;
 const noteNamed = new Map(); // note → when the console has finished writing its name (the cursor waits there after)
 const seen = new Set();       // what has already come in this game
 const arrivals = new Map();   // key → { t0, ms }: what is still arriving, so that drawing the page again takes it up
+// The case whose conversation is taken up again (CONTINUE, or the page loaded again during it): her window, whenever it
+// comes, has what she had already said written fast, not again at her pace; on a phone it comes when its key is touched
+// (2026-12-01: «ho ricaricato la pagina, [...] continuavo a cambiare tra nova e brief, e noto che la chat stava venendo
+// scritta a velocità lenta (di solito quando riprendi una chat la scrittura è rapida)»)
+let pickedUp = null;
 const winKey = (w) => (w.matches('.win-term') ? 'nova' : w.matches('.win-held') ? 'held' : w.matches('.win-file') ? 'file' : w.matches('.win-notes') ? 'notes' : w.matches('.win-map') ? 'map'
   : w.matches('.win-cases, .win-archive') ? 'cases' : w.matches('.win-code') ? 'code' : w.matches('.win-questions') ? 'questions' : w.matches('.win-oxygen') ? 'oxygen'
     : w.matches('.win-report') ? `report-${w.querySelector('[data-p]')?.dataset.p}` : null);
@@ -381,7 +386,7 @@ function arrive(quiet, resumed = false) {
       // her request is written at the speed of her writing, not filled in like a file
       // (a case taken up again: her conversation is there already, written fast with the rest; the line she is on, if
       // she is in her briefing, is left to her, who writes it at her pace: written twice at once, it stayed empty)
-      if (key === 'nova' && resumed) {
+      if (key === 'nova' && (resumed || pickedUp === state.code)) {
         const own = said ? [...w.querySelectorAll('.term > .tl-nova')].pop() : null;
         const parts = [w.querySelector(':scope > .win-bar .win-title'), ...w.querySelectorAll(':scope > .win-body .term > *, :scope > .win-body > :not(.term)')].filter((n) => n && n !== own && !own?.contains(n));
         const opening = w.getAnimations().filter((a) => a.animationName === 'win-in-a').map((a) => a.finished.catch(() => {}));
@@ -1147,6 +1152,7 @@ function newGame(code) {
   state = newState();
   state.font = keepFont;
   state.code = code || calling || nextCode(recentCodes());
+  pickedUp = null;
   state.startedAt = Date.now(); // (the date and time of the game in the export)
   theCase = generateCase(state.code);
   // (the oxygen does not run yet: it starts with the line in which NOVA says it does, see startClock)
@@ -1203,7 +1209,13 @@ const ACTIONS = {
   // finestra del caso nuovo vola via verso l'alto, penso sia meglio farla sparire come le finestre normali»)
   continue: () => {
     if (swapping) return;
-    const go = () => { swapping = false; state.phase = state.resume; state.resume = null; seen.clear(); arrivals.clear(); render.resumed = true; render(); };
+    const go = () => {
+      swapping = false; state.phase = state.resume; state.resume = null; seen.clear(); arrivals.clear(); render.resumed = true; pickedUp = state.code;
+      // (a case taken up while NOVA was closing it: the lines of the end she had begun are written fast with the rest,
+      // not twice at once)
+      if (state.phase === 'ending') endSpeech = { key: `${state.code}:e${state.endBeat}`, t0: -Infinity };
+      render();
+    };
     const wins = liveWins().map(([, w]) => w);
     if (still() || !wins.length) { go(); return; }
     swapping = true;

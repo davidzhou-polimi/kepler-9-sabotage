@@ -434,6 +434,11 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .cs-deck:not(.is-wide) .cs-key2, .cs-deck:not(.is-wide) .cs-guard .cs-key2 { min-width: 0; width: 100%; padding: 7px 2px 6px; font-size: calc(var(--ds) * clamp(10px, 3.3cqi, 13px)); letter-spacing: 0.02em; }
 :is(.deck-retro, .deck-color):not(.is-wide) .cs-screen { margin: 6px 6px 0; border-radius: 14px / 18px; box-shadow: 0 0 0 2px #05080d, 0 0 0 5px #2a3444, 0 0 0 6px #4a586d; }
 :is(.deck-retro, .deck-color):not(.is-wide) .cs-bar { margin-top: 7px; padding-left: 16px; padding-right: 16px; }
+/* (on a phone the frame of the touch panel stood over the top of the power key's ring, and the screw of the corner over
+   its side: the row of the lamps lower, the key off the corner; 2026-12-01, «il secondo pannello finisce sopra il
+   pulsante Power off») */
+.deck-retro:not(.is-wide) .cs-bar:has(.cs-panel-screen) { row-gap: 16px; }
+.deck-retro:not(.is-wide) .cs-bar .cs-power { margin-right: 6px; }
 @container (max-width: 340px) {
   .cs-instr, .cs-lampset { gap: 8px; }
   .cs-bar .cs-lamp { gap: 4px; letter-spacing: 0.08em; }
@@ -790,7 +795,12 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
   font-family: var(--fd), 'IBM Plex Mono', monospace; font-size: calc(var(--ds) * 18px); line-height: 1; letter-spacing: 0.06em;
   color: rgba(67, 217, 210, 0.42);
 }
-.cs-pi:hover, .cs-pi:focus-visible { color: var(--star); outline: none; }
+/* (a touch screen keeps the word under the finger as if the mouse were on it, and the phone flashes its own light over
+   what is touched: on the panel only its own light; 2026-12-01, «premo su cases su mobile: invece di scuotere e basta,
+   fa un gioco di luci strano») */
+.cs-deck { -webkit-tap-highlight-color: transparent; }
+.cs-pi:focus-visible { color: var(--star); outline: none; }
+@media (hover: hover) { .cs-pi:hover { color: var(--star); outline: none; } }
 .cs-pi:disabled, .cs-pi.is-off { color: rgba(67, 217, 210, 0.14); cursor: default; }
 /* row: the words in one line, the one chosen lit in full */
 .cs-panel-row .cs-pi.is-on { color: var(--deep); background: var(--cyan); box-shadow: 0 0 12px rgba(67, 217, 210, 0.55); }
