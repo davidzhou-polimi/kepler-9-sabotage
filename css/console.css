@@ -1124,23 +1124,25 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .cf p { margin: 0; font: 14px/1.5 var(--font-mono); }
 .cf .cf-q { margin: 0 0 8px; }
 .cf-q b { color: var(--cyan); }
-.win-red .cf-q b { color: var(--red); }
 .cf-stats { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 0 0 4px; }
 .cf-stats > div { display: grid; gap: 4px; }
 .cf-stats b { font: 400 calc(var(--ds, 1) * 32px)/1 var(--fd), 'IBM Plex Mono', monospace; letter-spacing: 0.04em; color: var(--star); }
 .cf-stats span { font: 14px/1.3 var(--font-mono); color: rgba(231, 237, 244, 0.75); }
-.cf .cf-sab { position: relative; z-index: 0; margin-top: 14px; padding: 14px 16px; --c: 12px; --ci: 11px; }
-.cf .cf-sab::before, .cf .cf-sab::after { content: ''; position: absolute; z-index: -1; }
-.cf .cf-sab::before { inset: 0; background: var(--red); clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); }
-.cf .cf-sab::after { inset: 2px; background: #2a1720; clip-path: polygon(var(--ci) 0, calc(100% - var(--ci)) 0, 100% var(--ci), 100% calc(100% - var(--ci)), calc(100% - var(--ci)) 100%, var(--ci) 100%, 0 calc(100% - var(--ci)), 0 var(--ci)); }
-.file-report.cf .cf-sab .sub { margin: 0 0 10px; padding: 0; border: 0; color: var(--red); }
+.cf .cf-sab { margin-top: 20px; }
+.file-report.cf .cf-sab .sub { margin: 0 0 10px; padding: 0; border: 0; }
 .cf-sab .crew-id { grid-template-columns: 46px minmax(0, 1fr); gap: 3px 10px; padding: 0; border: 0; }
 .cf-sab .crew-name { font-size: calc(var(--ds) * 19px); }
 .cf-sab .crew-role { font-size: 10px; }
-.cf-sab .crew-chip { padding: 0 7px; font-size: calc(var(--ds) * 12px); color: var(--red); }
-.cf-sab :is(.crew-photo, .crew-chip) { border-color: var(--red); }
+.cf-sab .crew-chip { padding: 0 7px; font-size: calc(var(--ds) * 12px); }
+.cf-sab .crew-photo { border-color: var(--red); }
+.win-red .cf-sab .crew-chip { border-color: var(--red); color: var(--red); }
 .cf-docs .doc-row { display: flex; justify-content: space-between; width: 100%; }
 .cf-docs .doc-row.is-false { color: var(--red); }
+.win-file.win-red :is(.cf-q b, .att:not(.is-false)) { color: var(--star); }
+.win-file.win-red .cf .sol-sec:not(.cf-sab) .sub { color: var(--star); opacity: 0.7; }
+.win-file.win-red :is(.sub, .docs, .tl-accept, .file-head) { border-color: var(--line); }
+.win-file.win-red .hc-tag-still { color: rgba(231, 237, 244, 0.7); }
+.win-file.win-red .hc-tag-still::before { background: rgba(231, 237, 244, 0.7); }
 
 .win-report.is-folding { overflow: hidden; min-height: 0; }
 .win-report.is-folding.is-closed.is-bar { align-items: flex-start; }
