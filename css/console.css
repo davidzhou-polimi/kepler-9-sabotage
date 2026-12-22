@@ -1158,21 +1158,16 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .win-report.is-folding .rep-foot { position: relative; z-index: 1; }
 .win-report.is-folding :is(.rep-toggle, .rep-cover i) { background: linear-gradient(rgba(67, 217, 210, 0.1) 0 0), #070d14; }
 
-@media (min-width: 760px) and (max-width: 1199.98px) and (min-height: 600px), (min-width: 760px) and (max-width: 1400px) and (min-height: 600px) and (pointer: coarse) {
-  #app .cs-screen > .cs-scroll { zoom: 1.2; }
-}
-
 @media (max-width: 1199.98px), (max-width: 1400px) and (pointer: coarse) {
   #app .live-wide.live-two { grid-template-columns: calc((100% - 14px) * 1.08 / 2.08) calc((100% - 14px) / 2.08); }
   #app .live-wide.live-wait > .live-right { width: calc((100% - 14px) / 2.08); }
   #app .live-wide:is(.live-alone, .live-wait) { grid-template-columns: calc((100% - 14px) * 1.08 / 2.08); }
   #app .cs.is-wide .screen.live-request.has-title:not(.live-cases) { grid-template-columns: minmax(0, 1fr) minmax(0, 450px) minmax(0, 1fr); }
 }
-@media (min-width: 760px) and (max-width: 1199.98px) and (min-height: 600px) and (max-height: 860px), (min-width: 760px) and (max-width: 1400px) and (min-height: 600px) and (max-height: 860px) and (pointer: coarse) {
-  #app .home-title { font-size: calc(var(--ds) * clamp(38px, 29vh - 164px, 56px)); }
-}
-
 #app .screen.live-request:not(.is-reading) { align-content: safe center; }
+@media (min-width: 760px) and (max-width: 1199.98px) and (min-height: 600px) and (max-height: 789.98px) {
+  #app .home-title { font-size: calc(var(--ds) * clamp(38px, 30vh - 140px, 97px)); }
+}
 @media (min-width: 640px) and (max-height: 599.98px) {
   #app .home-title { font-size: calc(var(--ds) * clamp(24px, 9vh, 44px)); }
 }

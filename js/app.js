@@ -161,14 +161,12 @@ const PLAN = params.get('plan') === 'a' ? 'a' : 'b';
 const HOME_TITLE = params.get('title') === 'one' ? 'one' : 'two';
 const TITLE_OUT = params.get('out') || 'fade';
 if (['a', 'b', 'c'].includes(params.get('btnin'))) document.body.classList.add(`btnin-${params.get('btnin')}`);
-const enlarged = () => { const s = root.querySelector('.cs-screen > .cs-scroll'); return s && s.offsetWidth ? s.getBoundingClientRect().width / s.offsetWidth : 1; };
 function leaveTitle(old, box, before) {
   const host = root.querySelector('.cs-screen');
   if (!old || !host || root.querySelector('.home-title') || still()) return;
   const hb = host.getBoundingClientRect();
   const g = old.cloneNode(true);
-  const k = enlarged();
-  Object.assign(g.style, { position: 'absolute', zoom: String(k), left: `${(box.left - hb.left) / k}px`, top: `${(box.top - hb.top) / k}px`, width: `${box.width / k}px`, margin: '0', pointerEvents: 'none' });
+  Object.assign(g.style, { position: 'absolute', left: `${box.left - hb.left}px`, top: `${box.top - hb.top}px`, width: `${box.width}px`, margin: '0', pointerEvents: 'none' });
   host.insertBefore(g, host.querySelector('.cs-fx'));
   if (TITLE_OUT !== 'fade') {
     g.classList.add('is-leaving', `to-${TITLE_OUT}`);
@@ -176,7 +174,7 @@ function leaveTitle(old, box, before) {
     return;
   }
   const [key, win] = liveWins().find(([n]) => (n === 'nova' || n === 'cases') && before.has(n)) || [];
-  const dy = win ? (win.getBoundingClientRect().top - before.get(key).top) / k : 0;
+  const dy = win ? win.getBoundingClientRect().top - before.get(key).top : 0;
   if (key !== 'cases') g.animate([{ opacity: 1 }, { opacity: 0, offset: 0.75 }, { opacity: 0 }], { duration: MOVE_MS, easing: 'linear', fill: 'forwards' });
   g.animate([{ transform: 'none' }, { transform: `translateY(${dy}px)` }], { duration: MOVE_MS, easing: MOVE_EASE, fill: 'forwards' })
     .finished.then(() => g.remove(), () => g.remove());
@@ -185,7 +183,7 @@ function leaveTitle(old, box, before) {
 function slideTitle(box) {
   const t = root.querySelector('.home-title');
   if (!t || !box || still()) return;
-  const dy = (box.top - t.getBoundingClientRect().top) / enlarged();
+  const dy = box.top - t.getBoundingClientRect().top;
   if (Math.abs(dy) < 1) return;
   t.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: MOVE_MS, easing: MOVE_EASE });
 }
@@ -415,9 +413,9 @@ function growCase() {
   const body = win.querySelector(':scope > .win-body');
   const row = win.querySelector('.arch-row[aria-expanded="true"]');
   const follow = () => {
-    const z = enlarged(), top = body.getBoundingClientRect().top;
-    const under = (win.querySelector('.arch-open').getBoundingClientRect().bottom - top) / z - body.clientHeight;
-    const by = Math.min(under, (row.getBoundingClientRect().top - top) / z);
+    const top = body.getBoundingClientRect().top;
+    const under = win.querySelector('.arch-open').getBoundingClientRect().bottom - top - body.clientHeight;
+    const by = Math.min(under, row.getBoundingClientRect().top - top);
     if (by > 1) body.scrollTo({ top: body.scrollTop + by, behavior: 'smooth' });
   };
   const show = (i) => {
@@ -663,14 +661,13 @@ function waitForReports() {
 }
 function glide(before) {
   if (still() || !before.size) return;
-  const z = enlarged();
   for (const [k, w] of liveWins()) {
     const a = before.get(k);
     if (!a || w.classList.contains('win-arrive') || (folding && k.startsWith('report-'))) continue;
     const b = w.getBoundingClientRect();
-    const dx = (a.left + a.width / 2 - (b.left + b.width / 2)) / z;
-    const dy = (a.top - b.top) / z;
-    const dw = (a.width - b.width) / z;
+    const dx = a.left + a.width / 2 - (b.left + b.width / 2);
+    const dy = a.top - b.top;
+    const dw = a.width - b.width;
     if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(dw) < 1) continue;
     const side = Math.abs(dw) < 1 ? {} : { marginLeft: `${-dw / 2}px`, marginRight: `${-dw / 2}px` };
     const rest = Math.abs(dw) < 1 ? {} : { marginLeft: '0px', marginRight: '0px' };
@@ -686,17 +683,16 @@ const reportWins = () => [...root.querySelectorAll('.screen-live .win-report')];
 const frameOf = (w) => ['::before', '::after'].map((e) => getComputedStyle(w, e).clipPath);
 const fold = (el, frames, more = {}) => el.animate(frames, { duration: MOVE_MS, easing: MOVE_EASE, ...more });
 function foldReports(change) {
-  const z = enlarged();
   const was = new Map(still() ? [] : reportWins().map((w) => {
     const box = w.getBoundingClientRect();
-    return [winKey(w), { h: box.height / z, frame: frameOf(w), title: (w.querySelector('.win-title').getBoundingClientRect().top - box.top) / z,
-      open: !w.classList.contains('is-closed'), body: w.querySelector(':scope > .win-body'), top: (w.querySelector(':scope > .win-body').getBoundingClientRect().top - box.top) / z }];
+    return [winKey(w), { h: box.height, frame: frameOf(w), title: w.querySelector('.win-title').getBoundingClientRect().top - box.top,
+      open: !w.classList.contains('is-closed'), body: w.querySelector(':scope > .win-body'), top: w.querySelector(':scope > .win-body').getBoundingClientRect().top - box.top }];
   }));
   change();
   folding = true; again(); folding = false;
   const moves = reportWins().map((w) => ({ w, a: was.get(winKey(w)), h: w.offsetHeight, open: !w.classList.contains('is-closed') }))
     .filter(({ w, a, h }) => a && !w.classList.contains('win-arrive') && Math.abs(a.h - h) >= 1);
-  moves.forEach((m) => { m.frame = frameOf(m.w); m.title = (m.w.querySelector('.win-title').getBoundingClientRect().top - m.w.getBoundingClientRect().top) / z; });
+  moves.forEach((m) => { m.frame = frameOf(m.w); m.title = m.w.querySelector('.win-title').getBoundingClientRect().top - m.w.getBoundingClientRect().top; });
   for (const { w, a, h, open, frame, title } of moves) {
     w.classList.add('is-folding');
     const run = fold(w, [{ height: `${a.h}px` }, { height: `${h}px` }]);
