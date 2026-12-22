@@ -90,7 +90,7 @@ export const PROFILES = {
   echo: [
     `${ECHO_ROLE}, active on Kepler-9 for six years: longer than anyone aboard.`,
     'Handles inventory, cleaning and repairs in spaces too tight for people.',
-    'Reports in machine log format.',
+    'Refers to itself as "this unit".',
     'Never off duty.',
   ],
 };
@@ -100,14 +100,14 @@ const ACT = {
   hana: { B: 'overseeing station operations', N: 'reviewing the recycler maintenance logs', M: 'reviewing the crew medical files', C: 'auditing the cargo manifest' },
   doyun: { B: 'checking the wiring behind the panels', N: 'checking the main power lines', M: 'repairing the body scanner', C: 'sorting spare parts for the recycler' },
   mira: { B: 'covering the night watch', N: 'taking the radiation readings', M: 'doing the medicine inventory', C: 'unpacking the medical supplies' },
-  echo: { B: 'ventilation duct cleaning', N: 'pump maintenance', M: 'sterilisation cycle', C: 'inventory scan' },
+  echo: { B: 'ventilation duct cleaning', N: 'pump maintenance', M: 'a sterilisation cycle', C: 'an inventory scan' },
 };
 
 const KNOCK_WHY = {
   hana: 'to have the night checklist signed',
   doyun: 'to pick up a spare part',
   mira: 'to drop off the night\'s medical log',
-  echo: 'spare part delivery',
+  echo: 'to deliver a spare part',
 };
 
 const HEARD = { B: 'the Bridge door', N: 'the Engine Room door', M: 'the Medbay door' };
@@ -295,36 +295,37 @@ const VOICES = {
     ],
   },
   echo: {
-    open: ['Location: {Mod}, 02:00 to 03:00. Task: {task}.'],
+    open: ['This unit was {inMod} from 02:00 to 03:00 for {task}.'],
+    openOut: ['This unit was {inMod} for {task}.'],
     quiet: [],
     heard: {
-      over: ['Unscheduled event: {hatch} heard opening, approx. {time}. Confidence: high. Event confirmed.'],
+      over: ['At approximately {time} it heard {target} open. This unit is certain of the sound.'],
       plain: [
-        'Observation: {hatch} heard opening, approx. {time}.',
-        'Unscheduled event: {hatch} heard opening, approx. {time}.',
+        'At approximately {time} it heard {target} open.',
+        'It heard {target} open at approximately {time}.',
       ],
     },
     knocked: {
-      over: ['Unscheduled task: {why} to {HOST}, {Dst}, approx. {time}. Door: no response. Attempts: 3. Task status: ABORTED. Returned to {Mod}.'],
-      plain: ['Unscheduled task: {why} to {HOST}, {Dst}, approx. {time}. Door: no response. Returned to {Mod}.'],
+      over: ['At approximately {time} it went to {target} {why} to {HOST}. This unit knocked three times and received no answer. The spare part was not delivered. This unit returned to {mod}.'],
+      plain: ['At approximately {time} it went to {target} {why} to {HOST}. This unit knocked, received no answer and returned to {mod}.'],
     },
     saw: {
-      over: ['Observation: {WHO} crossed the Bridge, Cargo Bay to Corridor, approx. {time}. Identification: certain.'],
-      plain: ['Observation: {WHO} crossed the Bridge, Cargo Bay to Corridor, approx. {time}.'],
+      over: ['At approximately {time} it saw {WHO} cross the Bridge from the Cargo Bay to the Corridor. This unit is certain of the identification.'],
+      plain: ['At approximately {time} it saw {WHO} cross the Bridge from the Cargo Bay to the Corridor.'],
     },
-    ls: ['Observation: Life Support door heard opening, approx. {time}.', 'Unscheduled event: Life Support door heard opening, approx. {time}.'],
-    steps: ['Observation: footsteps in Corridor, approx. {time}.', 'Unscheduled event: footsteps in Corridor, approx. {time}.'],
+    ls: ['At approximately {time} it heard the Life Support door open.', 'It heard the Life Support door open at approximately {time}.'],
+    steps: ['At approximately {time} it heard footsteps in the Corridor.', 'It heard footsteps in the Corridor at approximately {time}.'],
     close: {
       over: ['End of statement.'],
       plain: ['End of statement.'],
     },
     visitor: [
-      'Visitor: {WHO}, from approx. {time} until lockdown.',
-      'Unscheduled event: {WHO} entered, approx. {time}. Present until lockdown.',
+      '{WHO} arrived at approximately {time} and remained until the lockdown.',
+      'At approximately {time} {WHO} arrived, and was still present at the lockdown.',
     ],
     moved: [
-      'Scheduled task: {task}. Time interval: 02:00–{time}. Task status: INTERRUPTED. Reassignment: assist {HOST}, {Dst}, from approx. {time} until lockdown. End of statement.',
-      'Location: {Mod}. Scheduled task: {task}. Task status: INTERRUPTED, approx. {time}. Relocation: {Dst}, to assist {HOST}. Remained until lockdown. End of statement.',
+      'This unit was {inMod} for {task}. At approximately {time} it moved to {dst} to assist {HOST}, and remained there until the lockdown. End of statement.',
+      'This unit was {inMod} for {task} until approximately {time}. It then moved to {dst} to assist {HOST}, and was still there at the lockdown. End of statement.',
     ],
   },
 };
@@ -342,13 +343,13 @@ const EVENT = {
     sleep: { over: ['Around {from} I fell asleep in my chair. I\'m so sorry, I never do that. The alarm woke me.'], plain: ['Around {from} I fell asleep in my chair, I\'m sorry. The alarm woke me.'] },
     noise: { over: ['From around {from} the pumps were so loud that I wore ear protection. Nobody came in, I\'m sure.'], plain: ['From around {from} the pumps were very loud, so I wore ear protection. Nobody came in.'] },
   },
-  echo: { charge: { over: ['Charging: from {from} until lockdown at 03:00.'], plain: ['Charging: from {from} until lockdown at 03:00.'] } },
+  echo: { charge: { over: ['This unit was charging from {from} until the lockdown.'], plain: ['This unit was charging from {from} until the lockdown.'] } },
 };
 const BRIDGE = {
   awake: 'Nobody came through from the Cargo Bay.',
   until: 'Until then, nobody had come through from the Cargo Bay.',
-  echoAwake: 'Cargo Bay crossings: none.',
-  echoUntil: 'Cargo Bay crossings until charging: none.',
+  echoAwake: 'No crew members came through from the Cargo Bay.',
+  echoUntil: 'Before charging, it saw no crew members come through from the Cargo Bay.',
 };
 const FACT = {
   skill: { hana: 'ran the recycler emergency drill herself last week', doyun: 'installed the new recycler', mira: 'replaced the Life Support filters last week', echo: 'services the recycler every week' },
@@ -371,9 +372,9 @@ const BAIT = {
     seen: ['Maybe it means nothing, but around 01:00 I saw {T} go into Life Support.', 'Around 01:00 I saw {T} go into Life Support. I\'m sure there\'s a reason.'],
   },
   echo: {
-    skill: ['Note: {TF} {fact}.', 'Maintenance record: {TF} {fact}.'],
-    motive: ['Note: {TF} {fact}.', 'Additional note: {TF} {fact}.'],
-    seen: ['Earlier observation: {TF} entered Life Support, approx. 01:00.', 'Observation before the interval: {TF} entered Life Support, approx. 01:00.'],
+    skill: ['This unit notes that {TF} {fact}.', 'According to the maintenance records, {TF} {fact}.'],
+    motive: ['This unit notes that {TF} {fact}.', 'It is on record that {TF} {fact}.'],
+    seen: ['At approximately 01:00 this unit saw {TF} enter Life Support.', 'Earlier, at approximately 01:00, this unit saw {TF} enter Life Support.'],
   },
 };
 
@@ -405,13 +406,13 @@ export function renderReport(c, p) {
   const heard = r.obs && (r.obs.type === 'heard' || r.obs.type === 'knocked') ? r.obs.mod : null;
   const host = r.obs && r.obs.type === 'knocked' ? c.order.find((q) => c.start[q] === r.obs.mod) : r.host;
   const vars = {
-    mod: the(r.mod), Mod: MOD_NAME[r.mod], inMod: inMod(r.mod), act: ACT[p][r.mod], task: ACT.echo[r.mod],
+    mod: the(r.mod), inMod: inMod(r.mod), act: ACT[p][r.mod], task: ACT.echo[r.mod],
     time: time === undefined ? '' : fmtTime(time),
-    target: heard ? HEARD[heard] : '', inTarget: heard ? inMod(heard) : '', hatch: heard ? doorName(HATCH_OF[heard]) : '',
+    target: heard ? HEARD[heard] : '', inTarget: heard ? inMod(heard) : '',
     who: who ? PEOPLE[who].short : '', WHO: who ? fullName(who) : '',
     dst: r.dst ? the(r.dst) : '',
     host: host ? PEOPLE[host].short : '', HOST: host ? fullName(host) : '',
-    why: KNOCK_WHY[p], Dst: r.dst ? MOD_NAME[r.dst] : heard ? MOD_NAME[heard] : '',
+    why: KNOCK_WHY[p],
   };
   let parts;
   if (r.kind === 'moved') parts = [one(V.moved)];
@@ -421,11 +422,11 @@ export function renderReport(c, p) {
     const ev = r.ev;
     const onBridge = r.mod === 'B' && r.obs.type !== 'saw' && !(r.obs.type === 'visitor' && c.start[r.obs.who] === 'C');
     const bridge = !onBridge ? '' : p === 'echo' ? (ev ? BRIDGE.echoUntil : BRIDGE.echoAwake) : ev ? BRIDGE.until : BRIDGE.awake;
-    const seen = alone && !(onBridge && p !== 'echo') ? (p === 'echo' ? 'Crew seen: none.' : 'I saw no one.') : '';
+    const seen = alone && !onBridge ? (p === 'echo' ? 'It saw no crew members.' : 'I saw no one.') : '';
     const open = one(out && V.openOut ? V.openOut : V.open);
     const said = ev && r.obs.type === 'quiet' ? '' : one(V[r.obs.type]);
     const close = ev && ev.type === 'sleep' ? V.close.plain : out && V.closeOut ? V.closeOut : V.close;
-    parts = [open, said, seen, ev ? fill(one(EVENT[p][ev.type]), { from: fmtTime(ev.from) }) : '', bridge];
+    parts = [open, ...(p === 'echo' ? [seen, said] : [said, seen]), ev ? fill(one(EVENT[p][ev.type]), { from: fmtTime(ev.from) }) : '', bridge];
     parts.push(baitLine(c, p, one), one(close));
     parts = parts.filter(Boolean);
   }
