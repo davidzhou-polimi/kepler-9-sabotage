@@ -572,6 +572,10 @@ export function askPanel(state, c, where = 'chips', detail = {}, timeUi = 'selec
     <div class="log qa-log">${history}</div>`, { cls: 'win-ask' });
 }
 
+export const GHOST = {
+  hatch: 'Did the ________ door open during __:__\u2060–\u2060__:__?',
+  motion: 'Was there motion in the ________ during __:__\u2060–\u2060__:__?',
+};
 function askTerm(state, mode, detail, intro = null) {
   const left = MAX_QUESTIONS - state.log.length;
   const d = state.draft;
@@ -600,6 +604,14 @@ function askTerm(state, mode, detail, intro = null) {
       const openTag = s ? `<span class="hc-tag hc-tag-still">CASE ${esc(s.code)} · OXYGEN&nbsp;<span data-timer>${fmtClock(s.remainingMs)}</span></span>` : '';
       const cont = btn('CONTINUE', 'continue', { cls: 'btn-primary' });
       const homeAlt = intro.homeAlt || 'strip';
+      if (s && intro.heldBig) {
+        const on = Math.ceil(Math.max(0, s.remainingMs / OXYGEN_MS) * 20);
+        return win(`CASE ${esc(s.code)}`, `<p class="held-label">OXYGEN</p>
+          <div class="status-o2"><span class="timer" data-timer>${fmtClock(s.remainingMs)}</span><span class="meter" data-meter>${Array.from({ length: 20 }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</span></div>
+          <p class="held-label held-q">QUESTIONS ${MAX_QUESTIONS - (s.asked || 0)}/${MAX_QUESTIONS}</p>
+          <div class="tl-accept"><span class="hc-tag hc-tag-still">CASE OPEN</span>${cont}</div>`, { cls: 'win-held win-open' })
+          + win(`CASE ${esc(intro.next)}`, `<div class="held-row"><span class="hc-tag">INCOMING TRANSMISSION</span>${btn('ACCEPT', 'accept', { cls: 'btn-primary' })}</div>`, { cls: 'win-call' });
+      }
       if (s && homeAlt !== 'row') {
         const call = (tag) => win('NOVA ON KEPLER-9', `<div class="term">${briefing}<div class="tl-accept"><span class="hc-tag">${tag}</span>${btn('ACCEPT', 'accept')}</div></div>`, { cls: 'win-ask win-term' });
         if (homeAlt === 'two') {
@@ -676,7 +688,10 @@ function askTerm(state, mode, detail, intro = null) {
         : `Was there ${step === 2 ? back(1, 'motion') : 'motion'} ${d.what === 'B' ? 'on' : 'in'} the ${where} during ${when}?`;
       const kinds = `<div class="tw-keys kind-keys">${[['hatch', 'DOOR'], ['motion', 'MOTION']].map(([k, l]) => `<button type="button" class="chip" data-act="draft-kind" data-v="${k}">${l}</button>`).join('')}</div>`;
       const six = `<div class="tw-keys">${[0, 10, 20, 30, 40, 50].map((a) => `<button type="button" class="chip" data-act="draft-time" data-v="${a}">${fmtTime(a)}&ndash;${fmtTime(a + 10)}</button>`).join('')}</div>`;
-      const line = step === 1 ? row('mc', '<span class="tl-ph">Ask if a door opened, or if there was motion in a module.</span><span class="tl-cur"></span>', kinds, 'tl-draft')
+      const askHint = 'Ask if a door opened, or if there was motion in a module.';
+      const line = step === 1 ? (intro?.hintUnder
+        ? row('mc', `<span class="tl-cur"></span><span class="tl-ph tl-ghost" aria-hidden="true">${GHOST.motion}</span>`, `<p class="tl-ph code-rule">${askHint}</p>${kinds}`, 'tl-draft')
+        : row('mc', `<span class="tl-ph">${askHint}</span><span class="tl-cur"></span>`, kinds, 'tl-draft'))
         : step === 2 ? row('mc', sentence, intro?.wide ? '' : model, 'tl-draft')
           : step === 3 ? row('mc', sentence, six, 'tl-draft')
             : row('mc', sentence, `<div class="actions">${btn('SEND QUESTION', 'send-question', { cls: 'btn-primary', disabled: !d.what })}</div>`, 'tl-draft');
@@ -863,6 +878,13 @@ export function quitModal(c) {
   </div>`;
 }
 
+export function accessModal(kind) {
+  const [text, keys] = kind === 'new'
+    ? ['You are already accessing Mission Control from another console. Access it from this one instead?', `${btn('ACCESS', 'access', { cls: 'btn-primary' })}${btn('CANCEL', 'access-off')}`]
+    : ['Mission Control is being accessed from another&nbsp;console.', btn('ACCESS', 'access', { cls: 'btn-primary' })];
+  return `<div class="modal"><div class="modal-inner" data-stop>${win('ACCESS CONSOLE', `<p>${text}</p><div class="actions">${keys}</div>`, { tone: 'amber' })}</div></div>`;
+}
+
 const TABS = [['reports', 'REPORTS'], ['map', 'MAP'], ['ask', 'NOVA'], ['code', 'CODE'], ['briefing', 'BRIEFING']];
 
 export function screenPlay(view) {
@@ -959,11 +981,11 @@ const fileDocs = (c, open = [], style = 'rows') => `<div class="term docs">${c.o
   const on = open.includes(p);
   return `<button type="button" class="att doc-row" data-act="file-doc" data-p="${p}" aria-expanded="${on}">${on ? '&minus;' : '+'} ${reportName(c, p)}</button>${on ? `<div class="doc-open">${reportAlt(c, p, style || 'rows')}</div>` : ''}`;
 }).join('')}</div>`;
-export function caseFile(e, { c = null, report = false, bar = '', docs = null, docStyle = '', short = false } = {}) {
+export function caseFile(e, { c = null, report = false, bar = '', docs = null, docStyle = '', short = false, close = false } = {}) {
   const red = e.ending !== 'right';
   if (short && c) {
     return win(`CASE ${esc(e.code)}`, `<p class="file-head">${OUTCOME[e.ending]}</p><div class="file-report file-short">${incidentBody(c)}</div>
-      <div class="tl-accept file-foot"><span class="hc-tag hc-tag-still">CASE CLOSED</span></div>`, { cls: `win-file ${red ? 'is-red' : 'is-ok'}`, tone: red ? 'red' : '', bar });
+      <div class="tl-accept file-foot"><span class="hc-tag hc-tag-still">CASE CLOSED</span>${close ? btn('CLOSE', 'close-file') : ''}</div>`, { cls: `win-file ${red ? 'is-red' : 'is-ok'}`, tone: red ? 'red' : '', bar });
   }
   const toggle = `<button type="button" class="rep-toggle" data-act="file-report" aria-expanded="true" aria-label="Close the incident report">&minus;</button>`;
   return win(`CASE ${esc(e.code)}`, `
@@ -1059,7 +1081,7 @@ export function screenLive(view) {
   const has = (id) => stage >= at(id);
   const detail = view.mapDetail || {};
   const codeAlt = stage >= BRIEFING_DONE ? view.codeAlt || '' : '';
-  const chat = askTerm(state, 'thread', detail, { stage, c, saved: view.saved, ack: view.ack, homeAlt: view.homeAlt, heldBelow: Boolean(view.heldBelow), heldRow: Boolean(view.heldRow), next: view.nextCode, codeHere: codeAlt === 'chat' && state.tab === 'code', codeNova: codeAlt === 'nova', codeAsk: view.codeAsk, reply: view.reply, archived: Boolean(view.archived), hintAs: view.hintAs, sendStyle: view.sendStyle, askForm: view.askForm, endKey: view.endKey, failed: state.ending && state.ending !== 'right', keysOnBar: Boolean(view.panelKeys && wide), wide: wide && !view.mapInChat });
+  const chat = askTerm(state, 'thread', detail, { stage, c, saved: view.saved, ack: view.ack, homeAlt: view.homeAlt, heldBelow: Boolean(view.heldBelow), heldRow: Boolean(view.heldRow), next: view.nextCode, codeHere: codeAlt === 'chat' && state.tab === 'code', codeNova: codeAlt === 'nova', codeAsk: view.codeAsk, reply: view.reply, archived: Boolean(view.archived), hintAs: view.hintAs, sendStyle: view.sendStyle, askForm: view.askForm, endKey: view.endKey, failed: state.ending && state.ending !== 'right', keysOnBar: Boolean(view.panelKeys && wide), wide: wide && !view.mapInChat, heldBig: Boolean(view.heldBig), hintUnder: Boolean(view.hintUnder) });
   if (stage < 0) {
     const arch = view.archive ? archivePanel(view.archive) : '';
     if (view.cases) {
@@ -1075,7 +1097,7 @@ export function screenLive(view) {
           : `<main class="screen screen-live live-filed">${panel}${reps}</main>`;
       }
       const over = k.modal ? `<div class="modal" data-act="close-modal"><div class="modal-inner" data-stop>${win(`CASE ${esc(k.modal.code)} // INCIDENT REPORT`, `${incidentBody(k.fileC, { log: k.modal.log || [], sentCode: k.modal.sent })}<div class="actions">${btn('CLOSE', 'close-modal')}</div>`, { cls: 'win-incident' })}</div></div>` : '';
-      return `<main class="screen screen-live live-request live-cases ${title ? 'has-title' : ''} ${reading ? 'is-reading' : ''}"><div class="live-col">${title}${k.last ? caseFile(k.last, { c: k.fileC, report: k.report, short: true }) : ''}${panel}</div>${over}</main>`;
+      return `<main class="screen screen-live live-request live-cases ${title ? 'has-title' : ''} ${reading ? 'is-reading' : ''}"><div class="live-col">${title}${k.last ? caseFile(k.last, { c: k.fileC, report: k.report, short: true, close: Boolean(k.close) }) : ''}${panel}</div>${over}</main>`;
     }
     if (view.homeTitle && !view.archive && view.homeAlt !== 'two') {
       return `<main class="screen screen-live live-request has-title"><div class="live-col"><h1 class="home-title ht-${view.homeTitle}">MISSION <span>CONTROL</span></h1>${chat}</div></main>`;
@@ -1104,6 +1126,12 @@ export function screenLive(view) {
   const modals = `${state.profile ? profileModal(c, state.profile) : ''}${view.quitOpen ? quitModal(c) : ''}${view.codeAsk === 'modal' ? ask : ''}`;
   const critical = !view.noCritStrip && remainingMs <= 60000 && remainingMs > 0 && has('oxygen') && state.phase !== 'ending' ? `<div class="alarm-strip" role="alert">${warningIcon()}<span>OXYGEN CRITICAL // LESS&nbsp;THAN&nbsp;ONE&nbsp;MINUTE</span></div>` : '';
   const strips = view.codeAsk === 'banner' && ask ? `<div class="live-strips">${critical}${ask}</div>` : critical;
+  if (wide && view.twoCols) {
+    return `<main class="screen screen-live live-wide ${reports ? 'live-two' : 'live-alone'}">${strips}
+      <div class="live-pair"><div class="live-col live-chat">${chat}</div></div>
+      ${reports ? `<div class="live-col live-right">${reports}</div>` : ''}
+      ${modals}</main>`;
+  }
   if (wide) {
     const side = incident || model;
     const codeSide = codeAlt === 'side' && tab === 'code' ? code : '';

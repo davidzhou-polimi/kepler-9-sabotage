@@ -178,8 +178,8 @@ function deckShell(view, screenFn) {
     const item = (label, act, v, on, live = true) => `<button type="button" class="cs-pi ${on ? 'is-on' : ''} ${live ? '' : 'is-off'}" ${live ? `data-act="${act}" data-v="${v}"` : `data-act="off-key" aria-disabled="true" data-say="${offSay(label)}"`} aria-pressed="${on}">${label}</button>`;
     const inCase = playing || state.phase === 'ending';
     const menu = inCase
-      ? (view.wide ? [] : [['REPORTS', 'reports'], ['NOVA', 'ask']])
-        .map(([l, v]) => item(l, 'tab', v, tab === v && (!avail || avail[v]), !avail || avail[v])).join('')
+      ? (view.wide ? [] : view.novaFirst ? [['NOVA', 'ask'], ['REPORTS', 'reports']] : [['REPORTS', 'reports'], ['NOVA', 'ask']])
+        .map(([l, v]) => (view.novaFirst && v === 'reports' && avail && !avail[v] ? `<span class="cs-pi is-away" aria-hidden="true">${l}</span>` : item(l, 'tab', v, tab === v && (!avail || avail[v]), !avail || avail[v]))).join('')
       : item('CASES', 'home-tab', 'cases', !onArchive) + item('ARCHIVE', 'home-tab', 'archive', onArchive, view.archiveCount !== 0);
     const sendKeys = inCase && view.wide && view.panelKeys ? (() => {
       const leftQ = MAX_QUESTIONS - state.log.length;
@@ -225,7 +225,7 @@ function deckShell(view, screenFn) {
     tilesgrille: tiles + grille,
     min: '',
   }[bar];
-  return `<div class="cs cs-deck deck-${style} bar-${bar} ${view.barTilt ? 'bar-tilt' : ''} ${view.panelPlace ? `panel-${view.panelPlace}` : ''} ${view.ledsBy ? `leds-${view.ledsBy}` : ''} ${view.noLinkLed ? 'no-link-led' : ''} ${view.panelCells ? `cells-${view.panelCells}` : ''} ${view.keepGrille ? `grille-${view.keepGrille === 'left' ? 'left' : 'keep'}` : ''} ${view.barTrap ? `bar-trap trap-${view.barTrap}` : ''} ${view.wide ? 'is-wide' : ''} ${fxClass(view)}">
+  return `<div class="cs cs-deck deck-${style} bar-${bar} ${view.barTilt ? 'bar-tilt' : ''} ${view.panelPlace ? `panel-${view.panelPlace}` : ''} ${view.ledsBy ? `leds-${view.ledsBy}` : ''} ${view.noLinkLed ? 'no-link-led' : ''} ${view.panelCells ? `cells-${view.panelCells}` : ''} ${view.panelHalf ? 'panel-half' : ''} ${view.keysWhite ? 'keys-white' : ''} ${view.keepGrille ? `grille-${view.keepGrille === 'left' ? 'left' : 'keep'}` : ''} ${view.barTrap ? `bar-trap trap-${view.barTrap}` : ''} ${view.wide ? 'is-wide' : ''} ${fxClass(view)}">
     ${style === 'pixel' ? '<div class="cs-bezel">' : ''}<div class="cs-screen"><div class="cs-scroll">${inner}</div>${view.toast ? `<div class="cs-toast" role="status">${view.toast}</div>` : ''}<div class="cs-fx" aria-hidden="true"></div></div>${style === 'pixel' ? '</div>' : ''}
     <div class="cs-bar">
       ${bar === 'min' ? '' : `<div class="cs-instr">${view.barMeters === 'slot' && meterRead ? instr.replace('<span class="cs-grille" aria-hidden="true"></span>', meterRead) : instr}${powerKey(playing, view.powerAct && !playing)}</div>`}

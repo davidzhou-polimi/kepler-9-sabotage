@@ -1,7 +1,7 @@
 import { generateCase, normalizeCode, answer, checkCode, PEOPLE, HATCH_NAME } from './generator.js';
 import { dealCase, SHAPES } from './shapes.js';
 import { BRIEFING_PARTS, BRIEFING_DONE, codeFlagText, endingBeats } from './texts.js';
-import { screen, newState, liveSide, fmtClock, MAX_QUESTIONS, OXYGEN_MS, esc, codeShow } from './ui.js';
+import { screen, newState, liveSide, fmtClock, MAX_QUESTIONS, OXYGEN_MS, esc, codeShow, accessModal, GHOST } from './ui.js';
 import { initFontSwitch } from './fonts.js';
 import { typeIn } from './typing.js';
 import { typeNodes, typeWindow, shutWindow, still, hush, stopTyping } from './winfx.js';
@@ -27,7 +27,7 @@ function load() {
   } catch { return null; }
 }
 function save() {
-  if (DEMO) return;
+  if (DEMO || access || idle) return;
   try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {   }
   const rec = gameRecord(state, remaining());
   if (rec) { try { localStorage.setItem(HISTORY_STORE, JSON.stringify(withRecord(loadGames(), rec))); } catch {   } }
@@ -45,6 +45,37 @@ function exportGames() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+
+let access = null;
+let idle = false;
+const TAKEN = 'k9-console-taken';
+const me = `${Date.now()}-${Math.random()}`;
+let mineSince = 0;
+const line = !DEMO && 'BroadcastChannel' in window ? new BroadcastChannel('k9-console') : null;
+const take = () => { mineSince = Date.now(); line?.postMessage({ type: 'take', from: me, at: mineSince }); };
+let answered = null;
+if (line) line.onmessage = ({ data }) => {
+  if (!data || data.from === me) return;
+  if (data.type === 'who' && mineSince) line.postMessage({ type: 'here', from: me });
+  if (data.type === 'here') answered?.(true);
+  if (data.type === 'take' && mineSince && (data.at > mineSince || (data.at === mineSince && data.from > me))) {
+    save();
+    mineSince = 0;
+    access = 'old';
+    state.quitOpen = false; state.profile = null; state.confirming = false;
+    if (!consoleOff) again(); else { access = null; idle = true; }
+  }
+};
+const taken = () => (!line ? Promise.resolve(false) : new Promise((r) => {
+  answered = r;
+  line.postMessage({ type: 'who', from: me });
+  setTimeout(() => r(false), 180);
+}));
+function accessHere() {
+  try { sessionStorage.setItem(TAKEN, '1'); } catch {   }
+  location.reload();
 }
 
 
@@ -111,12 +142,13 @@ function view() {
     reply: state.phase === 'ending' ? replyLines() : null,
     askForm: 'line',
     endKey: state.phase === 'ending' && !beatOne() ? 'close' : null,
+    keysWhite: true, panelHalf: true, novaFirst: true, twoCols: true, mapInChat: true, hintUnder: true, heldBig: true,
     cases: onArchive ? {
       style: 'key', tab: 'archive', archive, expand: state.archOpen, docs: state.archOpen ? state.archDocs || [] : null,
       docStyle: 'rows', reportDirect: true, status: 'closed', fileC: state.archOpen ? generateCase(state.archOpen, shapeOfKept(state.archOpen)) : null,
-    } : closed ? { style: 'key', only: !state.callNext, last: closedCase(), fileC: theCase, report: Boolean(state.fileReport) } : null,
+    } : closed ? { style: 'key', only: true, last: closedCase(), fileC: theCase, close: true } : null,
     quitOpen: state.quitOpen,
-    saved: state.resume ? { code: state.code, phase: state.resume, remainingMs: remaining() } : null,
+    saved: state.resume ? { code: state.code, phase: state.resume, remainingMs: remaining(), asked: state.log.length } : null,
     ack: PACE.ack ? { hold: Boolean(state.hold) } : null,
     homeTitle: closed ? '' : HOME_TITLE,
   };
@@ -209,10 +241,12 @@ function render() {
   if (consoleOff) paintOff();
   const resumed = render.resumed; render.resumed = false;
   arrive(quiet, resumed);
+  waitForReports();
   reopen(before, quiet);
   lightPanel(quiet, words0);
   lightReadout(quiet, readGone);
   leaveTitle(title0, titleBox, before);
+  if (access) root.querySelector('main.screen')?.insertAdjacentHTML('beforeend', accessModal(access));
   openModal();
   slideTitle(titleBox);
   glide(before);
@@ -251,7 +285,7 @@ const noteNamed = new Map();
 const seen = new Set();
 const arrivals = new Map();
 let pickedUp = null;
-const winKey = (w) => (w.matches('.win-term') ? 'nova' : w.matches('.win-held') ? 'held' : w.matches('.win-file') ? 'file' : w.matches('.win-notes') ? 'notes' : w.matches('.win-map') ? 'map'
+const winKey = (w) => (w.matches('.win-term') ? 'nova' : w.matches('.win-call') ? 'call' : w.matches('.win-held') ? 'held' : w.matches('.win-file') ? 'file' : w.matches('.win-notes') ? 'notes' : w.matches('.win-map') ? 'map'
   : w.matches('.win-cases, .win-archive') ? 'cases' : w.matches('.win-code') ? 'code' : w.matches('.win-questions') ? 'questions' : w.matches('.win-oxygen') ? 'oxygen'
     : w.matches('.win-report') ? `report-${w.querySelector('[data-p]')?.dataset.p}` : null);
 
@@ -274,6 +308,11 @@ function arrive(quiet, resumed = false) {
   const said = state.phase === 'play' && state.stage < BRIEFING_DONE ? BRIEFING_PARTS[state.stage] : null;
   const writing = said && (!speech || speech.key !== `${state.code}:b${state.stage}`) ? lineMs(state.stage) : 0;
   let nth = 0;
+  const repKey = root.querySelector('.cs-panel [data-act="tab"][data-v="reports"]');
+  if (repKey && (state.phase === 'play' || state.phase === 'ending')) {
+    come('key-reports', (into) => { repKey.classList.add('btn-in'); repKey.style.animationDelay = `${-Math.round(into)}ms`; return 300; },
+      !resumed && said?.id === 'reports' && writing ? PACE.lead + ((4 + said.text.length) / NOVA_CPS) * 1000 : 0);
+  }
   live.querySelectorAll('.win').forEach((w) => {
     const key = w.closest('.modal') ? null : winKey(w);
     if (!key) return;
@@ -476,11 +515,13 @@ async function togglePower() {
   render();
 }
 
+const ASK_CPS = 42;
 const DRAFT_MAP = '.win-term .tl-draft .holo', DRAFT_KEYS = '.win-term .tw-keys';
 const KEYS_OUT = [{ opacity: 1, filter: 'none' }, { opacity: 1, filter: 'brightness(1.7)', offset: 0.22 }, { opacity: 0.35, filter: 'none', offset: 0.44 }, { opacity: 1, filter: 'brightness(2.4)', offset: 0.66 }, { opacity: 0, filter: 'none', offset: 0.88 }, { opacity: 0 }];
 function draftSwap(change) {
   if (swapping) return;
   const had = { map: root.querySelector(DRAFT_MAP), keys: root.querySelector(DRAFT_KEYS) };
+  const from = state.askStep || 0;
   change();
   const next = document.createElement('template');
   next.innerHTML = screen(view());
@@ -489,7 +530,12 @@ function draftSwap(change) {
     again();
     if (still()) return;
     const map = !had.map && will.map && root.querySelector(DRAFT_MAP);
-    if (map) { map.classList.remove('holo-in'); void map.offsetWidth; map.classList.add('holo-in'); }
+    const asked = from === 1 && state.askStep === 2 && root.querySelector('.win-term .tl-draft .tl-txt');
+    const ms = asked ? typeNodes([asked], { cps: ASK_CPS, max: 0, cursor: true }).ms : 0;
+    const show = () => { map.style.visibility = ''; map.classList.remove('holo-in'); void map.offsetWidth; map.classList.add('holo-in'); };
+    if (map && ms) { map.style.visibility = 'hidden'; setTimeout(show, ms); } else if (map) show();
+    const rule = from === 0 && state.askStep === 1 && root.querySelector('.win-term .tl-draft .code-rule');
+    if (rule) typeNodes([rule], { cps: NOVA_CPS * 2, max: 0 });
     const keys = !had.keys && will.keys && root.querySelector(DRAFT_KEYS);
     if (keys) keys.querySelectorAll('.chip').forEach((c) => c.classList.add('btn-in'));
   };
@@ -592,6 +638,18 @@ const MOVE_MS = 360;
 const MOVE_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 const liveWins = () => [...root.querySelectorAll('.screen-live .win')].map((w) => [w.closest('.modal') ? null : winKey(w), w]).filter(([k]) => k);
 const places = () => new Map(liveWins().map(([k, w]) => [k, w.getBoundingClientRect()]));
+let colTimer = 0;
+const COLS_FIRST = 450;
+function waitForReports() {
+  clearTimeout(colTimer);
+  const main = root.querySelector('.live-two');
+  if (!main) return;
+  const starts = [...main.querySelectorAll('.live-right .win')].map((w) => arrivals.get(winKey(w))?.t0 ?? 0);
+  const left = Math.min(...starts) - COLS_FIRST - performance.now();
+  if (!starts.length || left <= 0) return;
+  main.classList.replace('live-two', 'live-wait');
+  colTimer = setTimeout(() => { const from = places(); main.classList.replace('live-wait', 'live-two'); glide(from); }, left);
+}
 function glide(before) {
   if (still() || !before.size) return;
   for (const [k, w] of liveWins()) {
@@ -783,7 +841,6 @@ function speak(quiet) {
 
 const END_PAUSE = 2500;
 const OUT_GAP = 70;
-const CALL_AFTER = 3000;
 let endSpeech = null;
 let endTimer = 0;
 let endKeyTimer = 0;
@@ -840,6 +897,7 @@ function closeConsole() {
 }
 
 function tick() {
+  if (access || idle) return;
   if (state.phase === 'play') {
     const ms = remaining();
     if (ms <= 0) {
@@ -857,11 +915,12 @@ function tick() {
     }
     if ((ms <= 60000) !== lastCritical) { render.keepScroll = true; render(); }
   }
-  if (state.phase === 'closed' && !state.callNext && Date.now() - (state.closedAt || 0) > CALL_AFTER) { state.callNext = true; again(); }
   if (state.phase === 'home' && state.resume === 'play' && remaining() <= 0) { expireHeld(); return; }
   if (state.phase === 'home' && state.resume === 'play') {
     const el = root.querySelector('[data-timer]');
     if (el && !el.closest('.fx-root')) el.textContent = fmtClock(remaining());
+    const bar = root.querySelector('[data-meter]');
+    if (bar && !bar.closest('.fx-root')) { const on = Math.ceil((remaining() / OXYGEN_MS) * bar.children.length); [...bar.children].forEach((m, i) => m.classList.toggle('on', i < on)); }
   }
   if (DEV) updateDevClock();
 }
@@ -870,7 +929,7 @@ setInterval(tick, 250);
 
 const freshDraft = () => ({ kind: 'hatch', what: null, a: null, b: null });
 
-function newGame(code, shape) {
+function newGame(code, shape, alone = false) {
   const keepFont = state.font;
   const calling = state.nextCode && { code: state.nextCode, shape: state.nextShape };
   const next = code ? { code, shape } : calling || dealCase(dealtGames());
@@ -885,9 +944,9 @@ function newGame(code, shape) {
   state.tab = 'ask';
   state.stage = 0;
   state.askStep = 0;
-  state.openReports = [];
+  state.openReports = [theCase.order[0]];
   state.draft = freshDraft();
-  seen.clear(); arrivals.clear(); noteNamed.clear(); seen.add('nova');
+  seen.clear(); arrivals.clear(); noteNamed.clear(); if (!alone) seen.add('nova');
   speech = null;
   render();
 }
@@ -922,9 +981,19 @@ function endGame(kind) {
 }
 
 const again = () => { render.keepScroll = true; render(); };
+function shutAll(then) {
+  if (swapping) return;
+  const wins = liveWins().map(([, w]) => w);
+  if (still() || !wins.length) { then(); return; }
+  swapping = true;
+  Promise.all(wins.map((w, i) => new Promise((r) => setTimeout(r, i * OUT_GAP)).then(() => shutWindow(w)))).then(() => { swapping = false; then(); });
+}
 
 const ACTIONS = {
-  accept: () => newGame(),
+  accept: () => { if (root.querySelector('.win-call')) shutAll(() => newGame(undefined, undefined, true)); else newGame(); },
+  'close-file': () => { if (state.phase === 'closed') shutAll(goHome); },
+  access: accessHere,
+  'access-off': () => closeModal(() => { access = null; idle = true; togglePower(); }),
   ack: () => { state.hold = false; state.stage += 1; again(); },
   skip: () => cutBriefing(),
   home: goHome,
@@ -953,12 +1022,12 @@ const ACTIONS = {
   },
   'toggle-report': (el) => {
     const p = el.dataset.p;
-    state.openReports = state.openReports.includes(p) ? state.openReports.filter((x) => x !== p) : [...state.openReports, p];
+    state.openReports = state.openReports.includes(p) ? [] : [p];
     again();
   },
   'open-report': (el) => {
     const p = el.dataset.p;
-    if (!state.openReports.includes(p)) state.openReports.push(p);
+    state.openReports = [p];
     if (!wideQuery.matches) swapTo(() => { state.tab = 'reports'; }); else again();
   },
   profile: (el) => { state.profile = el.dataset.p; again(); },
@@ -1021,7 +1090,10 @@ const ACTIONS = {
   },
   'home-tab': (el) => swapTo(() => { state.homeTab = el.dataset.v; state.archOpen = null; state.archDocs = []; }),
   'archive-case': (el) => { const k = el.dataset.code; state.archOpen = state.archOpen === k ? null : k; state.archDocs = []; render.keepScroll = true; render(); if (state.archOpen) growCase(); },
-  power: () => togglePower(),
+  power: async () => {
+    if (idle && consoleOff) { if (await taken()) access = 'new'; else take(); idle = false; }
+    togglePower();
+  },
   'file-doc': (el) => { const p = el.dataset.p; const d = state.archDocs || []; state.archDocs = d.includes(p) ? d.filter((x) => x !== p) : [...d, p]; again(); },
   'off-key': (el) => {
     el.classList.remove('is-buzz'); void el.offsetWidth; el.classList.add('is-buzz');
@@ -1066,6 +1138,7 @@ root.addEventListener('click', (e) => {
     if (e.target.closest('.win-term') && root.querySelector('.win-term [data-field="code"]')) focusCode();
     return;
   }
+  if (access && !el.dataset.act.startsWith('access')) return;
   if (el.classList.contains('modal') && e.target.closest('[data-stop]')) return;
   if (el.disabled) return;
   const f = ACTIONS[el.dataset.act];
@@ -1093,6 +1166,15 @@ root.addEventListener('input', (e) => {
 });
 root.addEventListener('scroll', (e) => { if (e.target.matches?.('.win-body')) markScrolled(e.target); }, true);
 wideQuery.addEventListener('change', again);
+const ghost = (e, on) => {
+  const key = e.pointerType === 'mouse' && e.target.closest?.('.kind-keys .chip');
+  const g = key && root.querySelector('.tl-ghost');
+  if (!g) return;
+  if (on) g.textContent = GHOST[key.dataset.v];
+  g.classList.toggle('is-on', on);
+};
+root.addEventListener('pointerover', (e) => ghost(e, true));
+root.addEventListener('pointerout', (e) => ghost(e, false));
 
 
 let devEl = null;
@@ -1162,7 +1244,7 @@ if (state.code && state.phase !== 'home') {
   state.quitOpen = false;
   state.profile = null;
 }
-const SHELL_KEY = (wide) => `k9-shell-1-${wide ? 'wide' : 'narrow'}`;
+const SHELL_KEY = (wide) => `k9-shell-2-${wide ? 'wide' : 'narrow'}`;
 if (!root.firstElementChild) { root.innerHTML = screen(view()); root.classList.add('is-booting'); }
 function keepShell() {
   if (state.phase !== 'home' || consoleOff || !root.querySelector('.cs-deck')) return;
@@ -1175,7 +1257,10 @@ const fd = getComputedStyle(document.documentElement).getPropertyValue('--fd').t
 Promise.race([
   Promise.all([`400 16px ${fd}`, '400 14px "IBM Plex Mono"', '500 14px "IBM Plex Mono"', '600 14px "IBM Plex Mono"'].map((x) => document.fonts.load(x))),
   new Promise((r) => { setTimeout(r, 1500); }),
-]).catch(() => {}).then(() => {
+]).catch(() => {}).then(async () => {
+  let here = false;
+  try { here = sessionStorage.getItem(TAKEN) === '1'; sessionStorage.removeItem(TAKEN); } catch {   }
+  if (!here && await taken()) access = 'new'; else take();
   render();
   keepShell();
   if (DEMO && params.has('auto')) newGame();
