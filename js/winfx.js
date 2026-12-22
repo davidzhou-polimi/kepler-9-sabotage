@@ -44,7 +44,7 @@ export function typeNodes(roots, { cps = 150, max = 1100, after = [], offset = 0
   if (hushed) return { ms: 0, stop() {} };
   if (!roots.length) { onDone?.(); return { ms: 0, stop() {} }; }
   running.get(roots[0])?.();
-  const steps = roots.flatMap((r, i) => stepsOf(r).map((s) => ({ ...s, root: i })));
+  const steps = roots.flatMap((r, i) => (r.matches(BAR) ? [{ atom: r }] : stepsOf(r)).map((s) => ({ ...s, root: i })));
   for (const s of steps) {
     if (s.text) { if (human) { s.times = keyTimes(s.text.nodeValue, cps); s.ms = s.times[s.times.length - 1] || 0; } else s.ms = (s.text.nodeValue.length / cps) * 1000; }
     if (s.atom) s.ms = s.atom.matches(BAR) ? 90 + barShare(s.atom) * 440 : s.atom.matches('.holo') ? 260 : s.atom.matches('img, svg') ? 70 : s.atom.matches(KEY) ? keyMs(s.atom) : 0;
