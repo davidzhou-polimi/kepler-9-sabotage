@@ -654,7 +654,7 @@ function glide(before) {
   if (still() || !before.size) return;
   for (const [k, w] of liveWins()) {
     const a = before.get(k);
-    if (!a || w.classList.contains('win-arrive')) continue;
+    if (!a || w.classList.contains('win-arrive') || (folding && k.startsWith('report-'))) continue;
     const b = w.getBoundingClientRect();
     const dx = a.left + a.width / 2 - (b.left + b.width / 2);
     const dy = a.top - b.top;
@@ -666,6 +666,46 @@ function glide(before) {
     const atEnd = body && body.scrollHeight - body.clientHeight - body.scrollTop < 4;
     const move = w.animate([{ transform: `translate(${dx}px, ${dy}px)`, ...side }, { transform: 'none', ...rest }], { duration: MOVE_MS, easing: MOVE_EASE });
     if (side.marginLeft && atEnd) move.finished.then(() => { body.scrollTop = body.scrollHeight; }, () => {});
+  }
+}
+
+let folding = false;
+const reportWins = () => [...root.querySelectorAll('.screen-live .win-report')];
+const frameOf = (w) => ['::before', '::after'].map((e) => getComputedStyle(w, e).clipPath);
+const fold = (el, frames, more = {}) => el.animate(frames, { duration: MOVE_MS, easing: MOVE_EASE, ...more });
+function foldReports(change) {
+  const was = new Map(still() ? [] : reportWins().map((w) => {
+    const box = w.getBoundingClientRect();
+    return [winKey(w), { h: box.height, frame: frameOf(w), title: w.querySelector('.win-title').getBoundingClientRect().top - box.top,
+      open: !w.classList.contains('is-closed'), body: w.querySelector(':scope > .win-body'), top: w.querySelector(':scope > .win-body').getBoundingClientRect().top - box.top }];
+  }));
+  change();
+  folding = true; again(); folding = false;
+  const moves = reportWins().map((w) => ({ w, a: was.get(winKey(w)), h: w.offsetHeight, open: !w.classList.contains('is-closed') }))
+    .filter(({ w, a, h }) => a && !w.classList.contains('win-arrive') && Math.abs(a.h - h) >= 1);
+  moves.forEach((m) => { m.frame = frameOf(m.w); m.title = m.w.querySelector('.win-title').getBoundingClientRect().top - m.w.getBoundingClientRect().top; });
+  for (const { w, a, h, open, frame, title } of moves) {
+    w.classList.add('is-folding');
+    const run = fold(w, [{ height: `${a.h}px` }, { height: `${h}px` }]);
+    ['::before', '::after'].forEach((pseudoElement, i) => fold(w, [{ clipPath: a.frame[i] }, { clipPath: frame[i] }], { pseudoElement }));
+    const name = w.querySelector('.win-title');
+    if (open) {
+      fold(name, [{ transform: `translateY(${a.title - title}px)` }, { transform: 'none' }]);
+      fold(w.querySelector('.rep-foot'), [{ transform: `translateY(${a.h - h}px)` }, { transform: 'none' }]);
+      w.querySelectorAll('.crew-id, .rep-body').forEach((e) => fold(e, [{ opacity: 0 }, { opacity: 1 }], { easing: 'ease-out' }));
+    } else {
+      w.style.setProperty('--title-top', `${title}px`);
+      fold(name, [{ transform: `translateY(${a.title - title}px)` }, { transform: 'none' }]);
+      if (a.open && a.body) {
+        const gone = a.body;
+        gone.classList.add('rep-leaving'); gone.inert = true; gone.style.top = `${a.top}px`;
+        gone.querySelector('.rep-foot')?.remove();
+        w.insertBefore(gone, w.querySelector(':scope > .win-body'));
+        fold(gone, [{ opacity: 1 }, { opacity: 0 }], { easing: 'linear', fill: 'forwards', duration: MOVE_MS / 3 });
+      }
+    }
+    const end = () => { w.classList.remove('is-folding'); w.style.removeProperty('--title-top'); w.querySelector('.rep-leaving')?.remove(); };
+    run.finished.then(end, end);
   }
 }
 
@@ -1023,13 +1063,11 @@ const ACTIONS = {
   },
   'toggle-report': (el) => {
     const p = el.dataset.p;
-    state.openReports = state.openReports.includes(p) ? [] : [p];
-    again();
+    foldReports(() => { state.openReports = state.openReports.includes(p) ? [] : [p]; });
   },
   'open-report': (el) => {
     const p = el.dataset.p;
-    state.openReports = [p];
-    if (!wideQuery.matches) swapTo(() => { state.tab = 'reports'; }); else again();
+    if (!wideQuery.matches) { state.openReports = [p]; swapTo(() => { state.tab = 'reports'; }); } else foldReports(() => { state.openReports = [p]; });
   },
   profile: (el) => { state.profile = el.dataset.p; again(); },
   'close-modal': () => closeModal(() => { state.profile = null; again(); }),

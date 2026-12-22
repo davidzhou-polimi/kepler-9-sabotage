@@ -1141,3 +1141,13 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .cf-sab :is(.crew-photo, .crew-chip) { border-color: var(--red); }
 .cf-docs .doc-row { display: flex; justify-content: space-between; width: 100%; }
 .cf-docs .doc-row.is-false { color: var(--red); }
+
+.win-report.is-folding { overflow: hidden; min-height: 0; }
+.win-report.is-folding.is-closed.is-bar { align-items: flex-start; }
+.win-report.is-folding.is-closed > .win-bar { position: absolute; left: 0; right: 0; top: 0; }
+.wins-b1 .win-report.is-folding.is-closed.is-bar > .win-bar { padding-top: var(--title-top, 0); }
+.win-report.is-folding.is-closed > .win-body:not(.rep-leaving) { position: absolute; inset: 0; }
+.win-report.is-folding.is-closed.is-bar .rep-cover { align-items: flex-end; padding-bottom: 12px; }
+.win-report.is-folding.is-closed > .win-body.rep-leaving { position: absolute; left: 0; right: 0; bottom: 3px; padding: 10px 14px 0; overflow: hidden; pointer-events: none; }
+.win-report.is-folding .rep-foot { position: relative; z-index: 1; }
+.win-report.is-folding :is(.rep-toggle, .rep-cover i) { background: linear-gradient(rgba(67, 217, 210, 0.1) 0 0), #070d14; }
