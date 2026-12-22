@@ -145,8 +145,8 @@ function view() {
     keysWhite: true, panelHalf: true, novaFirst: true, twoCols: true, mapInChat: true, hintUnder: true, heldBig: true,
     cases: onArchive ? {
       style: 'key', tab: 'archive', archive, expand: state.archOpen, docs: state.archOpen ? state.archDocs || [] : null,
-      docStyle: 'rows', reportDirect: true, status: 'closed', fileC: state.archOpen ? generateCase(state.archOpen, shapeOfKept(state.archOpen)) : null,
-    } : closed ? { style: 'key', only: true, last: closedCase(), fileC: theCase, close: true } : null,
+      docStyle: 'rows', reportDirect: true, filed: true, status: 'closed', fileC: state.archOpen ? generateCase(state.archOpen, shapeOfKept(state.archOpen)) : null,
+    } : closed ? { style: 'key', only: true, last: closedCase(), fileC: theCase, close: true, filed: true, docs: state.archDocs || [], docStyle: 'rows' } : null,
     quitOpen: state.quitOpen,
     saved: state.resume ? { code: state.code, phase: state.resume, remainingMs: remaining(), asked: state.log.length } : null,
     ack: PACE.ack ? { hold: Boolean(state.hold) } : null,
@@ -406,7 +406,7 @@ function swapTo(change, then = () => {}) {
 function growCase() {
   const win = root.querySelector('.win-archive');
   if (!win || still()) return;
-  const parts = [...win.querySelectorAll('.arch-open .file-sum > div, .arch-open .docs > .doc-row, .arch-open .file-report > .sol-sec')];
+  const parts = [...win.querySelectorAll('.arch-open > .file-head, .arch-open .cf-stats > div, .arch-open .file-report > .sol-sec, .arch-open .docs > .doc-row')];
   const boxes = [...new Set(parts.map((p) => p.parentElement))];
   parts.forEach((p) => { p.style.display = 'none'; });
   boxes.forEach((b) => { b.style.display = 'none'; });
@@ -889,6 +889,7 @@ function closeConsole() {
     closing = false;
     if (state.phase !== 'ending') return;
     state.phase = 'closed';
+    state.archDocs = [];
     state.closedAt = Date.now();
     state.profile = null;
     seen.clear(); arrivals.clear();

@@ -977,14 +977,31 @@ const fileSum = (e, { status = false, outcome = true } = {}) => `<dl class="note
     ${e.ending === 'timeout' || e.ending === 'abandoned' ? '' : `<div><dt>CODE SENT_</dt><dd>${esc(e.sent)}</dd></div>`}
     <div><dt>QUESTIONS SENT_</dt><dd>${e.asked} of ${MAX_QUESTIONS}</dd></div>
     ${e.ending === 'timeout' ? '' : `<div><dt>OXYGEN LEFT_</dt><dd>${fmtClock(e.left)}</dd></div>`}</dl>`;
-const fileDocs = (c, open = [], style = 'rows') => `<div class="term docs">${c.order.map((p) => {
+const fileDocs = (c, open = [], style = 'rows', mark = false) => `<div class="term docs ${mark ? 'cf-docs' : ''}">${c.order.map((p) => {
   const on = open.includes(p);
-  return `<button type="button" class="att doc-row" data-act="file-doc" data-p="${p}" aria-expanded="${on}">${on ? '&minus;' : '+'} ${reportName(c, p)}</button>${on ? `<div class="doc-open">${reportAlt(c, p, style || 'rows')}</div>` : ''}`;
+  return `<button type="button" class="att doc-row ${mark && p === c.sab ? 'is-false' : ''}" data-act="file-doc" data-p="${p}" aria-expanded="${on}">${mark ? '<span>' : ''}${on ? '&minus;' : '+'} ${reportName(c, p)}${mark ? `</span>${p === c.sab ? '<span>FALSE</span>' : ''}` : ''}</button>${on ? `<div class="doc-open">${reportAlt(c, p, style || 'rows')}</div>` : ''}`;
 }).join('')}</div>`;
-export function caseFile(e, { c = null, report = false, bar = '', docs = null, docStyle = '', short = false, close = false } = {}) {
+const joined = (s) => s.replace(/(\d\d:\d\d)–(\d\d:\d\d)/g, '$1\u2060–\u2060$2').replace(/Life Support/g, 'Life\u00a0Support').replace(/ECHO-7/g, 'ECHO-\u20607');
+function closedBody(e, c, docs, docStyle) {
+  const sec = (h, html, cls = '') => `<div class="sol-sec ${cls}"><h3 class="sub">${h}</h3>${html}</div>`;
+  const line = (text, ans) => `<p class="cf-q">${joined(esc(text))} <b>${ans}</b></p>`;
+  const stat = (v, label) => `<div><b>${esc(v)}</b><span>${label}</span></div>`;
+  const s = PEOPLE[c.sab];
+  const sent = e.ending === 'right' || e.ending === 'wrong' ? e.sent : null;
+  const accused = e.ending === 'wrong' ? `, ${esc(PEOPLE[c.order[Number(sent[0]) - 1]].short)}` : '';
+  const log = e.log || [];
+  const asked = log.map((x) => questionText(x.q));
+  const proved = proofLines(c).map((l) => `${asked.includes(l.text) ? '' : line(l.text, l.answer)}${l.why ? `<p>${joined(esc(l.why))}</p>` : ''}`).join('');
+  return `<p class="file-head arch-${e.ending === 'right' ? 'right' : 'wrong'}">${OUTCOME[e.ending === 'abandoned' ? 'wrong' : e.ending]}</p>
+    ${e.ending === 'timeout' ? '' : `<div class="cf-stats">${sent ? stat(sent, `Code sent${accused}`) : ''}${stat(fmtClock(e.left), 'Oxygen left')}</div>`}
+    <div class="file-report cf">${sec('THE SABOTEUR', `<div class="crew-id"><span class="crew-photo">${portrait(c.sab)}</span><span class="crew-who"><b class="crew-name">${esc(s.short.toUpperCase())}</b><span class="crew-role">${esc(s.role)}</span><span class="crew-chip">ID ${s.id}</span></span></div>`, 'cf-sab')}
+    ${log.length ? sec('YOUR QUESTIONS', log.map((x, i) => line(asked[i], ANSWERS[x.ans] || '')).join('')) : ''}${sec('WHAT PROVED IT', proved)}</div>
+    ${fileDocs(c, docs || [], docStyle || 'rows', true)}`;
+}
+export function caseFile(e, { c = null, report = false, bar = '', docs = null, docStyle = '', short = false, close = false, filed = false } = {}) {
   const red = e.ending !== 'right';
   if (short && c) {
-    return win(`CASE ${esc(e.code)}`, `<p class="file-head">${OUTCOME[e.ending]}</p><div class="file-report file-short">${incidentBody(c)}</div>
+    return win(`CASE ${esc(e.code)}`, `${filed ? closedBody(e, c, docs, docStyle) : `<p class="file-head">${OUTCOME[e.ending]}</p><div class="file-report file-short">${incidentBody(c)}</div>`}
       <div class="tl-accept file-foot"><span class="hc-tag hc-tag-still">CASE CLOSED</span>${close ? btn('CLOSE', 'close-file') : ''}</div>`, { cls: `win-file ${red ? 'is-red' : 'is-ok'}`, tone: red ? 'red' : '', bar });
   }
   const toggle = `<button type="button" class="rep-toggle" data-act="file-report" aria-expanded="true" aria-label="Close the incident report">&minus;</button>`;
@@ -1004,6 +1021,7 @@ export function casesPanel(k) {
     const line = `<button type="button" class="att arch-row" data-act="archive-case" data-code="${esc(e.code)}" aria-expanded="${isOpen}"><span>${isOpen ? '&minus;' : '+'} CASE ${esc(e.code)}</span>${k.status === 'inside' ? '' : k.status === 'closed' ? `<span class="arch-${e.ending === 'right' ? 'right' : 'wrong'}">${e.ending === 'abandoned' ? 'ABANDONED' : 'CLOSED'}</span>` : k.status === 'short' || k.status === 'mission' ? `<span class="arch-${e.ending}">${CASE_SHORT[e.ending]}</span>` : outcome(e)}</button>`;
     const sum = fileSum(e, { status: k.status === 'inside', outcome: k.status === 'mission' || k.status === 'closed' ? 'mission' : k.status !== 'short' });
     if (!isOpen) return line;
+    if (k.filed) return `${line}<div class="arch-open">${closedBody(e, k.fileC, k.docs, k.docStyle)}</div>`;
     if (k.docs) {
       const foot = k.reportDirect
         ? `<div class="file-report">${incidentBody(k.fileC, { log: e.log || [], sentCode: e.sent })}</div>`
@@ -1097,7 +1115,7 @@ export function screenLive(view) {
           : `<main class="screen screen-live live-filed">${panel}${reps}</main>`;
       }
       const over = k.modal ? `<div class="modal" data-act="close-modal"><div class="modal-inner" data-stop>${win(`CASE ${esc(k.modal.code)} // INCIDENT REPORT`, `${incidentBody(k.fileC, { log: k.modal.log || [], sentCode: k.modal.sent })}<div class="actions">${btn('CLOSE', 'close-modal')}</div>`, { cls: 'win-incident' })}</div></div>` : '';
-      return `<main class="screen screen-live live-request live-cases ${title ? 'has-title' : ''} ${reading ? 'is-reading' : ''}"><div class="live-col">${title}${k.last ? caseFile(k.last, { c: k.fileC, report: k.report, short: true, close: Boolean(k.close) }) : ''}${panel}</div>${over}</main>`;
+      return `<main class="screen screen-live live-request live-cases ${title ? 'has-title' : ''} ${reading ? 'is-reading' : ''}"><div class="live-col">${title}${k.last ? caseFile(k.last, { c: k.fileC, report: k.report, short: true, close: Boolean(k.close), filed: Boolean(k.filed), docs: k.docs, docStyle: k.docStyle }) : ''}${panel}</div>${over}</main>`;
     }
     if (view.homeTitle && !view.archive && view.homeAlt !== 'two') {
       return `<main class="screen screen-live live-request has-title"><div class="live-col"><h1 class="home-title ht-${view.homeTitle}">MISSION <span>CONTROL</span></h1>${chat}</div></main>`;
