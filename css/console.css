@@ -1136,6 +1136,10 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .cf-sab .crew-chip { padding: 0 7px; font-size: calc(var(--ds) * 12px); }
 .cf-sab .crew-photo { border-color: var(--red); }
 .win-red .cf-sab .crew-chip { border-color: var(--red); color: var(--red); }
+.cf-two { display: flex; flex-wrap: wrap; gap: 18px 28px; margin-top: 20px; }
+.cf .cf-two > .cf-sab { flex: 1 1 230px; margin: 0; }
+.file-report.cf .cf-sab.cf-acc .sub { color: var(--star); opacity: 0.7; }
+.cf-sab.cf-acc :is(.crew-photo, .crew-chip) { border-color: rgba(231, 237, 244, 0.55); color: var(--star); }
 .cf-docs .doc-row { display: flex; justify-content: space-between; width: 100%; }
 .cf-docs .doc-row.is-false { color: var(--red); }
 .win-file.win-red :is(.cf-q b, .att:not(.is-false)) { color: var(--star); }

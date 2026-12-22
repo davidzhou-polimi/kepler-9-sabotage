@@ -406,7 +406,7 @@ function swapTo(change, then = () => {}) {
 function growCase() {
   const win = root.querySelector('.win-archive');
   if (!win || still()) return;
-  const parts = [...win.querySelectorAll('.arch-open > .file-head, .arch-open .cf-stats > div, .arch-open .file-report > .sol-sec, .arch-open .docs > .doc-row')];
+  const parts = [...win.querySelectorAll('.arch-open > .file-head, .arch-open .cf-stats > div, .arch-open .file-report > :is(.sol-sec, .cf-two), .arch-open .docs > .doc-row')];
   const boxes = [...new Set(parts.map((p) => p.parentElement))];
   parts.forEach((p) => { p.style.display = 'none'; });
   boxes.forEach((b) => { b.style.display = 'none'; });

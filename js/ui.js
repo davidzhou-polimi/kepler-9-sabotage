@@ -986,16 +986,17 @@ function closedBody(e, c, docs, docStyle) {
   const sec = (h, html, cls = '') => `<div class="sol-sec ${cls}"><h3 class="sub">${h}</h3>${html}</div>`;
   const line = (text, ans) => `<p class="cf-q">${joined(esc(text))} <b>${ans}</b></p>`;
   const stat = (v, label) => `<div><b>${esc(v)}</b><span>${label}</span></div>`;
-  const s = PEOPLE[c.sab];
   const sent = e.ending === 'right' || e.ending === 'wrong' ? e.sent : null;
-  const accused = e.ending === 'wrong' ? `, ${esc(PEOPLE[c.order[Number(sent[0]) - 1]].short)}` : '';
+  const accused = e.ending === 'wrong' ? c.order[Number(sent[0]) - 1] : null;
+  const card = (p) => `<div class="crew-id"><span class="crew-photo">${portrait(p)}</span><span class="crew-who"><b class="crew-name">${esc(PEOPLE[p].short.toUpperCase())}</b><span class="crew-role">${esc(PEOPLE[p].role)}</span><span class="crew-chip">ID ${PEOPLE[p].id}</span></span></div>`;
+  const saboteur = sec('THE SABOTEUR', card(c.sab), 'cf-sab');
   const log = e.log || [];
   const asked = log.map((x) => questionText(x.q));
   const proved = proofLines(c).map((l) => `${asked.includes(l.text) ? '' : line(l.text, l.answer)}${l.why ? `<p>${joined(esc(l.why))}</p>` : ''}`).join('');
   return `<p class="file-head arch-${e.ending === 'right' ? 'right' : 'wrong'}">${OUTCOME[e.ending === 'abandoned' ? 'wrong' : e.ending]}</p>
-    ${e.ending === 'timeout' ? '' : `<div class="cf-stats">${sent ? stat(sent, `Code sent${accused}`) : ''}${stat(fmtClock(e.left), 'Oxygen left')}</div>`}
-    <div class="file-report cf">${sec('THE SABOTEUR', `<div class="crew-id"><span class="crew-photo">${portrait(c.sab)}</span><span class="crew-who"><b class="crew-name">${esc(s.short.toUpperCase())}</b><span class="crew-role">${esc(s.role)}</span><span class="crew-chip">ID ${s.id}</span></span></div>`, 'cf-sab')}
-    ${log.length ? sec('YOUR QUESTIONS', log.map((x, i) => line(asked[i], ANSWERS[x.ans] || '')).join('')) : ''}${sec('WHAT PROVED IT', proved)}</div>
+    ${e.ending === 'timeout' ? '' : `<div class="cf-stats">${sent ? stat(sent, 'Code sent') : ''}${stat(fmtClock(e.left), 'Oxygen left')}</div>`}
+    <div class="file-report cf">${accused ? `<div class="cf-two">${saboteur}${sec('YOU ACCUSED', card(accused), 'cf-sab cf-acc')}</div>` : saboteur}
+    ${log.length ? sec('YOUR QUESTIONS', log.map((x, i) => line(asked[i], ANSWERS[x.ans] || '')).join('')) : ''}${sec(`EVIDENCE AGAINST ${joined(esc(PEOPLE[c.sab].short.toUpperCase()))}`, proved)}</div>
     ${fileDocs(c, docs || [], docStyle || 'rows', true)}`;
 }
 export function caseFile(e, { c = null, report = false, bar = '', docs = null, docStyle = '', short = false, close = false, filed = false } = {}) {
