@@ -233,6 +233,20 @@ const VOICES = {
       'I started {inMod}, {act}. Around {time} I went over to {dst} to give {host} a hand. Stayed there until the alarm. That\'s it.',
       'I was {inMod} until around {time}, {act}. Then {dst}, to help {host} out. Didn\'t move after that. My work\'s in order.',
     ],
+    onEcho: {
+      saw: {
+        over: ['Around {time} ECHO-7 came up from the Cargo Bay and walked straight out into the Corridor. I trust machines I can take apart, not ones that wander around at night.'],
+        plain: ['Around {time} ECHO-7 came through from the Cargo Bay and headed out into the Corridor. I\'ve never trusted it.'],
+      },
+      visitor: [
+        'Around {time} ECHO-7 showed up and stayed until the lockdown. I didn\'t ask it to.',
+        'ECHO-7 came in around {time} and didn\'t leave again. I\'d rather have worked alone.',
+      ],
+      moved: [
+        'I started {inMod}, {act}. Around {time} I went over to {dst} to see what ECHO-7 was up to. Stayed there until the alarm. That\'s it.',
+        'I was {inMod} until around {time}, {act}. Then {dst}: I don\'t like leaving ECHO-7 on its own. Didn\'t move after that. My work\'s in order.',
+      ],
+    },
   },
   mira: {
     open: [
@@ -365,6 +379,11 @@ const BAIT = {
     skill: ['If you ask me, {T} {fact}. {T} knows that machine inside out.', '{T} {fact}. Knows that machine inside out.'],
     motive: ['If you ask me, {T} {fact}. Make of that what you want.', '{T} {fact}. Just saying.'],
     seen: ['One more thing: around 01:00 I saw {T} go into Life Support.', 'Around 01:00 I saw {T} go into Life Support. Make of that what you want.'],
+    onEcho: {
+      skill: ['If you ask me, {T} {fact}. I trust machines I can take apart, not ones that talk.', '{T} {fact}. I never liked leaving it alone in there.'],
+      motive: ['{T} {fact}. A machine shouldn\'t want anything.', 'If you ask me, {T} {fact}. I\'ve never trusted it.'],
+      seen: ['One more thing: around 01:00 I saw {T} go into Life Support. I\'ve never trusted it.', 'Around 01:00 I saw {T} go into Life Support. With that one, I always wonder why.'],
+    },
   },
   mira: {
     skill: ['Maybe it means nothing, but {T} {fact}. {T} would know how.', '{T} {fact}, so {T} would know how. I\'m only saying it because it worries me.'],
@@ -389,12 +408,14 @@ function fill(tpl, v) {
 function baitLine(c, p, one) {
   const b = c.bait;
   if (!b || b.speaker !== p) return '';
-  return fill(one(BAIT[p][b.type]), { T: PEOPLE[b.target].short, TF: fullName(b.target), fact: FACT[b.type] ? FACT[b.type][b.target] : '' });
+  const B = b.target === 'echo' && BAIT[p].onEcho ? BAIT[p].onEcho : BAIT[p];
+  return fill(one(B[b.type]), { T: PEOPLE[b.target].short, TF: fullName(b.target), fact: FACT[b.type] ? FACT[b.type][b.target] : '' });
 }
 
 export function renderReport(c, p) {
   const r = c.reports[p];
-  const V = VOICES[p];
+  const named = r.kind === 'moved' ? r.host : r.obs.who;
+  const V = named === 'echo' && VOICES[p].onEcho ? { ...VOICES[p], ...VOICES[p].onEcho } : VOICES[p];
   const rand = prng(`${c.code}:${c.variant}:${p}`);
   const tone = (c.tone && c.tone[p]) || 'plain';
   const one = (pool) => {
