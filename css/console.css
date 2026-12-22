@@ -1077,6 +1077,7 @@ html.is-game, .is-game body { height: 100%; overflow: hidden; overscroll-behavio
 .holo.only-motion svg.map .hatch { opacity: 0.25; }
 .holo.q-map .map .is-dim { opacity: 1; }
 .win-term .holo.q-map { width: 100%; margin: 23px 0 0; }
+.win-term .tl-draft .tw-keys:not(.kind-keys, .tw-keys-compact) { margin-top: 23px; }
 .win-term .holo.q-map .holo-stage { --hs: 1; }
 .holo.q-map.is-laid .h-label { padding: 0; border: 0; background: none; font-size: 8.5px; letter-spacing: 0.02em; }
 .holo.q-map.is-laid .h-label small { font-size: 6.5px; letter-spacing: 0.02em; }
