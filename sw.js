@@ -1,4 +1,4 @@
-const CACHE = 'nova-v89';
+const CACHE = 'nova-v90';
 const TIMEOUT_MS = 2500;
 const SHELL = [
   './', './index.html', './css/style.css', './css/console.css', './fonts/fonts.css',

@@ -398,7 +398,7 @@ export const mcIcon = () => pixels([
   'a.a.....a...', '.a.......a..', '..a.....a...', '...aaaaa....', '.....a......', '...aaaaa....',
 ], { a: 'var(--amber)' }, 'who-icon');
 
-const hello = (code) => ({ ...BRIEFING_PARTS[0], text: BRIEFING_PARTS[0].text.replace('{code}', code || 'K9-????'), keys: [] });
+const hello = (code) => ({ ...BRIEFING_PARTS[0], text: BRIEFING_PARTS[0].text.replace('{code}', (code || 'K9-????').replace('-', '-\u2060')), keys: [] });
 const keyed = (part) => {
   const tie = (x) => x.replace(/ (\S+)$/, '&nbsp;$1');
   if (!part) return '';
@@ -583,8 +583,8 @@ function askTerm(state, mode, detail, intro = null) {
   const step = state.askStep ?? (d.what ? 3 : opens ? 0 : 1);
   const q = { kind: d.kind, what: d.what, a: d.a, b: d.b };
   const row = (who, html, wide = '', cls = '') => `<div class="tl tl-${who} ${cls}"><span class="tl-who">${who === 'nova' ? 'NOVA' : 'MC'}</span><div class="tl-txt">${html}</div>${wide ? `<div class="tl-wide">${wide}</div>` : ''}</div>`;
-  const past = state.log.map((e, i) => row('mc', esc(questionText(e.q)))
-    + row('nova', `<span class="a a-${e.ans} ${i === state.log.length - 1 ? 'type-me' : ''}" data-type-key="ans-${i}">${esc(answerText(e.q, e.ans))}</span>`)).join('');
+  const past = state.log.map((e, i) => row('mc', joined(esc(questionText(e.q))))
+    + row('nova', `<span class="a a-${e.ans} ${i === state.log.length - 1 ? 'type-me' : ''}" data-type-key="ans-${i}">${joined(esc(answerText(e.q, e.ans)))}</span>`)).join('');
   const place = d.what ? (HATCH_NAME[d.what] ? doorName(d.what) : MOD_NAME[d.what]) : '';
   const only = d.kind === 'hatch' ? 'hatch' : 'room';
   const model = mapSvg(d.what, { act: 'draft-place', only, cls: 'map-pick', detail: opens ? { ...detail, noproj: true, flat: true, only: d.kind } : detail });
